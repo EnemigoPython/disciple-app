@@ -276,7 +276,7 @@ Import validation therefore checks, before writing anything:
 
 A file failing any of these is refused whole, with the reason named.
 
-If merge-on-import is ever added (§11), it will need an id-remapping pass and a
+If merge-on-import is ever added (§12), it will need an id-remapping pass and a
 reference rewrite — which is a fair part of why merge is out of scope for v1.
 
 ### 3.8 Migrations
