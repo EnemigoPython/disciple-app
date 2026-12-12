@@ -1,0 +1,240 @@
+/* P4 — DENSE
+ * Compact rows, tabular alignment, more on screen at once. Streaks, lengths
+ * and tag NAMES always visible rather than revealed. Built for someone with
+ * thirty tasks, not six.
+ * Asks: at what point does information density beat calm? */
+
+:root {
+  --bg:        #0d0d0d;
+  --text:      #e6e6e6;
+  --dim:       #8a8a8a;
+  --faint:     #5a5a5a;
+  --hairline:  #1e1e1e;
+  --accent:    #fafafa;   /* neutral: tag colour is the only hue here */
+  --streak:    #f5c518;
+  --danger:    #e5484d;
+
+  --pad:       13px;
+}
+
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: system-ui, -apple-system, 'Segoe UI', sans-serif;
+  font-size: 13px;
+  line-height: 1.35;
+}
+
+.app-outlet { padding: 0 var(--pad) 28px; }
+
+/* --- greeting + quote --------------------------------------------------- */
+/* Compressed to a single band: in a dense layout the header must not cost a
+ * third of the screen. */
+
+.greeting {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 18px 0 0;
+}
+
+.greeting__text {
+  font-size: 17px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+
+.greeting__day {
+  font-size: 11.5px;
+  font-variant-numeric: tabular-nums;
+  color: var(--faint);
+}
+
+.quote {
+  display: flex;
+  align-items: baseline;
+  gap: 7px;
+  padding: 9px 0 11px;
+  border-bottom: 1px solid var(--hairline);
+}
+
+.quote__text { font-size: 12.5px; color: var(--dim); font-style: italic; }
+.quote__author { font-size: 11px; color: var(--faint); white-space: nowrap; }
+.quote__author::before { content: '— '; }
+
+/* --- sections ----------------------------------------------------------- */
+
+.home__section { padding-top: 14px; }
+
+.section-header {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+  padding-bottom: 3px;
+  font-size: 10px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+  color: var(--faint);
+}
+
+.home__section--overdue .section-header__label { color: var(--danger); }
+.section-header__count { color: #2e2e2e; font-variant-numeric: tabular-nums; }
+
+.home__divider {
+  height: 1px;
+  margin: 8px 0;
+  background: var(--hairline);
+}
+
+/* --- rows --------------------------------------------------------------- */
+/* Everything on one line, columns aligned down the screen. The title is the
+ * only elastic track, and it truncates rather than wraps — a wrapping title
+ * would break the row rhythm that makes a dense list scannable. */
+
+.task-row {
+  /* check | time | title | tags+meta | streak */
+  grid-template-columns: 18px 38px minmax(0, 1fr) auto auto;
+  gap: 0 8px;
+  padding: 7px 0;
+  border-bottom: 1px solid var(--hairline);
+}
+
+.task-list:last-child .task-row:last-child { border-bottom: 0; }
+
+.task-row__check {
+  width: 15px;
+  height: 15px;
+  border: 1px solid #333;
+  border-radius: 3px;
+  color: transparent;
+}
+
+.task-row__check-mark { width: 10px; height: 10px; }
+
+.task-row.is-done .task-row__check { color: var(--dim); border-color: #333; }
+
+.task-row__time {
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+  color: var(--dim);
+}
+
+.task-row__time-dash { color: #2a2a2a; }
+
+.task-row__body {
+  display: contents; /* title and sub become siblings in the row grid */
+}
+
+.task-row__title {
+  font-size: 13.5px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.task-row__sub {
+  gap: 8px;
+  font-size: 11px;
+  color: var(--faint);
+}
+
+/* Names visible — the whole point of this direction. */
+.tag {
+  gap: 4px;
+  font-size: 10px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--tag-color);
+}
+
+.tag__icon { display: none; }
+
+.tag__dot {
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: var(--tag-color);
+}
+
+.task-row__tags { gap: 7px; }
+.task-row__meta { gap: 7px; font-variant-numeric: tabular-nums; }
+.task-row__location { color: #4a4a4a; }
+.task-row__overdue { color: var(--danger); }
+
+.streak {
+  gap: 2px;
+  font-size: 11px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  color: var(--streak);
+}
+
+.streak__mark { width: 10px; height: 10px; }
+
+/* States */
+
+.task-row.is-done .task-row__title { color: var(--faint); }
+.task-row.is-done .task-row__time  { color: #2e2e2e; }
+.task-row.is-done .tag             { opacity: 0.45; }
+.task-row.is-done .streak          { opacity: 0.4; }
+
+.task-row.is-skipped .task-row__title {
+  color: var(--faint);
+  text-decoration: line-through;
+  text-decoration-color: #3a3a3a;
+}
+
+/* Swipe-revealed actions, shown pinned (§7) */
+
+.task-row__action {
+  padding: 0 11px;
+  font-size: 10px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  background: var(--bg);
+  color: var(--faint);
+  border-left: 1px solid var(--hairline);
+}
+
+.task-row__action--delete { color: var(--danger); }
+
+/* --- backlog + bottom bar ----------------------------------------------- */
+
+.backlog-link {
+  display: flex;
+  align-items: baseline;
+  gap: 5px;
+  margin-top: 16px;
+  font-size: 11.5px;
+  color: var(--faint);
+}
+
+.backlog-link__count {
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  color: var(--dim);
+}
+
+.bottom-bar {
+  background: var(--bg);
+  border-top: 1px solid var(--hairline);
+}
+
+.bottom-bar__tab { gap: 3px; padding: 7px 0 5px; color: var(--faint); }
+.bottom-bar__tab.is-active { color: var(--accent); }
+.bottom-bar__icon { width: 18px; height: 18px; }
+
+.bottom-bar__label {
+  font-size: 9.5px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.07em;
+}
+
+/* Harness chip sits top-right; the date needs to clear it. Prototype-only. */
+.greeting { padding-right: 62px; }
+.task-row { --actions-w: 140px; }

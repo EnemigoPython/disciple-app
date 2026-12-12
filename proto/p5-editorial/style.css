@@ -1,0 +1,262 @@
+/* P5 — EDITORIAL
+ * Large display type for greeting and quote, big tabular numerals, strong
+ * vertical rhythm, tag colour used boldly as a full-bleed edge rather than a
+ * dot. The quote is a feature, not a footnote.
+ * Asks: is there room for personality in a discipline app? */
+
+:root {
+  --bg:        #0a0a0a;
+  --text:      #f5f1ea;   /* warm off-white */
+  --dim:       #9a938a;
+  --faint:     #645e57;
+  --hairline:  #1f1d1b;
+  --accent:    #e3c08d;   /* warm cream-gold */
+  --danger:    #e5705f;
+
+  --pad:       20px;
+  --serif:     'Iowan Old Style', 'Palatino Linotype', Palatino, Georgia, serif;
+}
+
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: system-ui, -apple-system, 'Segoe UI', sans-serif;
+  font-size: 16px;
+  line-height: 1.4;
+}
+
+.app-outlet { padding: 0 var(--pad) 44px; }
+
+/* --- greeting + quote --------------------------------------------------- */
+/* The masthead. Serif, large, given real room. */
+
+.greeting { padding: 48px 0 0; }
+
+.greeting__text {
+  font-family: var(--serif);
+  font-size: 38px;
+  font-weight: 400;
+  line-height: 1.08;
+  letter-spacing: -0.02em;
+}
+
+.greeting__day {
+  margin-top: 10px;
+  font-size: 11px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.18em;
+  color: var(--faint);
+}
+
+.quote {
+  padding: 30px 0 34px;
+  margin-bottom: 6px;
+}
+
+.quote__text {
+  font-family: var(--serif);
+  font-size: 21px;
+  font-style: italic;
+  line-height: 1.4;
+  color: var(--dim);
+  text-indent: -0.36em; /* hang the opening quote mark */
+}
+
+.quote__text::before { content: '\201C'; }
+.quote__text::after  { content: '\201D'; }
+
+.quote__author {
+  margin-top: 12px;
+  font-size: 10.5px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.16em;
+  color: var(--faint);
+}
+
+.quote__author::before {
+  content: '';
+  display: block;
+  width: 26px;
+  height: 1px;
+  margin-bottom: 12px;
+  background: var(--accent);
+  opacity: 0.6;
+}
+
+/* --- sections ----------------------------------------------------------- */
+
+.home__section { padding-top: 30px; }
+
+.section-header {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding-bottom: 10px;
+  font-size: 10.5px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.2em;
+  color: var(--faint);
+}
+
+.section-header::after {
+  content: '';
+  flex: 1;
+  height: 1px;
+  background: var(--hairline);
+}
+
+.home__section--overdue .section-header__label { color: var(--danger); }
+.section-header__count { display: none; } /* the rule carries the eye instead */
+
+.home__divider { height: 22px; }
+
+/* --- rows --------------------------------------------------------------- */
+/* Tag colour becomes a full-bleed edge: the row is pulled to the viewport
+ * edge and the bar sits in the gutter. */
+
+.task-list { margin-left: calc(var(--pad) * -1); }
+
+.task-row {
+  grid-template-columns: 3px 26px 58px 1fr auto;
+  gap: 0 12px;
+  padding: 15px var(--pad) 15px 0;
+  align-items: baseline;
+}
+
+.task-row::before {
+  content: '';
+  grid-column: 1;
+  align-self: stretch;
+  background: var(--tag-color, transparent);
+  border-radius: 0 2px 2px 0;
+}
+
+.task-row__check {
+  width: 21px;
+  height: 21px;
+  align-self: center;
+  border: 1px solid #332f2b;
+  border-radius: 50%;
+  color: transparent;
+}
+
+.task-row__check-mark { width: 11px; height: 11px; }
+
+.task-row.is-done .task-row__check {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+/* Big tabular numerals — the editorial tell. */
+.task-row__time {
+  font-family: var(--serif);
+  font-size: 19px;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.01em;
+  color: var(--dim);
+}
+
+.task-row__time-dash { color: #2a2724; }
+
+.task-row__title {
+  font-size: 16.5px;
+  line-height: 1.28;
+  letter-spacing: -0.005em;
+}
+
+.task-row__sub {
+  gap: 10px;
+  margin-top: 5px;
+  font-size: 11px;
+  font-weight: 500;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  color: var(--faint);
+}
+
+.task-row__sub:empty { display: none; }
+
+/* The edge carries the colour, so the token is a bare name. */
+.tag { gap: 0; color: color-mix(in srgb, var(--tag-color) 68%, #d8d2c8); }
+.tag__dot, .tag__icon { display: none; }
+.tag__name { font-size: 10.5px; font-weight: 600; letter-spacing: 0.12em; }
+
+.task-row__tags { gap: 8px; }
+.task-row__meta { gap: 10px; }
+.task-row__overdue { color: var(--danger); }
+
+.streak {
+  gap: 4px;
+  align-self: center;
+  font-family: var(--serif);
+  font-size: 15px;
+  font-variant-numeric: tabular-nums;
+  color: var(--accent);
+}
+
+.streak__mark { width: 12px; height: 12px; opacity: 0.8; }
+
+/* States */
+
+.task-row.is-done { opacity: 0.42; }
+.task-row.is-done::before { opacity: 0.5; }
+
+.task-row.is-skipped { opacity: 0.42; }
+.task-row.is-skipped .task-row__title { text-decoration: line-through; }
+
+/* Swipe-revealed actions, shown pinned (§7) */
+
+.task-row__action {
+  padding: 0 16px;
+  font-size: 10px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.14em;
+  background: var(--bg);
+  color: var(--faint);
+}
+
+.task-row__action--delete { color: var(--danger); }
+
+/* --- backlog + bottom bar ----------------------------------------------- */
+
+.backlog-link {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  margin-top: 36px;
+  font-size: 10.5px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.16em;
+  color: var(--faint);
+}
+
+.backlog-link__count {
+  font-family: var(--serif);
+  font-size: 17px;
+  letter-spacing: 0;
+  color: var(--accent);
+}
+
+.bottom-bar {
+  background: var(--bg);
+  border-top: 1px solid var(--hairline);
+}
+
+.bottom-bar__tab { gap: 5px; padding: 11px 0 9px; color: var(--faint); }
+.bottom-bar__tab.is-active { color: var(--accent); }
+.bottom-bar__icon { width: 19px; height: 19px; }
+
+.bottom-bar__label {
+  font-size: 9px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.14em;
+}
+
+/* Wider letterspaced action labels need more room. */
+.task-row { --actions-w: 195px; }

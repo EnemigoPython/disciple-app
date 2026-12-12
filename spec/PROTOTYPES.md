@@ -277,7 +277,8 @@ deleted wholesale before v1 — nothing else may import from it.
 - Opening and closing the editor sheet — it is a visual state we must see
 - Toggling a row's checked appearance, as pure CSS state with no model behind it
 - Swipe-revealed row actions shown as a **pinned static state**, so the look can
-  be judged without building a gesture engine
+  be judged without building a gesture engine — **deferred past round 1**, see
+  below
 
 **Do not build:**
 
@@ -293,6 +294,22 @@ deleted wholesale before v1 — nothing else may import from it.
 Prototype JavaScript is disposable and held to no architectural standard. The
 **markup and CSS are not** — those are the deliverable, and they should be
 clean enough to lift into v1 directly.
+
+### On the pinned swipe state
+
+Built, tried on a phone-width viewport, and pulled back out of round 1.
+
+A revealed row shown statically has two options and both read as a bug. Slide
+the row far enough to expose two buttons and it clips its own title off the
+left edge. Reserve the space with padding instead and the title is squeezed to
+a sliver — at 376 px there is not room for a title, a time, and 170 px of
+actions. Either way the single overdue row looks broken in four of the five
+directions, which pulls attention away from the hierarchy, density, and colour
+questions round 1 exists to answer.
+
+`TaskRow` still takes `{ revealActions: true }` and `base.css` still carries
+the slide, so this costs nothing to bring back. It returns in a later round,
+judged on its own rather than smuggled into a screen review.
 
 ---
 

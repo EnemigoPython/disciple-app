@@ -1,0 +1,12 @@
+/* Promoted component styles.
+ *
+ * This file grows at the END of each round: anything the decision log (§10)
+ * has locked moves here, expressed in tokens, and every later round builds on
+ * it rather than redefining it. Promotion is what makes "carrying forward"
+ * real — a locked decision is not a note in a document, it is a stylesheet
+ * every prototype already loads.
+ *
+ * By the end of step three this should be most of v1's css/components.css.
+ *
+ * ROUND 1 IN PROGRESS — nothing locked yet. Each direction still defines its
+ * own tokens and component styles in full. */

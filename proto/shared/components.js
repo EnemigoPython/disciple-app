@@ -1,0 +1,220 @@
+// Shared structural components for the prototypes.
+//
+// These emit a SUPERSET of the markup each direction might want, with stable
+// class hooks and no styling decisions of their own. A direction's stylesheet
+// decides what is visible: P4 reveals tag names, P1 keeps only the dot, P5
+// turns the dot into a full-bleed edge. See spec/PROTOTYPES.md §5.
+//
+// Keep this free of layout opinions. If you find yourself wanting a style here,
+// it belongs in a stylesheet.
+
+export function el(tag, className, ...children) {
+  const node = document.createElement(tag);
+  if (className) node.className = className;
+  for (const child of children.flat()) {
+    if (child == null || child === false) continue;
+    node.append(child.nodeType ? child : document.createTextNode(String(child)));
+  }
+  return node;
+}
+
+/* ---------------------------------------------------------------- shell --- */
+
+export function AppShell({ screen, bottomBar = true }) {
+  const outlet = el('main', 'app-outlet', screen);
+  const shell = el('div', 'app-shell', outlet);
+  if (bottomBar) shell.append(BottomBar({ active: 'home' }));
+  return shell;
+}
+
+export function BottomBar({ active }) {
+  const items = [
+    ['home', 'Home'],
+    ['calendar', 'Calendar'],
+    ['settings', 'Settings'],
+  ];
+  return el(
+    'nav',
+    'bottom-bar',
+    items.map(([key, label]) => {
+      const tab = el(
+        'button',
+        `bottom-bar__tab${key === active ? ' is-active' : ''}`,
+        el('span', 'bottom-bar__icon', NavIcon(key)),
+        el('span', 'bottom-bar__label', label)
+      );
+      tab.type = 'button';
+      return tab;
+    })
+  );
+}
+
+/* ----------------------------------------------------------------- home --- */
+
+export function Greeting({ text, dayLabel }) {
+  return el(
+    'header',
+    'greeting',
+    el('h1', 'greeting__text', text),
+    el('p', 'greeting__day', dayLabel)
+  );
+}
+
+export function QuoteBlock({ text, author }) {
+  return el(
+    'figure',
+    'quote',
+    el('blockquote', 'quote__text', text),
+    author && el('figcaption', 'quote__author', author)
+  );
+}
+
+export function SectionHeader({ label, count }) {
+  return el(
+    'h2',
+    'section-header',
+    el('span', 'section-header__label', label),
+    count != null && el('span', 'section-header__count', count)
+  );
+}
+
+export function BacklogLink({ count }) {
+  const link = el(
+    'button',
+    'backlog-link',
+    el('span', 'backlog-link__count', count),
+    el('span', 'backlog-link__label', 'unscheduled')
+  );
+  link.type = 'button';
+  return link;
+}
+
+/* ------------------------------------------------------------- task row --- */
+
+// Emits everything: checkbox, time, title, length, location, tag dot AND tag
+// name, streak badge. Directions hide what they do not want.
+export function TaskRow(task, { revealActions = false } = {}) {
+  const row = el('li', `task-row is-${task.state}`);
+  row.dataset.taskId = task.id;
+  if (revealActions) row.classList.add('is-swiped');
+  if (task.tags.length) row.style.setProperty('--tag-color', task.tags[0].color);
+
+  const check = el(
+    'button',
+    'task-row__check',
+    el('span', 'task-row__check-mark', CheckIcon())
+  );
+  check.type = 'button';
+  check.setAttribute('aria-label', 'Complete');
+
+  const time = el(
+    'span',
+    'task-row__time',
+    task.time ? task.time : el('span', 'task-row__time-dash', '—')
+  );
+
+  const meta = el(
+    'span',
+    'task-row__meta',
+    task.lengthMin && el('span', 'task-row__length', `${task.lengthMin}m`),
+    task.location && el('span', 'task-row__location', task.location),
+    task.overdueBy && el('span', 'task-row__overdue', task.overdueBy)
+  );
+
+  const tags = el(
+    'span',
+    'task-row__tags',
+    task.tags.map((tag) => TagToken(tag))
+  );
+
+  const body = el(
+    'span',
+    'task-row__body',
+    el('span', 'task-row__title', task.title),
+    el('span', 'task-row__sub', tags, meta)
+  );
+
+  row.append(
+    check,
+    time,
+    body,
+    task.streak != null ? StreakBadge({ count: task.streak }) : ''
+  );
+
+  if (revealActions) {
+    row.append(
+      el(
+        'span',
+        'task-row__actions',
+        ActionButton('reschedule', 'Reschedule'),
+        ActionButton('delete', 'Delete')
+      )
+    );
+  }
+  return row;
+}
+
+function ActionButton(kind, label) {
+  const btn = el('button', `task-row__action task-row__action--${kind}`, label);
+  btn.type = 'button';
+  return btn;
+}
+
+export function TagToken(tag) {
+  const token = el(
+    'span',
+    'tag',
+    el('span', 'tag__dot'),
+    el('span', 'tag__icon', TagIcon(tag.icon)),
+    el('span', 'tag__name', tag.name)
+  );
+  token.style.setProperty('--tag-color', tag.color);
+  token.dataset.tag = tag.id;
+  return token;
+}
+
+export function StreakBadge({ count }) {
+  return el(
+    'span',
+    'streak',
+    el('span', 'streak__mark', FlameIcon()),
+    el('span', 'streak__count', count)
+  );
+}
+
+export function TaskList(items, opts) {
+  return el('ul', 'task-list', items.map((t) => TaskRow(t, opts)));
+}
+
+/* ---------------------------------------------------------------- icons --- */
+// Single-path, currentColor, 24-box. Deliberately plain — icon style is itself
+// a design question and should not be pre-decided here.
+
+function svg(path, extra = '') {
+  const wrap = document.createElement('span');
+  wrap.innerHTML =
+    `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" ` +
+    `stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${path}${extra}</svg>`;
+  return wrap.firstChild;
+}
+
+const TAG_PATHS = {
+  heart: '<path d="M12 20s-7-4.6-7-9.4A3.9 3.9 0 0 1 12 8a3.9 3.9 0 0 1 7 2.6C19 15.4 12 20 12 20Z"/>',
+  briefcase: '<rect x="3" y="7" width="18" height="13" rx="2"/><path d="M9 7V5h6v2"/>',
+  house: '<path d="M4 11 12 4l8 7"/><path d="M6 10v10h12V10"/>',
+  book: '<path d="M5 4h10a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3Z"/><path d="M8 20a3 3 0 0 1 0-6h10"/>',
+  file: '<path d="M7 3h7l4 4v14H7Z"/><path d="M14 3v4h4"/>',
+  people: '<circle cx="9" cy="9" r="3"/><path d="M3 20a6 6 0 0 1 12 0"/><path d="M16 7a3 3 0 0 1 0 6"/>',
+};
+
+const NAV_PATHS = {
+  home: '<path d="M4 11 12 4l8 7"/><path d="M6 10v10h12V10"/>',
+  calendar: '<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/>',
+  settings: '<circle cx="12" cy="12" r="3"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M18.4 5.6l-2.1 2.1M7.7 16.3l-2.1 2.1"/>',
+};
+
+export const TagIcon = (name) => svg(TAG_PATHS[name] || TAG_PATHS.file);
+export const NavIcon = (name) => svg(NAV_PATHS[name]);
+export const CheckIcon = () => svg('<path d="M5 12.5 10 17 19 7"/>');
+export const FlameIcon = () =>
+  svg('<path d="M12 21c3.3 0 6-2.4 6-5.6 0-4-4-5.2-3.2-9.4C12.4 7 9 9 9 12c0-1-.6-1.9-1.4-2.5C7 10.7 6 12.4 6 15.4 6 18.6 8.7 21 12 21Z"/>');

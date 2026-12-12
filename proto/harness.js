@@ -1,0 +1,152 @@
+// Prototype harness — temporary. Deleted wholesale before v1; nothing outside
+// proto/ may import from it. See spec/PROTOTYPES.md §6.
+
+import { SCREENS } from './shared/screens.js';
+
+const PROTOTYPES = [
+  { id: 'p1', dir: 'p1-austere',   name: 'Austere',   note: 'Type does the work' },
+  { id: 'p2', dir: 'p2-elevated',  name: 'Elevated',  note: 'Cards and structure' },
+  { id: 'p3', dir: 'p3-timeline',  name: 'Timeline',  note: 'The day as a shape' },
+  { id: 'p4', dir: 'p4-dense',     name: 'Dense',     note: 'Thirty tasks, not six' },
+  { id: 'p5', dir: 'p5-editorial', name: 'Editorial', note: 'Room for personality' },
+];
+
+const SCREEN_KEYS = Object.keys(SCREENS);
+const IDLE_MS = 3000;
+
+const state = { p: 0, s: SCREEN_KEYS[0] };
+let idleTimer;
+
+/* ------------------------------------------------------------- state io --- */
+
+function readState() {
+  const hash = new URLSearchParams(location.hash.slice(1));
+  const stored = {
+    p: sessionStorage.getItem('proto.p'),
+    s: sessionStorage.getItem('proto.s'),
+  };
+  const pRaw = hash.get('p') ?? stored.p;
+  const sRaw = hash.get('s') ?? stored.s;
+
+  const pIndex = PROTOTYPES.findIndex((x) => x.id === `p${pRaw}` || x.id === pRaw);
+  state.p = pIndex >= 0 ? pIndex : 0;
+  state.s = SCREEN_KEYS.includes(sRaw) ? sRaw : SCREEN_KEYS[0];
+}
+
+function writeState() {
+  const n = state.p + 1;
+  sessionStorage.setItem('proto.p', String(n));
+  sessionStorage.setItem('proto.s', state.s);
+  const next = `#p=${n}&s=${state.s}`;
+  if (location.hash !== next) history.replaceState(null, '', next);
+}
+
+/* -------------------------------------------------------------- render --- */
+
+const styleLink = document.getElementById('proto-style');
+const root = document.getElementById('proto-root');
+
+function render() {
+  const proto = PROTOTYPES[state.p];
+  styleLink.href = `${proto.dir}/style.css`;
+  document.documentElement.dataset.proto = proto.id;
+
+  root.replaceChildren(SCREENS[state.s].build());
+  renderChrome();
+  writeState();
+}
+
+/* -------------------------------------------------------------- chrome --- */
+
+const chrome = document.getElementById('proto-chrome');
+let expanded = false;
+
+function renderChrome() {
+  const proto = PROTOTYPES[state.p];
+  chrome.replaceChildren();
+  chrome.classList.toggle('is-expanded', expanded);
+
+  const chip = document.createElement('button');
+  chip.type = 'button';
+  chip.className = 'chrome__chip';
+  chip.innerHTML =
+    `<span class="chrome__id">${proto.id.toUpperCase()}</span>` +
+    `<span class="chrome__dots">${PROTOTYPES.map((x, i) =>
+      `<i class="${i === state.p ? 'on' : ''}"></i>`).join('')}</span>`;
+  chip.addEventListener('click', () => { expanded = !expanded; renderChrome(); nudge(); });
+  chrome.append(chip);
+
+  if (!expanded) return;
+
+  const panel = document.createElement('div');
+  panel.className = 'chrome__panel';
+
+  const list = document.createElement('div');
+  list.className = 'chrome__list';
+  PROTOTYPES.forEach((x, i) => {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.className = `chrome__row${i === state.p ? ' is-on' : ''}`;
+    b.innerHTML =
+      `<span class="chrome__key">${x.id.toUpperCase()}</span>` +
+      `<span class="chrome__name">${x.name}</span>` +
+      `<span class="chrome__note">${x.note}</span>`;
+    b.addEventListener('click', () => { state.p = i; render(); nudge(); });
+    list.append(b);
+  });
+  panel.append(list);
+
+  // Screens from unbuilt rounds are not listed at all, rather than disabled.
+  if (SCREEN_KEYS.length > 1) {
+    const screens = document.createElement('div');
+    screens.className = 'chrome__screens';
+    SCREEN_KEYS.forEach((key) => {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.className = `chrome__screen${key === state.s ? ' is-on' : ''}`;
+      b.textContent = SCREENS[key].label;
+      b.addEventListener('click', () => { state.s = key; render(); nudge(); });
+      screens.append(b);
+    });
+    panel.append(screens);
+  } else {
+    const only = document.createElement('div');
+    only.className = 'chrome__only';
+    only.textContent = `Round ${SCREENS[state.s].round} · ${SCREENS[state.s].label}`;
+    panel.append(only);
+  }
+
+  chrome.append(panel);
+}
+
+/* ----------------------------------------------------------- idle fade --- */
+
+function nudge() {
+  chrome.classList.remove('is-idle');
+  clearTimeout(idleTimer);
+  idleTimer = setTimeout(() => {
+    if (!expanded) chrome.classList.add('is-idle');
+  }, IDLE_MS);
+}
+
+/* ---------------------------------------------------------------- init --- */
+
+readState();
+render();
+nudge();
+
+addEventListener('keydown', (e) => {
+  const n = Number(e.key);
+  if (n >= 1 && n <= PROTOTYPES.length) { state.p = n - 1; render(); nudge(); return; }
+  if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') {
+    const dir = e.key === 'ArrowRight' ? 1 : -1;
+    const i = SCREEN_KEYS.indexOf(state.s);
+    state.s = SCREEN_KEYS[(i + dir + SCREEN_KEYS.length) % SCREEN_KEYS.length];
+    render();
+    nudge();
+  }
+});
+
+['pointerdown', 'touchstart'].forEach((ev) =>
+  addEventListener(ev, nudge, { passive: true })
+);

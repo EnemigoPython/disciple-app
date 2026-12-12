@@ -1,0 +1,94 @@
+/* Temporary prototype chrome. Deliberately utilitarian — monospace, outlined,
+ * slightly ugly — so it is never mistaken for product UI under review.
+ * Deleted before v1. */
+
+#proto-chrome {
+  position: fixed;
+  top: calc(env(safe-area-inset-top) + 8px);
+  right: 8px;
+  z-index: 9999;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 11px;
+  line-height: 1;
+  color: #d8d8d8;
+  transition: opacity 240ms ease;
+}
+
+#proto-chrome.is-idle { opacity: 0.3; }
+
+.chrome__chip {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 8px;
+  border: 1px solid #4a4a4a;
+  border-radius: 4px;
+  background: rgba(0, 0, 0, 0.72);
+  backdrop-filter: blur(6px);
+  letter-spacing: 0.06em;
+}
+
+.chrome__id { font-weight: 700; }
+
+.chrome__dots { display: flex; gap: 3px; }
+
+.chrome__dots i {
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  background: #555;
+}
+
+.chrome__dots i.on { background: #d8d8d8; }
+
+.chrome__panel {
+  margin-top: 6px;
+  min-width: 200px;
+  border: 1px solid #4a4a4a;
+  border-radius: 4px;
+  background: rgba(0, 0, 0, 0.88);
+  backdrop-filter: blur(10px);
+  overflow: hidden;
+}
+
+.chrome__row {
+  display: grid;
+  grid-template-columns: 24px 1fr;
+  grid-template-areas: 'key name' 'key note';
+  gap: 0 8px;
+  width: 100%;
+  padding: 7px 9px;
+  text-align: left;
+  border-bottom: 1px solid #2a2a2a;
+}
+
+.chrome__row:last-child { border-bottom: 0; }
+.chrome__row.is-on { background: #1f1f1f; }
+
+.chrome__key  { grid-area: key; font-weight: 700; color: #8a8a8a; }
+.chrome__row.is-on .chrome__key { color: #d8d8d8; }
+.chrome__name { grid-area: name; }
+.chrome__note { grid-area: note; color: #6a6a6a; font-size: 10px; margin-top: 3px; }
+
+.chrome__screens {
+  display: flex;
+  gap: 4px;
+  padding: 7px 9px;
+  border-top: 1px solid #4a4a4a;
+}
+
+.chrome__screen {
+  padding: 4px 7px;
+  border: 1px solid #3a3a3a;
+  border-radius: 3px;
+  color: #8a8a8a;
+}
+
+.chrome__screen.is-on { border-color: #d8d8d8; color: #d8d8d8; }
+
+.chrome__only {
+  padding: 7px 9px;
+  border-top: 1px solid #4a4a4a;
+  color: #6a6a6a;
+  font-size: 10px;
+}
