@@ -100,7 +100,9 @@
 .day-grid {
   position: relative;
   height: calc(24 * var(--hour-h));
-  margin-top: 4px;
+  /* Breathing room above 00:00 — the first hour line sitting tight under the
+   * all-day strip made the top of the day feel cramped. */
+  margin-top: 24px;
 }
 
 .hours__row {

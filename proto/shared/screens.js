@@ -78,26 +78,52 @@ export function DayScreen(offset = 0) {
   return AppShell({ screen, tab: 'calendar' });
 }
 
-// Opens scrolled to the current hour, per SPEC §6.3. Behaviour rather than
-// styling, but without it every variant opens on an empty 00:00 and the screen
-// cannot be judged at all.
-//
-// Must run AFTER the variant stylesheet has applied: the grid's height comes
-// from --hour-h, which each variant retunes, and the harness swaps stylesheets
-// asynchronously. Measuring too early put R1 and R2 on the wrong hour.
-export function placeDayScroll(root) {
+/* --- day scroll position -------------------------------------------------
+ * Positions are handled as MINUTES rather than pixels. Pixels are only
+ * meaningful for one variant at one density: swapping to a variant with a
+ * different --hour-h would otherwise jump you to a different time of day.
+ *
+ * All of this must run AFTER the variant stylesheet has applied — the grid's
+ * height comes from --hour-h and the harness swaps stylesheets asynchronously.
+ * Measuring too early put R1 and R2 on the wrong hour. */
+
+function gridMetrics(root) {
   const outlet = root.querySelector('.app-outlet');
   const grid = root.querySelector('.day-grid');
-  if (!outlet || !grid) return;
+  if (!outlet || !grid) return null;
 
-  const nowMin = NOW.hour * 60 + NOW.minute;
   const perMin = grid.getBoundingClientRect().height / (24 * 60);
-  if (!perMin) return;
+  if (!perMin) return null;
 
+  // Where the grid begins within the scrollable content — below the header,
+  // the all-day strip and the top margin.
+  const gridTop =
+    grid.getBoundingClientRect().top -
+    outlet.getBoundingClientRect().top +
+    outlet.scrollTop;
+
+  return { outlet, perMin, gridTop };
+}
+
+/** The minute of the day currently at the top of the viewport. */
+export function readDayMinute(root) {
+  const m = gridMetrics(root);
+  return m ? (m.outlet.scrollTop - m.gridTop) / m.perMin : null;
+}
+
+export function scrollDayTo(root, minute) {
+  const m = gridMetrics(root);
+  if (!m) return;
+  m.outlet.scrollTop = Math.max(0, m.gridTop + minute * m.perMin);
+  m.outlet.dispatchEvent(new Event('scroll'));
+}
+
+/** Opens on the current hour, per SPEC §6.3. Used when ARRIVING at the
+ *  screen — not when paging between days, which holds its position. */
+export function placeDayScroll(root) {
   // Put "now" about two and a half hours down the viewport, so there is
   // context above it as well as below.
-  outlet.scrollTop = Math.max(0, (nowMin - 150) * perMin);
-  outlet.dispatchEvent(new Event('scroll'));
+  scrollDayTo(root, NOW.hour * 60 + NOW.minute - 150);
 }
 
 export const SCREENS = {

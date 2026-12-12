@@ -1,7 +1,7 @@
 // Prototype harness — temporary. Deleted wholesale before v1; nothing outside
 // proto/ may import from it. See spec/PROTOTYPES.md §6.
 
-import { SCREENS } from './shared/screens.js';
+import { SCREENS, readDayMinute, scrollDayTo } from './shared/screens.js';
 import { enablePaging, animateIn } from './shared/swipe.js';
 
 const GROUPS = [
@@ -67,7 +67,13 @@ function writeState() {
 const styleLink = document.getElementById('proto-style');
 const root = document.getElementById('proto-root');
 
-function render() {
+/* `keepTime` holds the day grid at the same time of day across the render,
+ * instead of jumping back to now. Paging between days and switching variant
+ * both keep their place; ARRIVING at the screen does not, because landing on
+ * the current hour is the point of arriving. */
+function render({ keepTime = false } = {}) {
+  const keepMin = keepTime ? readDayMinute(root) : null;
+
   const proto = PROTOTYPES[state.p];
   styleLink.href = `${proto.dir}/style.css`;
   document.documentElement.dataset.proto = proto.id;
@@ -78,14 +84,17 @@ function render() {
   root.replaceChildren(screen.build(screen.paged ? state.day : undefined));
   trackScroll();
 
-  // A screen may need to measure itself (the Day grid's height depends on the
-  // variant's --hour-h). Stylesheet swaps are async, so run the hook now AND
-  // once the new stylesheet has actually applied.
-  const after = screen.afterMount;
-  if (after) {
-    requestAnimationFrame(() => after(root));
-    styleLink.addEventListener('load', () => after(root), { once: true });
-  }
+  const applyScroll = () => {
+    if (keepMin != null) scrollDayTo(root, keepMin);
+    else if (screen.afterMount) screen.afterMount(root);
+  };
+
+  // Immediately, so the new page never flashes at scroll 0; again on the next
+  // frame and once the stylesheet has applied, because the grid's height
+  // depends on the variant's --hour-h and stylesheet swaps are async.
+  applyScroll();
+  requestAnimationFrame(applyScroll);
+  styleLink.addEventListener('load', applyScroll, { once: true });
 
   if (screen.paged) setUpPaging();
 
@@ -113,7 +122,7 @@ function setUpPaging() {
     onPage: (dir) => {
       state.day += dir;
       pageDir = dir;
-      render();
+      render({ keepTime: true });
     },
   });
 }
@@ -146,7 +155,8 @@ root.addEventListener('click', (e) => {
   if (!screensFor(PROTOTYPES[state.p]).includes(screen)) return;
 
   state.s = screen;
-  render();
+  state.day = 0;   // arriving at the calendar means today...
+  render();        // ...at the current hour
   nudge();
 });
 
@@ -227,7 +237,7 @@ function renderChrome() {
         `<span class="chrome__key">${x.id.toUpperCase()}</span>` +
         `<span class="chrome__name">${x.name}</span>` +
         `<span class="chrome__note">${x.note}</span>`;
-      b.addEventListener('click', () => { state.p = i; render(); nudge(); });
+      b.addEventListener('click', () => { state.p = i; render({ keepTime: true }); nudge(); });
       list.append(b);
     });
   });
@@ -243,7 +253,7 @@ function renderChrome() {
       b.type = 'button';
       b.className = `chrome__screen${key === state.s ? ' is-on' : ''}`;
       b.textContent = SCREENS[key].label;
-      b.addEventListener('click', () => { state.s = key; render(); nudge(); });
+      b.addEventListener('click', () => { state.s = key; state.day = 0; render(); nudge(); });
       screens.append(b);
     });
     panel.append(screens);
@@ -277,7 +287,7 @@ addEventListener('keydown', (e) => {
   // digits select a variant from the top of the list
   if (/^[0-9]$/.test(e.key)) {
     const i = e.key === '0' ? 9 : Number(e.key) - 1;
-    if (i < PROTOTYPES.length) { state.p = i; render(); nudge(); return; }
+    if (i < PROTOTYPES.length) { state.p = i; render({ keepTime: true }); nudge(); return; }
   }
   if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') {
     const dir = e.key === 'ArrowRight' ? 1 : -1;
