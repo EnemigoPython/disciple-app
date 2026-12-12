@@ -1,0 +1,46 @@
+@import url('../shared/orbit-base.css');
+
+/* D3 — COUNTER-ROTATION
+ * Six fields sharing one radius band, but three orbit clockwise and three
+ * anticlockwise. Because they run opposite ways on overlapping paths they
+ * sweep straight through each other, so this has by far the highest
+ * collision rate of the set — the maximum-contact version of the thing you
+ * said you liked. Likely too much; that is what it is here to establish. */
+
+#proto-backdrop > i {
+  --size: 50vw; --blur: 32px; --r: 20vw;
+}
+
+/* clockwise */
+#proto-backdrop > i:nth-child(1) {
+  display: block; left: 30vw; top: 18vh;
+  --a: calc(var(--scroll, 0) * 720deg);
+  background: radial-gradient(circle, var(--cloud-warm) 0%, transparent 67%);
+}
+#proto-backdrop > i:nth-child(2) {
+  display: block; left: 50vw; top: 52vh;
+  --a: calc(var(--scroll, 0) * 720deg + 150deg);
+  background: radial-gradient(circle, var(--cloud-blue) 0%, transparent 67%);
+}
+#proto-backdrop > i:nth-child(3) {
+  display: block; left: 34vw; top: 88vh;
+  --a: calc(var(--scroll, 0) * 720deg + 290deg);
+  background: radial-gradient(circle, var(--cloud-warm) 0%, transparent 67%);
+}
+
+/* anticlockwise — same bands, opposite direction */
+#proto-backdrop > i:nth-child(4) {
+  display: block; left: 66vw; top: 20vh;
+  --a: calc(var(--scroll, 0) * -720deg + 40deg);
+  background: radial-gradient(circle, var(--cloud-cool) 0%, transparent 67%);
+}
+#proto-backdrop > i:nth-child(5) {
+  display: block; left: 46vw; top: 54vh;
+  --a: calc(var(--scroll, 0) * -720deg + 190deg);
+  background: radial-gradient(circle, var(--cloud-rose) 0%, transparent 67%);
+}
+#proto-backdrop > i:nth-child(6) {
+  display: block; left: 70vw; top: 90vh;
+  --a: calc(var(--scroll, 0) * -720deg + 330deg);
+  background: radial-gradient(circle, var(--cloud-cool) 0%, transparent 67%);
+}

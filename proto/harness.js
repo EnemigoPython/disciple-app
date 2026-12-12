@@ -5,6 +5,16 @@ import { SCREENS } from './shared/screens.js';
 
 const GROUPS = [
   {
+    label: 'D · orbital, scroll-driven — from C4',
+    items: [
+      { id: 'd1', dir: 'd1-wide',    name: 'Wide',    note: 'Four big slow orbits' },
+      { id: 'd2', dir: 'd2-tight',   name: 'Tight',   note: 'Six small, 2.5 turns' },
+      { id: 'd3', dir: 'd3-counter', name: 'Counter', note: 'Opposite directions, max collisions' },
+      { id: 'd4', dir: 'd4-spiral',  name: 'Spiral',  note: 'Clustered up top, opens out' },
+      { id: 'd5', dir: 'd5-idle',    name: 'Idle',    note: 'Tight + slow idle turn' },
+    ],
+  },
+  {
     label: '1c · background — M4 type + frosted cards',
     items: [
       { id: 'c1', dir: 'c1-scrollzoom', name: 'Scroll zoom', note: 'Swells as you scroll' },

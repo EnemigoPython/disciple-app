@@ -1,0 +1,69 @@
+@import url('../shared/orbit-base.css');
+
+/* D5 — SCROLL PLUS IDLE
+ * D2's layout and collision rate, but the orbit angle is the SUM of a
+ * scroll term and a slow autonomous one.
+ *
+ * This is the control for the thing we cannot otherwise test: whether a
+ * background that is completely frozen when you are not scrolling reads as
+ * calm, or reads as a still image — i.e. as broken. Every other D variant
+ * stops dead the moment you lift your thumb. Here it keeps turning, slowly,
+ * so you can compare the two sensations directly.
+ *
+ * The idle term is intentionally slow enough to be invisible in isolation —
+ * that was the whole lesson of M5. It is here to stop the screen dying, not
+ * to be noticed on its own. Scroll is still what drives the real movement. */
+
+#proto-backdrop > i {
+  --size: 44vw;
+  --blur: 30px;
+  --r: 14vw;
+  animation: idle-turn 50s linear infinite;
+}
+
+/* The animation carries the idle term; --a carries the scroll term; the
+ * transform in orbit-base composes them, so the two add rather than fight. */
+@keyframes idle-turn {
+  from { rotate: 0deg; }
+  to   { rotate: 360deg; }
+}
+
+#proto-backdrop > i:nth-child(1) {
+  display: block; left: 22vw; top: 12vh;
+  --a: calc(var(--scroll, 0) * 900deg);
+  background: radial-gradient(circle, var(--cloud-warm) 0%, transparent 66%);
+  animation-duration: 50s;
+}
+#proto-backdrop > i:nth-child(2) {
+  display: block; left: 72vw; top: 22vh;
+  --a: calc(var(--scroll, 0) * 900deg + 120deg);
+  background: radial-gradient(circle, var(--cloud-cool) 0%, transparent 66%);
+  animation-duration: 64s;
+  animation-direction: reverse;
+}
+#proto-backdrop > i:nth-child(3) {
+  display: block; left: 34vw; top: 46vh;
+  --a: calc(var(--scroll, 0) * 900deg + 210deg);
+  background: radial-gradient(circle, var(--cloud-blue) 0%, transparent 66%);
+  animation-duration: 56s;
+}
+#proto-backdrop > i:nth-child(4) {
+  display: block; left: 78vw; top: 62vh;
+  --a: calc(var(--scroll, 0) * 900deg + 300deg);
+  background: radial-gradient(circle, var(--cloud-rose) 0%, transparent 66%);
+  animation-duration: 72s;
+  animation-direction: reverse;
+}
+#proto-backdrop > i:nth-child(5) {
+  display: block; left: 18vw; top: 80vh;
+  --a: calc(var(--scroll, 0) * 900deg + 60deg);
+  background: radial-gradient(circle, var(--cloud-warm) 0%, transparent 66%);
+  animation-duration: 46s;
+}
+#proto-backdrop > i:nth-child(6) {
+  display: block; left: 62vw; top: 98vh;
+  --a: calc(var(--scroll, 0) * 900deg + 250deg);
+  background: radial-gradient(circle, var(--cloud-cool) 0%, transparent 66%);
+  animation-duration: 68s;
+  animation-direction: reverse;
+}

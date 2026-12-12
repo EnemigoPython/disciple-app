@@ -1,0 +1,44 @@
+@import url('../shared/orbit-base.css');
+
+/* D4 — SPIRAL OUT
+ * Orbit radius grows with scroll as well as the angle: the fields start
+ * clustered and overlapping at the top of the list and swing outward as you
+ * go down. So the collisions are front-loaded — the masthead sits over a hot,
+ * merged centre, and the list below gets progressively calmer as you work
+ * through it. The only variant where the effect means something: it reads as
+ * the day opening up. */
+
+#proto-backdrop > i {
+  --size: 54vw; --blur: 34px;
+}
+
+#proto-backdrop > i:nth-child(1) {
+  display: block; left: 46vw; top: 26vh;
+  --r: calc(4vw + var(--scroll, 0) * 32vw);
+  --a: calc(var(--scroll, 0) * 540deg);
+  background: radial-gradient(circle, var(--cloud-warm) 0%, transparent 67%);
+}
+#proto-backdrop > i:nth-child(2) {
+  display: block; left: 52vw; top: 30vh;
+  --r: calc(5vw + var(--scroll, 0) * 36vw);
+  --a: calc(var(--scroll, 0) * 540deg + 120deg);
+  background: radial-gradient(circle, var(--cloud-cool) 0%, transparent 67%);
+}
+#proto-backdrop > i:nth-child(3) {
+  display: block; left: 48vw; top: 34vh;
+  --r: calc(3vw + var(--scroll, 0) * 30vw);
+  --a: calc(var(--scroll, 0) * 540deg + 240deg);
+  background: radial-gradient(circle, var(--cloud-blue) 0%, transparent 67%);
+}
+#proto-backdrop > i:nth-child(4) {
+  display: block; left: 50vw; top: 62vh;
+  --r: calc(6vw + var(--scroll, 0) * 34vw);
+  --a: calc(var(--scroll, 0) * -540deg + 60deg);
+  background: radial-gradient(circle, var(--cloud-rose) 0%, transparent 67%);
+}
+#proto-backdrop > i:nth-child(5) {
+  display: block; left: 44vw; top: 66vh;
+  --r: calc(4vw + var(--scroll, 0) * 28vw);
+  --a: calc(var(--scroll, 0) * -540deg + 200deg);
+  background: radial-gradient(circle, var(--cloud-warm) 0%, transparent 67%);
+}
