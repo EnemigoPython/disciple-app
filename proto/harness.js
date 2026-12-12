@@ -5,14 +5,22 @@ import { SCREENS } from './shared/screens.js';
 
 const GROUPS = [
   {
-    label: '2 · calendar day',
+    label: '2b · day — title floor, earned detail',
     screens: ['home', 'day'],
     items: [
-      { id: 'r1', dir: 'r1-blocks',  name: 'Blocks',  note: 'Convention: split columns' },
-      { id: 'r2', dir: 'r2-cards',   name: 'Cards',   note: "Home's cards, staggered" },
-      { id: 'r3', dir: 'r3-rail',    name: 'Rail',    note: 'Spines on a hairline' },
-      { id: 'r4', dir: 'r4-compact', name: 'Compact', note: '34px hours, whole day' },
-      { id: 'r5', dir: 'r5-agenda',  name: 'Agenda',  note: 'Sized to content, not time' },
+      { id: 's1', dir: 's1-compact',     name: 'Compact',     note: 'Control — 34px hours' },
+      { id: 's2', dir: 's2-comfortable', name: 'Comfortable', note: '46px — is height still needed?' },
+      { id: 's3', dir: 's3-spine',       name: 'Spine',       note: 'True length beside the text' },
+      { id: 's4', dir: 's4-extent',      name: 'Extent',      note: 'Fill fades past true length' },
+      { id: 's5', dir: 's5-ladder',      name: 'Ladder',      note: 'Three tiers, title can wrap' },
+    ],
+  },
+  {
+    label: '2 · reference — kept for comparison',
+    screens: ['home', 'day'],
+    items: [
+      { id: 'r4', dir: 'r4-compact', name: 'R4 Compact', note: 'The original, titles cropped' },
+      { id: 'r5', dir: 'r5-agenda',  name: 'R5 Agenda',  note: 'Scale abandoned entirely' },
     ],
   },
 ];

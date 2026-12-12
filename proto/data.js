@@ -47,6 +47,15 @@ export const TIMED = [
     time: '12:30', lengthMin: 20, tags: [TAGS.health], streak: 23,
   },
   {
+    // A long block, added in round 2b. Without one, no task on the Day grid
+    // is ever tall enough to earn a second line, so the progressive-detail
+    // tiers could not be judged at all. Real days have two-hour blocks; the
+    // dataset must contain the cases the design has to handle.
+    id: 't8', title: 'Deep work — Q1 planning doc', state: 'pending',
+    time: '14:00', lengthMin: 120, tags: [TAGS.work], streak: null,
+    location: 'Library',
+  },
+  {
     id: 't4', title: 'Budget review', state: 'pending',
     time: '17:00', lengthMin: 30, tags: [TAGS.work, TAGS.admin], streak: null,
   },

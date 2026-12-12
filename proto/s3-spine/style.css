@@ -1,0 +1,51 @@
+@import url('../shared/day2-base.css');
+
+/* S3 — SPINE
+ * The floor fixes legibility but introduces a lie: a 15-minute task now
+ * occupies the same height as a 30-minute one. This decouples the two jobs —
+ * the content box takes whatever height it needs to be readable, while a
+ * coloured spine beside it keeps its TRUE length.
+ *
+ * So duration is still told accurately, just not by the thing that has to
+ * hold text. R3's spine idea, now doing a job only it can do. */
+
+.time-block {
+  left: calc(var(--col) / var(--cols) * 100%);
+  width: calc(100% / var(--cols));
+  padding: 2px 6px 2px 13px;
+  background: none;
+  border: 0;
+  overflow: visible;
+}
+
+/* True to scale, always — never floored. */
+.time-block__bar {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 3px;
+  height: calc(var(--dur) * var(--min-h));
+  min-height: 3px;
+  border-radius: 2px;
+  background: var(--tag-color);
+}
+
+/* A faint box behind the text only, so the title stays readable over the
+ * background without claiming to be the task's duration. */
+.time-block__body {
+  display: inline-block;
+  max-width: 100%;
+  padding: 1px 6px 2px;
+  margin-left: -4px;
+  border-radius: 5px;
+  background: color-mix(in srgb, var(--ground-bot) 72%, transparent);
+  backdrop-filter: blur(10px);
+}
+
+.time-block__title { text-shadow: 0 1px 8px rgb(0 0 0 / 0.7); }
+
+@container (min-height: 36px) {
+  .time-block__meta { display: flex; }
+}
+
+.time-block.is-done .time-block__bar { opacity: 0.5; }

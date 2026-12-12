@@ -1,0 +1,21 @@
+@import url('../shared/day2-base.css');
+
+/* S1 — COMPACT  (control)
+ * R4's density, 34px to the hour, with both mandates and nothing else.
+ * Everything the other four do is measured against this. */
+
+.time-block {
+  left: calc(var(--col) / var(--cols) * 100%);
+  width: calc(100% / var(--cols));
+  padding: 3px 7px;
+  border-radius: 5px;
+  background: color-mix(in srgb, var(--tag-color) 26%, var(--ground-bot));
+  border-left: 2px solid var(--tag-color);
+  backdrop-filter: blur(8px);
+}
+
+/* Second line at 36px: title (14px) + meta (13px) + padding, with room to
+ * spare. Below this it would be cropped, so it stays away. */
+@container (min-height: 36px) {
+  .time-block__meta { display: flex; }
+}

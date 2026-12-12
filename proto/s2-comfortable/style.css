@@ -1,0 +1,27 @@
+@import url('../shared/day2-base.css');
+
+/* S2 — COMFORTABLE
+ * Identical to S1 but 46px to the hour instead of 34. Twelve hours on
+ * screen rather than sixteen.
+ * The question: now that short tasks have a floor, does the taller grid buy
+ * anything — or was the only reason to want height that short blocks used to
+ * be unreadable? If S1 and S2 feel the same, the floor did the work and we
+ * should take the extra four hours of visible day. */
+
+:root { --hour-h: 46px; }
+
+.time-block {
+  left: calc(var(--col) / var(--cols) * 100%);
+  width: calc(100% / var(--cols));
+  padding: 4px 8px;
+  border-radius: 6px;
+  background: color-mix(in srgb, var(--tag-color) 26%, var(--ground-bot));
+  border-left: 2px solid var(--tag-color);
+  backdrop-filter: blur(8px);
+}
+
+.time-block__title { font-size: 12.5px; }
+
+@container (min-height: 38px) {
+  .time-block__meta { display: flex; }
+}

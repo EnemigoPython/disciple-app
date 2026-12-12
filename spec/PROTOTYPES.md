@@ -161,6 +161,10 @@ render, because a prototype that is never shown a hard case is not evidence:
 - a task with location and notes, to show the editor populated
 - a **skipped** recurring occurrence, struck through in Day view
 - two timed tasks that **overlap**, to force the Day view to deal with collision
+- a **long block** (`Deep work`, 14:00, 120m) — added in round 2b. Without one,
+  no block on the Day grid is tall enough to earn its second line of detail,
+  and the progressive-disclosure tiers cannot be judged at all. Real days
+  contain two-hour blocks; the set must contain the cases the design handles.
 - three backlog items, for the Home affordance's count only
 - one quotation — the seeded Marcus Aurelius line from `change-2`
 
