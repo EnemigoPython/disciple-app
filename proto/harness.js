@@ -5,7 +5,19 @@ import { SCREENS } from './shared/screens.js';
 
 const GROUPS = [
   {
+    label: '2 · calendar day — on the promoted base',
+    screens: ['home', 'day'],
+    items: [
+      { id: 'r1', dir: 'r1-blocks',  name: 'Blocks',  note: 'Convention: split columns' },
+      { id: 'r2', dir: 'r2-cards',   name: 'Cards',   note: "Home's cards, staggered" },
+      { id: 'r3', dir: 'r3-rail',    name: 'Rail',    note: 'Spines on a hairline' },
+      { id: 'r4', dir: 'r4-compact', name: 'Compact', note: '34px hours, whole day' },
+      { id: 'r5', dir: 'r5-agenda',  name: 'Agenda',  note: 'Sized to content, not time' },
+    ],
+  },
+  {
     label: 'D · orbital, scroll-driven — from C4',
+    screens: ['home'],
     items: [
       { id: 'd1', dir: 'd1-wide',    name: 'Wide',    note: 'Four big slow orbits' },
       { id: 'd2', dir: 'd2-tight',   name: 'Tight',   note: 'Six small, 2.5 turns' },
@@ -16,6 +28,7 @@ const GROUPS = [
   },
   {
     label: '1c · background — M4 type + frosted cards',
+    screens: ['home'],
     items: [
       { id: 'c1', dir: 'c1-scrollzoom', name: 'Scroll zoom', note: 'Swells as you scroll' },
       { id: 'c2', dir: 'c2-parallax',   name: 'Parallax',    note: 'Three layers, three rates' },
@@ -26,6 +39,7 @@ const GROUPS = [
   },
   {
     label: '1b · merge — P2 cards + P5 masthead',
+    screens: ['home'],
     items: [
       { id: 'm1', dir: 'm1-flat',     name: 'Flat',     note: 'Control — one flat ground' },
       { id: 'm2', dir: 'm2-gradient', name: 'Gradient', note: 'Lit top, warm glow' },
@@ -36,6 +50,7 @@ const GROUPS = [
   },
   {
     label: '1 · originals',
+    screens: ['home'],
     items: [
       { id: 'p1', dir: 'p1-austere',   name: 'Austere',   note: 'Type does the work' },
       { id: 'p2', dir: 'p2-elevated',  name: 'Elevated',  note: 'Cards and structure' },
@@ -47,6 +62,12 @@ const GROUPS = [
 ];
 
 const PROTOTYPES = GROUPS.flatMap((g) => g.items);
+
+// A variant only supports the screens its round built. Selecting Day on a
+// round-1 variant would render an unstyled grid, so the switcher offers only
+// what the active group supports and clamps if you cross groups.
+const groupOf = (proto) => GROUPS.find((g) => g.items.includes(proto));
+const screensFor = (proto) => groupOf(proto).screens;
 
 const SCREEN_KEYS = Object.keys(SCREENS);
 const IDLE_MS = 3000;
@@ -90,8 +111,20 @@ function render() {
   styleLink.href = `${proto.dir}/style.css`;
   document.documentElement.dataset.proto = proto.id;
 
+  if (!screensFor(proto).includes(state.s)) state.s = screensFor(proto)[0];
+
   root.replaceChildren(SCREENS[state.s].build());
   trackScroll();
+
+  // A screen may need to measure itself (the Day grid's height depends on the
+  // variant's --hour-h). Stylesheet swaps are async, so run the hook now AND
+  // once the new stylesheet has actually applied.
+  const after = SCREENS[state.s].afterMount;
+  if (after) {
+    requestAnimationFrame(() => after(root));
+    styleLink.addEventListener('load', () => after(root), { once: true });
+  }
+
   renderChrome();
   writeState();
 }
@@ -180,10 +213,11 @@ function renderChrome() {
   panel.append(list);
 
   // Screens from unbuilt rounds are not listed at all, rather than disabled.
-  if (SCREEN_KEYS.length > 1) {
+  const avail = screensFor(proto);
+  if (avail.length > 1) {
     const screens = document.createElement('div');
     screens.className = 'chrome__screens';
-    SCREEN_KEYS.forEach((key) => {
+    avail.forEach((key) => {
       const b = document.createElement('button');
       b.type = 'button';
       b.className = `chrome__screen${key === state.s ? ' is-on' : ''}`;
@@ -226,8 +260,9 @@ addEventListener('keydown', (e) => {
   }
   if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') {
     const dir = e.key === 'ArrowRight' ? 1 : -1;
-    const i = SCREEN_KEYS.indexOf(state.s);
-    state.s = SCREEN_KEYS[(i + dir + SCREEN_KEYS.length) % SCREEN_KEYS.length];
+    const avail = screensFor(PROTOTYPES[state.p]);
+    const i = avail.indexOf(state.s);
+    state.s = avail[(i + dir + avail.length) % avail.length];
     render();
     nudge();
   }

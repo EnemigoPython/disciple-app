@@ -4,10 +4,10 @@
 // needs different markup it exports a replacement from its own overrides.js;
 // so far none do — see spec/PROTOTYPES.md §5, "One markup, many reveals".
 
-import { NOW, HOME } from '../data.js';
+import { NOW, HOME, TIMED, UNTIMED } from '../data.js';
 import {
   el, AppShell, Greeting, QuoteBlock, SectionHeader,
-  BacklogLink, TaskList,
+  BacklogLink, TaskList, CalendarHeader, AllDayStrip, HourGrid, FloatingPill,
 } from './components.js';
 
 export function HomeScreen() {
@@ -55,6 +55,46 @@ export function HomeScreen() {
   return AppShell({ screen });
 }
 
+/* --------------------------------------------------------- calendar day --- */
+
+export function DayScreen() {
+  const nowMin = NOW.hour * 60 + NOW.minute;
+
+  const screen = el(
+    'div',
+    'day',
+    CalendarHeader({ title: NOW.dayLabel }),
+    AllDayStrip(UNTIMED),
+    HourGrid({ items: TIMED, nowMin }),
+    FloatingPill({ active: 'day' })
+  );
+
+  return AppShell({ screen });
+}
+
+// Opens scrolled to the current hour, per SPEC §6.3. Behaviour rather than
+// styling, but without it every variant opens on an empty 00:00 and the screen
+// cannot be judged at all.
+//
+// Must run AFTER the variant stylesheet has applied: the grid's height comes
+// from --hour-h, which each variant retunes, and the harness swaps stylesheets
+// asynchronously. Measuring too early put R1 and R2 on the wrong hour.
+export function placeDayScroll(root) {
+  const outlet = root.querySelector('.app-outlet');
+  const grid = root.querySelector('.day-grid');
+  if (!outlet || !grid) return;
+
+  const nowMin = NOW.hour * 60 + NOW.minute;
+  const perMin = grid.getBoundingClientRect().height / (24 * 60);
+  if (!perMin) return;
+
+  // Put "now" about two and a half hours down the viewport, so there is
+  // context above it as well as below.
+  outlet.scrollTop = Math.max(0, (nowMin - 150) * perMin);
+  outlet.dispatchEvent(new Event('scroll'));
+}
+
 export const SCREENS = {
   home: { label: 'Home', round: 1, build: HomeScreen },
+  day: { label: 'Day', round: 2, build: DayScreen, afterMount: placeDayScroll },
 };

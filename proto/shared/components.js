@@ -218,3 +218,164 @@ export const NavIcon = (name) => svg(NAV_PATHS[name]);
 export const CheckIcon = () => svg('<path d="M5 12.5 10 17 19 7"/>');
 export const FlameIcon = () =>
   svg('<path d="M12 21c3.3 0 6-2.4 6-5.6 0-4-4-5.2-3.2-9.4C12.4 7 9 9 9 12c0-1-.6-1.9-1.4-2.5C7 10.7 6 12.4 6 15.4 6 18.6 8.7 21 12 21Z"/>');
+
+/* ------------------------------------------------------- calendar: day --- */
+
+export function CalendarHeader({ title, showToday = true }) {
+  const head = el(
+    'header',
+    'cal-head',
+    el('h1', 'cal-head__title', title)
+  );
+  if (showToday) {
+    const btn = el('button', 'cal-head__today', 'Today');
+    btn.type = 'button';
+    head.append(btn);
+  }
+  return head;
+}
+
+export function AllDayStrip(items) {
+  if (!items.length) return '';
+  return el(
+    'div',
+    'allday',
+    el('span', 'allday__label', 'All day'),
+    el(
+      'ul',
+      'allday__list',
+      items.map((t) => {
+        const chip = el(
+          'li',
+          `allday__item is-${t.state}`,
+          el('span', 'allday__dot'),
+          el('span', 'allday__title', t.title)
+        );
+        if (t.tags.length) chip.style.setProperty('--tag-color', t.tags[0].color);
+        return chip;
+      })
+    )
+  );
+}
+
+// Minutes from midnight. Untimed items never reach here.
+const toMin = (hhmm) => {
+  const [h, m] = hhmm.split(':').map(Number);
+  return h * 60 + m;
+};
+
+const DEFAULT_DUR = 30;
+
+/* Overlap resolution: cluster items that overlap in time, then assign each a
+ * column within its cluster. The result is published on the element as
+ * --col / --cols rather than as pixel geometry, so each variant's CSS decides
+ * what to DO about an overlap — side by side, staggered, indented — without
+ * the layout maths being rewritten five times. */
+export function layoutDay(items) {
+  const laid = items
+    .filter((t) => t.time)
+    .map((t) => {
+      const start = toMin(t.time);
+      return { task: t, start, end: start + (t.lengthMin || DEFAULT_DUR) };
+    })
+    .sort((a, b) => a.start - b.start || a.end - b.end);
+
+  let cluster = [];
+  let clusterEnd = -1;
+
+  const flush = () => {
+    if (!cluster.length) return;
+    // Greedy column assignment within the cluster.
+    const cols = [];
+    for (const item of cluster) {
+      let c = cols.findIndex((endAt) => endAt <= item.start);
+      if (c === -1) { c = cols.length; cols.push(0); }
+      cols[c] = item.end;
+      item.col = c;
+    }
+    for (const item of cluster) item.cols = cols.length;
+    cluster = [];
+    clusterEnd = -1;
+  };
+
+  for (const item of laid) {
+    if (cluster.length && item.start >= clusterEnd) flush();
+    cluster.push(item);
+    clusterEnd = Math.max(clusterEnd, item.end);
+  }
+  flush();
+
+  return laid;
+}
+
+export function TimeBlock({ task, start, end, col, cols }) {
+  const block = el('li', `time-block is-${task.state}`);
+  block.dataset.taskId = task.id;
+  block.style.setProperty('--start', start);
+  block.style.setProperty('--dur', end - start);
+  block.style.setProperty('--col', col);
+  block.style.setProperty('--cols', cols);
+  if (task.tags.length) block.style.setProperty('--tag-color', task.tags[0].color);
+
+  block.append(
+    el('span', 'time-block__bar'),
+    el(
+      'span',
+      'time-block__body',
+      el('span', 'time-block__title', task.title),
+      el(
+        'span',
+        'time-block__meta',
+        el('span', 'time-block__time', task.time),
+        task.lengthMin && el('span', 'time-block__length', `${task.lengthMin}m`),
+        task.location && el('span', 'time-block__location', task.location)
+      ),
+      el('span', 'time-block__tags', task.tags.map((tag) => TagToken(tag)))
+    ),
+    task.streak != null ? StreakBadge({ count: task.streak }) : ''
+  );
+  return block;
+}
+
+export function HourGrid({ items, nowMin }) {
+  const hours = el(
+    'div',
+    'hours',
+    Array.from({ length: 24 }, (_, h) =>
+      el(
+        'div',
+        'hours__row',
+        el('span', 'hours__label', String(h).padStart(2, '0') + ':00'),
+        el('span', 'hours__rule')
+      )
+    )
+  );
+
+  const blocks = el('ul', 'blocks', layoutDay(items).map(TimeBlock));
+
+  const now = el(
+    'div',
+    'now',
+    el('span', 'now__dot'),
+    el('span', 'now__rule'),
+    el('span', 'now__time', '18:42')
+  );
+  now.style.setProperty('--start', nowMin);
+
+  const grid = el('div', 'day-grid', hours, blocks, now);
+  grid.style.setProperty('--now', nowMin);
+  return grid;
+}
+
+export function FloatingPill({ active = 'day' }) {
+  const pill = el(
+    'div',
+    'pill',
+    [['day', 'D'], ['week', 'W'], ['month', 'M']].map(([key, label]) => {
+      const b = el('button', `pill__btn${key === active ? ' is-on' : ''}`, label);
+      b.type = 'button';
+      return b;
+    })
+  );
+  return pill;
+}

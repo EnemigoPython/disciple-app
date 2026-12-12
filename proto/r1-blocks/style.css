@@ -1,0 +1,42 @@
+@import url('../shared/day-base.css');
+
+/* R1 — BLOCKS
+ * The convention: filled blocks true to duration, overlaps split the width
+ * into equal columns. Immediately readable to anyone who has used a calendar.
+ * The baseline the others have to beat. */
+
+.time-block {
+  left: calc(var(--col) / var(--cols) * 100%);
+  width: calc(100% / var(--cols));
+  padding: 5px 8px;
+  border-radius: 7px;
+  background: color-mix(in srgb, var(--tag-color) 24%, var(--ground-bot));
+  border: 1px solid color-mix(in srgb, var(--tag-color) 50%, transparent);
+  border-left: 3px solid var(--tag-color);
+  backdrop-filter: blur(10px);
+}
+
+.time-block + .time-block { margin-left: 0; }
+
+.time-block__title {
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.22;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.time-block__meta {
+  margin-top: 2px;
+  font-family: var(--serif);
+  font-size: 11px;
+  color: color-mix(in srgb, var(--text) 68%, transparent);
+}
+
+.time-block__time { font-variant-numeric: tabular-nums; }
+.time-block__tags { display: none; }
+.time-block .streak { display: none; }
+
+.time-block.is-done { opacity: 0.45; }
+.time-block.is-done .time-block__title { text-decoration: line-through; }

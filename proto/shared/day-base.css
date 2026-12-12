@@ -1,0 +1,204 @@
+@import url('./components.css');
+
+/* ROUND 2 base — the settled design (round 1) plus the Day-screen structure
+ * every variant shares. What varies per variant: block shape, how overlap is
+ * resolved, hour density, and where the now-line sits. Nothing else. */
+
+:root {
+  --hour-h: 56px;                       /* variants retune */
+  --min-h: calc(var(--hour-h) / 60);
+  --gutter: 48px;                       /* hour-label column */
+}
+
+.app-outlet { padding: 0; }
+
+/* --- header + all-day strip (pinned, does not scroll away) -------------- */
+
+.cal-head {
+  position: sticky;
+  top: 0;
+  z-index: 3;
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 18px var(--pad) 12px;
+  background: color-mix(in srgb, var(--ground-top) 82%, transparent);
+  backdrop-filter: blur(16px);
+}
+
+.cal-head__title {
+  font-family: var(--serif);
+  font-size: 23px;
+  font-weight: 400;
+  letter-spacing: -0.015em;
+  text-shadow: 0 1px 18px rgb(0 0 0 / 0.6);
+}
+
+.cal-head__today {
+  font-size: 10px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.14em;
+  color: var(--accent);
+}
+
+.allday {
+  position: sticky;
+  top: 54px;
+  z-index: 3;
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 8px var(--pad) 10px;
+  background: color-mix(in srgb, var(--ground-top) 78%, transparent);
+  backdrop-filter: blur(16px);
+  border-bottom: 1px solid var(--border);
+}
+
+.allday__label {
+  flex: none;
+  width: calc(var(--gutter) - 10px);
+  padding-top: 3px;
+  font-size: 9px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+  color: var(--faint);
+}
+
+.allday__list { display: flex; flex-wrap: wrap; gap: 5px; }
+
+.allday__item {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 3px 9px;
+  font-size: 12px;
+  border-radius: 20px;
+  background: color-mix(in srgb, var(--surface) 80%, transparent);
+  border: 1px solid color-mix(in srgb, #ffffff 9%, transparent);
+}
+
+.allday__dot {
+  width: 6px; height: 6px;
+  border-radius: 50%;
+  background: var(--tag-color, var(--faint));
+}
+
+.allday__item.is-done { opacity: 0.45; }
+.allday__item.is-done .allday__title { text-decoration: line-through; }
+.allday__item.is-skipped { opacity: 0.45; border-style: dashed; }
+.allday__item.is-skipped .allday__title { text-decoration: line-through; }
+
+/* --- the grid ----------------------------------------------------------- */
+
+.day-grid {
+  position: relative;
+  height: calc(24 * var(--hour-h));
+  margin-top: 4px;
+}
+
+.hours__row {
+  position: relative;
+  height: var(--hour-h);
+}
+
+.hours__label {
+  position: absolute;
+  top: -6px;
+  left: 0;
+  width: var(--gutter);
+  padding-right: 8px;
+  text-align: right;
+  font-family: var(--serif);
+  font-size: 11px;
+  font-variant-numeric: tabular-nums;
+  color: var(--faint);
+}
+
+.hours__rule {
+  position: absolute;
+  top: 0;
+  left: var(--gutter);
+  right: var(--pad);
+  height: 1px;
+  background: color-mix(in srgb, #ffffff 6%, transparent);
+}
+
+/* Blocks are positioned from --start/--dur; overlap comes in as --col/--cols
+ * so each variant decides what an overlap LOOKS like without redoing maths. */
+.blocks {
+  position: absolute;
+  inset: 0 var(--pad) 0 var(--gutter);
+}
+
+.time-block {
+  position: absolute;
+  top: calc(var(--start) * var(--min-h));
+  height: calc(var(--dur) * var(--min-h));
+  overflow: hidden;
+}
+
+.time-block__body { display: block; min-width: 0; }
+.time-block__title { display: block; }
+.time-block__meta { display: flex; align-items: center; gap: 7px; }
+.time-block__tags { display: flex; gap: 4px; }
+
+/* --- now-line ----------------------------------------------------------- */
+
+.now {
+  position: absolute;
+  left: 0;
+  right: var(--pad);
+  top: calc(var(--start) * var(--min-h));
+  display: flex;
+  align-items: center;
+  z-index: 2;
+  pointer-events: none;
+}
+
+.now__dot {
+  flex: none;
+  width: 7px; height: 7px;
+  margin-left: calc(var(--gutter) - 3.5px);
+  border-radius: 50%;
+  background: var(--danger);
+}
+
+.now__rule { flex: 1; height: 1px; background: var(--danger); }
+
+.now__time {
+  flex: none;
+  margin-left: 6px;
+  font-family: var(--serif);
+  font-size: 10px;
+  font-variant-numeric: tabular-nums;
+  color: var(--danger);
+}
+
+/* --- floating D|W|M pill ------------------------------------------------ */
+
+.pill {
+  position: fixed;
+  right: var(--pad);
+  bottom: calc(env(safe-area-inset-bottom) + 68px);
+  z-index: 5;
+  display: flex;
+  padding: 3px;
+  border-radius: 20px;
+  background: color-mix(in srgb, var(--ground-bot) 78%, transparent);
+  backdrop-filter: blur(16px);
+  border: 1px solid var(--border);
+}
+
+.pill__btn {
+  width: 30px;
+  height: 28px;
+  border-radius: 16px;
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--faint);
+}
+
+.pill__btn.is-on { background: var(--accent); color: #06201c; }

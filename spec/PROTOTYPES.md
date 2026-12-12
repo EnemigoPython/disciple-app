@@ -219,7 +219,10 @@ into `proto/shared/components.css`, expressed in tokens, and every later round
 builds on it rather than redefining it.
 
 Promotion is the mechanism that makes carrying forward real — a locked decision
-is not a note in a document, it is a stylesheet every prototype already loads.
+is not a note in a document, it is a stylesheet every CURRENT-round variant
+already loads. Earlier rounds keep their own stylesheets and deliberately do
+not load it: promoting must not retroactively rewrite the thing we compared
+against.
 
 By the end of step three the shared stylesheet should be most of
 `css/components.css` for v1, already proven on a phone.
@@ -387,4 +390,54 @@ Format — one line per decision, terse on purpose:
 An entry moves from *Still open* to *Locked* only by being decided in a later
 round, never by being quietly built a particular way.
 
-*No rounds completed yet.*
+### Round 1 — Home            2026-12-12
+
+Ran as four passes: five directions (P), a merge (M), a background study (C),
+and an orbital rebuild (D).
+
+**Locked**
+
+- `cards` — P2's elevated cards. Surface fill, 14px radius, soft border,
+  generous tap target. Chosen over P1's hairlines and P4's density.
+- `tags` — P2's chips: dot replaced by an icon and a name in a tinted pill,
+  tinted from the tag's own colour.
+- `masthead` — P5's. Serif greeting at 36px, uppercase letterspaced date,
+  serif italic quote with hanging quote marks and a rule above the author.
+- `type` — M4. Sans for titles and labels, **serif for figures only** —
+  times, lengths, streak counts, the backlog count. M3's serif titles were
+  the alternative and lost; the editorial voice stays in the header and the
+  numbers.
+- `ground` — not flat black. A vertical gradient from a lighter top to a
+  deeper base, around 9–13% luminance with a warm cast. Flat dark "felt a
+  bit depressing", and the control (M1) confirmed it.
+- `background motion` — **D3**: soft colour fields on circular orbits,
+  three clockwise and three anti, driven by scroll position rather than
+  running on their own. `screen` blending makes a crossing flare, and the
+  collisions are the point of the effect.
+- `motion is scroll-driven` — the background moves when you move and holds
+  when you stop. M5's autonomous drift was invisible: slow *and* translating,
+  and a field blurred past having an edge has nothing for displacement to
+  read against.
+- `card frosting` — cards carry a backdrop blur and a part-opaque fill, so
+  text never sits directly on moving colour. Non-negotiable while the
+  background moves.
+- `masthead scrim` — a soft scrim above the clouds and below the content,
+  strongest at the top, gone by the first task. The C round established that
+  cards survive a loud background and the masthead does not, being the only
+  text with nothing behind it.
+- `theme` — dark only, as specified. Nothing in four passes argued otherwise.
+
+**Still open**
+
+- Exact strength and travel of the D3 background — `--cloud-strength` and
+  per-layer `--r`. Deliberately left hot; deferred rather than undecided.
+  Settle it on a phone, in daylight and in the dark.
+- The scrim costs colour in the top third. If we want colour up there, the
+  alternative is a lighter scrim plus a small frosted plate behind the text
+  block. Would need building to judge.
+- `--accent` is teal `#2dd4bf`. It has survived three passes unchallenged,
+  which is not the same as having been chosen. Worth one deliberate look.
+- The pinned swipe-revealed row state, deferred out of round 1 (§7). Returns
+  in a later round, judged on its own.
+
+**Promoted** to `shared/components.css`: everything under Locked.
