@@ -153,7 +153,8 @@ export const DAYS = [
 
 /* Labels keep counting, so the dates stay plausible however far you go.
  * `Date` is used for formatting only — never for scheduling logic (SPEC §2.4). */
-const BASE = new Date(2026, 11, 16); // the frozen Wednesday
+const BASE = new Date(2026, 11, 16, 12); // the frozen Wednesday, at noon
+// Noon, so adding days can never land on a DST boundary and shift the date.
 
 export function dayLabel(offset) {
   const d = new Date(BASE);
@@ -271,7 +272,7 @@ export function weekDays(offset = 0) {
 /** Six weeks covering the month containing `offset`, Mon-first. */
 export function monthWeeks(offset = 0) {
   const anchor = new Date(BASE);
-  anchor.setMonth(anchor.getMonth() + offset);
+  anchor.setDate(anchor.getDate() + offset);
   const first = new Date(anchor.getFullYear(), anchor.getMonth(), 1);
   const start = new Date(first);
   start.setDate(start.getDate() - ((first.getDay() + 6) % 7));
@@ -298,7 +299,7 @@ export function monthWeeks(offset = 0) {
 
 export function monthLabel(offset = 0) {
   const d = new Date(BASE);
-  d.setMonth(d.getMonth() + offset);
+  d.setDate(d.getDate() + offset);
   return d.toLocaleDateString('en-GB', { month: 'long', year: 'numeric' });
 }
 
@@ -308,4 +309,44 @@ export function weekLabel(offset = 0) {
   const fmt = (d, withMonth) =>
     d.toLocaleDateString('en-GB', withMonth ? { day: 'numeric', month: 'short' } : { day: 'numeric' });
   return `${fmt(a, a.getMonth() !== b.getMonth())} – ${fmt(b, true)}`;
+}
+
+/* --- anchor arithmetic ---------------------------------------------------
+ * All three calendar views read ONE anchor, a day offset from BASE. Day shows
+ * that day, Week the week containing it, Month the month containing it — so
+ * switching views is automatically in sync and needs no conversion.
+ *
+ * Going to a FINER view snaps the anchor to the start of the period you were
+ * looking at: month -> week gives the first week of that month, week -> day
+ * the first day of that week. Going coarser needs no snap, because the
+ * containing period already contains the anchor. */
+
+export function offsetToDate(offset) {
+  const d = new Date(BASE);
+  d.setDate(d.getDate() + offset);
+  return d;
+}
+
+export function offsetOf(date) {
+  const a = new Date(BASE);
+  const b = new Date(date);
+  b.setHours(12, 0, 0, 0);
+  return Math.round((b - a) / 86400000);
+}
+
+export function startOfWeekOffset(offset) {
+  const d = offsetToDate(offset);
+  return offset - ((d.getDay() + 6) % 7);   // Monday-first
+}
+
+export function startOfMonthOffset(offset) {
+  const d = offsetToDate(offset);
+  return offset - (d.getDate() - 1);
+}
+
+export function addMonthsOffset(offset, n) {
+  const d = offsetToDate(offset);
+  d.setDate(1);
+  d.setMonth(d.getMonth() + n);
+  return offsetOf(d);
 }

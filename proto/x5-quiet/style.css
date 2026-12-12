@@ -1,0 +1,35 @@
+@import url('../shared/wm2-base.css');
+
+/* X5 — QUIET
+ * X1's structure, but the empty hours are made to feel deliberate instead of
+ * abandoned: the hour rules fade out as the day ends, the grid closes on a
+ * clear midnight rule, and the night hours before the first task are dimmed
+ * rather than removed.
+ *
+ * Where X3 and X4 remove the dead zone, this one accepts it and styles it.
+ * Keeping the full 24 hours means nothing is ever hidden or clamped, which
+ * is the honest option if it can be made to look intentional. */
+
+.week__items {
+  background: linear-gradient(
+    to bottom,
+    color-mix(in srgb, #000000 22%, transparent) 0%,
+    transparent 26%,
+    transparent 86%,
+    color-mix(in srgb, #000000 26%, transparent) 100%
+  );
+  border-radius: 0 0 6px 6px;
+}
+
+.week__items::after { height: 1.5px; background: color-mix(in srgb,#ffffff 16%,transparent); }
+
+/* Hour rules thin out overnight, so the empty top and bottom read as quiet
+ * rather than as a grid that forgot to stop. */
+.week__hour:nth-child(-n + 6) .week__hour-label,
+.week__hour:nth-child(n + 23) .week__hour-label { opacity: .45; }
+
+.week { padding-bottom: 96px; }
+
+/* Two rows of three, with the overflow count given real room. */
+.month__marks { max-width: 27px; margin-inline: auto; }
+.month__more { font-size: 8.5px; margin-top: 3px; }

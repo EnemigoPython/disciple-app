@@ -132,13 +132,13 @@ export function placeDayScroll(root) {
 
 export const SCREENS = {
   home: { label: 'Home', round: 1, build: HomeScreen },
-  day: { label: 'Day', round: 2, build: DayScreen, afterMount: placeDayScroll, paged: true },
+  day: { label: 'Day', round: 2, build: DayScreen, afterMount: placeDayScroll, paged: true, rank: 0 },
 };
 
 /* ------------------------------------------------------ week and month --- */
 
 export function WeekScreen(offset = 0) {
-  const days = weekDays(offset * 7);
+  const days = weekDays(offset);
   const isThisWeek = days.some((d) => d.isToday);
   const nowMin = isThisWeek ? NOW.hour * 60 + NOW.minute : null;
 
@@ -147,7 +147,7 @@ export function WeekScreen(offset = 0) {
   const screen = el(
     'div',
     'day week-screen',
-    CalendarHeader({ title: weekLabel(offset * 7), showToday: !isThisWeek }),
+    CalendarHeader({ title: weekLabel(offset), showToday: !isThisWeek }),
     pager,
     FloatingPill({ active: 'week' })
   );
@@ -174,5 +174,5 @@ export function MonthScreen(offset = 0) {
   return AppShell({ screen, tab: 'calendar' });
 }
 
-SCREENS.week = { label: 'Week', round: 3, build: WeekScreen, paged: true };
-SCREENS.month = { label: 'Month', round: 3, build: MonthScreen, paged: true };
+SCREENS.week = { label: 'Week', round: 3, build: WeekScreen, paged: true, rank: 1 };
+SCREENS.month = { label: 'Month', round: 3, build: MonthScreen, paged: true, rank: 2 };

@@ -497,10 +497,15 @@ export function MonthGrid({ weeks, weekdayLabels }) {
             cell.style.setProperty('--tag-color', d.items[0].tags[0]?.color || 'var(--tag-default)');
           }
 
+          // Six marks before overflow, laid out in rows by the stylesheet.
+          // One row of four was throwing away vertical space the cell had
+          // going spare; six fits comfortably and still leaves the busiest
+          // day in the dataset (eight) showing a "+2".
+          const MAX_MARKS = 6;
           const marks = el(
             'div',
             'month__marks',
-            d.items.slice(0, 4).map((t) => {
+            d.items.slice(0, MAX_MARKS).map((t) => {
               const m = el('span', `month__mark is-${t.state}`);
               m.style.setProperty('--dur', t.lengthMin || 30);
               if (t.tags.length) m.style.setProperty('--tag-color', t.tags[0].color);
@@ -511,7 +516,9 @@ export function MonthGrid({ weeks, weekdayLabels }) {
           cell.append(
             el('span', 'month__num', d.dayOfMonth),
             marks,
-            d.items.length > 4 ? el('span', 'month__more', `+${d.items.length - 4}`) : '',
+            d.items.length > MAX_MARKS
+              ? el('span', 'month__more', `+${d.items.length - MAX_MARKS}`)
+              : '',
             el('span', 'month__count', d.items.length || '')
           );
           return cell;

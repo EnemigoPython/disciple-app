@@ -2,18 +2,19 @@
 // proto/ may import from it. See spec/PROTOTYPES.md §6.
 
 import { SCREENS, readDayMinute, scrollDayTo } from './shared/screens.js';
+import { startOfWeekOffset, startOfMonthOffset, addMonthsOffset } from './data.js';
 import { enablePaging, animateIn } from './shared/swipe.js';
 
 const GROUPS = [
   {
-    label: '3 · week + month — what should they even be?',
+    label: '3b · week + month — W1 refined',
     screens: ['home', 'day', 'week', 'month'],
     items: [
-      { id: 'w1', dir: 'w1-classic', name: 'Classic', note: 'Hour columns, pip grid' },
-      { id: 'w2', dir: 'w2-spines',  name: 'Spines',  note: 'Shape of the week, no text' },
-      { id: 'w3', dir: 'w3-agenda',  name: 'Agenda',  note: 'Seven readable lists' },
-      { id: 'w4', dir: 'w4-rows',    name: 'Rows',    note: 'Time runs left to right' },
-      { id: 'w5', dir: 'w5-load',    name: 'Load',    note: 'How much, not what' },
+      { id: 'x1', dir: 'x1-aligned', name: 'Aligned', note: "Control — Day's language" },
+      { id: 'x2', dir: 'x2-tinted',  name: 'Tinted',  note: 'Keeps the tag fill' },
+      { id: 'x3', dir: 'x3-fit',     name: 'Fit',     note: 'Whole week, no scroll' },
+      { id: 'x4', dir: 'x4-cropped', name: 'Cropped', note: '06:00-24:00, taller hours' },
+      { id: 'x5', dir: 'x5-quiet',   name: 'Quiet',   note: 'Keeps 24h, styles the empty' },
     ],
   },
 ];
@@ -28,10 +29,11 @@ const screensFor = (proto) => groupOf(proto).screens;
 const SCREEN_KEYS = Object.keys(SCREENS);
 const IDLE_MS = 3000;
 
-// Each paged screen keeps its own offset, in its own units — days for Day,
-// weeks for Week, months for Month. Sharing one counter would mean paging a
-// week then switching to Month and landing seven months away.
-const state = { p: 0, s: SCREEN_KEYS[0], offsets: { day: 0, week: 0, month: 0 } };
+// ONE anchor, in days from the frozen today, shared by all three calendar
+// views: Day shows that day, Week the week containing it, Month the month
+// containing it. That makes the views inherently in sync — switching needs
+// no conversion, only a snap when moving to a finer view (see switchView).
+const state = { p: 0, s: SCREEN_KEYS[0], anchor: 0 };
 let idleTimer;
 
 /* ------------------------------------------------------------- state io --- */
@@ -77,7 +79,7 @@ function render({ keepTime = false } = {}) {
   if (!screensFor(proto).includes(state.s)) state.s = screensFor(proto)[0];
 
   const screen = SCREENS[state.s];
-  root.replaceChildren(screen.build(screen.paged ? state.offsets[state.s] : undefined));
+  root.replaceChildren(screen.build(screen.paged ? state.anchor : undefined));
   trackScroll();
 
   const applyScroll = () => {
@@ -116,7 +118,7 @@ function setUpPaging() {
 
   enablePaging(pager, {
     onPage: (dir) => {
-      state.offsets[state.s] += dir;
+      pageAnchor(dir);
       pageDir = dir;
       render({ keepTime: true });
     },
@@ -135,22 +137,45 @@ function setUpPaging() {
 const NAV_TO_SCREEN = { home: 'home', calendar: 'day' };
 
 // The floating D | W | M pill switches between the three calendar views.
-// Each keeps its own offset, so flipping D -> M -> D returns you where you
-// were rather than resetting.
 root.addEventListener('click', (e) => {
   const btn = e.target.closest('[data-view]');
   if (!btn) return;
-  const view = btn.dataset.view;
-  if (view === state.s || !screensFor(PROTOTYPES[state.p]).includes(view)) return;
+  switchView(btn.dataset.view);
+});
+
+/* Going COARSER keeps the anchor — the wider period already contains it, so
+ * the week you see is the week of the day you were on. Going FINER snaps to
+ * the start of the period you were looking at: month -> week lands on the
+ * first week of that month, week -> day on that week's Monday. */
+function switchView(view) {
+  if (view === state.s) return;
+  if (!screensFor(PROTOTYPES[state.p]).includes(view)) return;
+
+  const from = SCREENS[state.s].rank ?? 0;
+  const to = SCREENS[view].rank ?? 0;
+
+  if (to < from) {
+    if (from === 2) state.anchor = startOfMonthOffset(state.anchor);
+    if (to === 0 && from === 1) state.anchor = startOfWeekOffset(state.anchor);
+  }
+
   state.s = view;
   render();
   nudge();
-});
+}
+
+/* Each view pages in its own unit, all expressed as a move of the shared
+ * anchor. */
+function pageAnchor(dir) {
+  if (state.s === "month") state.anchor = addMonthsOffset(state.anchor, dir);
+  else if (state.s === "week") state.anchor += dir * 7;
+  else state.anchor += dir;
+}
 
 // The header's Today button, which only appears when you have paged away.
 root.addEventListener('click', (e) => {
   if (!e.target.closest('.cal-head__today')) return;
-  state.offsets[state.s] = 0;
+  state.anchor = 0;
   render();
   nudge();
 });
@@ -164,8 +189,8 @@ root.addEventListener('click', (e) => {
   if (!screensFor(PROTOTYPES[state.p]).includes(screen)) return;
 
   state.s = screen;
-  state.offsets[screen] = 0;   // arriving at the calendar means today...
-  render();                    // ...at the current hour
+  state.anchor = 0;   // arriving at the calendar means today...
+  render();           // ...at the current hour
   nudge();
 });
 
