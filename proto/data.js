@@ -124,8 +124,13 @@ export const TIMED_2 = [
     time: '19:00', lengthMin: 125, tags: [TAGS.social], streak: null,
   },
   {
+    // Deliberately the nastiest slot on the grid: starts ten minutes before
+    // midnight and runs past it. Tests that a block near the end of the day
+    // still has room to render, and that one crossing midnight is clamped
+    // rather than running off the bottom. Untagged too, so it exercises the
+    // default spine colour at the same time.
     id: 'd2t6', title: 'Lock up and set the alarm', state: 'pending',
-    time: '22:30', lengthMin: null, tags: [], streak: null, // untagged
+    time: '23:50', lengthMin: 30, tags: [], streak: null,
   },
 ];
 

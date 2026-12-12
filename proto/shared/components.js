@@ -310,8 +310,13 @@ export function layoutDay(items) {
   return laid;
 }
 
+const DAY_END = 24 * 60;
+
 export function TimeBlock({ task, start, end, col, cols }) {
-  const block = el('li', `time-block is-${task.state}`);
+  // A task running past midnight is marked so its spine can stop at the end
+  // of the day without looking like it simply finishes there.
+  const overnight = end > DAY_END;
+  const block = el('li', `time-block is-${task.state}${overnight ? ' is-overnight' : ''}`);
   block.dataset.taskId = task.id;
   block.style.setProperty('--start', start);
   block.style.setProperty('--dur', end - start);

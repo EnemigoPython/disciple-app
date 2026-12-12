@@ -213,3 +213,13 @@
   will-change: transform;
   backface-visibility: hidden;
 }
+
+/* Room at the end of the day. Without it a block starting at 23:50 has only
+ * a few pixels of grid left beneath it and its content box runs under the
+ * bottom bar. The tail is scroll space, not grid time — the 23:00 rule is
+ * still the last hour line.
+ *
+ * Sized to clear the floating pill as well as the bottom bar, so the last
+ * task of the day can be scrolled fully into the open rather than ending up
+ * half under a control. */
+.day-grid { margin-bottom: 112px; }
