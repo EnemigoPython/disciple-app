@@ -3,6 +3,9 @@
 Step three of `spec/PLAN.md`. Five visual directions, viewed side by side on a
 real phone, to settle the visual design and screen layouts before the v1 build.
 
+Built **one screen at a time across all five directions** — not five whole
+apps. Each round's decisions are recorded and carried forward (§3, §10).
+
 **These are throwaway.** They carry no store, no recurrence engine, no
 persistence, and no real dates. They exist to be looked at and argued with.
 
@@ -78,21 +81,47 @@ edges rather than dots. The quote is a feature, not a footnote.
 
 ---
 
-## 3. Screens per prototype
+## 3. Rounds — one screen at a time
 
-Each prototype renders the **same four screens** with the **same data**, so
-differences are purely visual.
+We do **not** build five whole apps. We build **one screen across all five
+directions**, review it, record what is settled, and carry those decisions
+forward into the next screen. Four rounds:
 
-| Screen | Weight | Why it is in the set |
+| Round | Screen | Why it is in the set |
 |---|---|---|
-| **Home** | Primary | The screen you live in. Carries greeting, quote, overdue, timed and untimed rows, streak badges, tag colour. Most of the component vocabulary is here. |
-| **Calendar — Day** | Primary | The hour grid, time blocks scaled by length, all-day strip, now-line, and the floating pill over scrolling content. |
-| **Calendar — Month** | Secondary | The grid, pips, and overflow. Lighter build; it mostly tests whether the direction survives being compressed. |
-| **Task editor sheet** | Secondary | Form controls, the "More" expander, and how a layered surface reads against each direction's base. |
+| **1** | **Home** | The screen you live in. Carries greeting, quote, overdue, timed and untimed rows, streak badges, tag colour. Most of the component vocabulary — and nearly every token decision — is settled here. |
+| **2** | **Calendar — Day** | The hour grid, time blocks scaled by length, all-day strip, now-line, and the floating pill over scrolling content. |
+| **3** | **Calendar — Month** | The grid, pips, and overflow. Mostly tests whether the direction survives being compressed. |
+| **4** | **Task editor sheet** | Form controls, the "More" expander, and how a layered surface reads against the settled base. |
 
 Backlog, Settings, Tags, and Quotes are **out of scope** for this step. They
 introduce no new visual vocabulary, and building them five times over buys
 nothing.
+
+### What carrying forward means
+
+Each round ends with entries in the decision log (§10). Those decisions are
+**binding on every later round** — no prototype re-opens a locked question, and
+no later round re-litigates the type scale because one direction fancies a
+different one.
+
+The consequence is that the five directions **converge**. Round 1 is five
+genuinely different design languages. By round 2 they share whatever round 1
+locked, and differ only on that screen's open questions — how a time block is
+shaped, how overlap is resolved, where the now-line sits. This is intended: the
+point is to narrow, and a round where all five look nearly identical is a
+finished decision, not a wasted round.
+
+It also means **round 1 is the expensive one**. Colour, type scale, spacing,
+and row design are mostly decided there, and rounds 2–4 get progressively
+cheaper.
+
+### Why this way round
+
+Reviewing one screen five ways is a real comparison — the same content, the
+same problem, five answers side by side. Reviewing five whole apps is five
+separate impressions, and the differences that matter get lost among the
+differences that do not.
 
 ---
 
@@ -171,17 +200,29 @@ styling decisions**.
 | `Sheet` | Layered surface, drag handle, backdrop |
 | `Field` | Editor rows: text, date, time, duration, tag picker |
 
-### Promotion
+### One markup, many reveals
 
-Components start inside the prototype that needs them. When a component's
-design settles — either because a direction wins or because all five converged
-on the same answer — it is **promoted**: its CSS moves into
-`proto/shared/components.css`, expressed in tokens, and becomes the starting
-point for the v1 build.
+Components render a **superset** of the markup — a `TaskRow` always emits its
+tag dot, tag name, time, length, and streak badge. Each direction's CSS decides
+what is shown: P4 reveals tag names, P1 hides them and keeps the dot, P5 turns
+the dot into a full-bleed edge.
 
-This is the build-up the brief asks for. By the end of step three the shared
-stylesheet should be most of `css/components.css` for v1, already proven on a
-phone.
+This is why genuine markup overrides are rare. It keeps one structure to lift
+into v1, and it keeps the comparison honest — every direction is given the same
+information and judged on what it chooses to do with it.
+
+### Promotion — at the end of each round
+
+Components start inside the prototype that needs them. At the **end of a
+round**, anything the decision log has settled is **promoted**: its CSS moves
+into `proto/shared/components.css`, expressed in tokens, and every later round
+builds on it rather than redefining it.
+
+Promotion is the mechanism that makes carrying forward real — a locked decision
+is not a note in a document, it is a stylesheet every prototype already loads.
+
+By the end of step three the shared stylesheet should be most of
+`css/components.css` for v1, already proven on a phone.
 
 ### What is *not* shared
 
@@ -206,8 +247,10 @@ greeting that opens every Home screen.
 three seconds without interaction it fades to roughly 30% opacity so it stops
 competing with the design; any touch brings it back.
 
-**Expanded** (tap): drops a short panel listing all five by name and the four
-screens, so switching does not mean cycling through everything in between.
+**Expanded** (tap): drops a short panel listing all five by name, plus the
+screens built so far, so switching does not mean cycling through everything in
+between. The screen list grows a row per round; screens from unbuilt rounds are
+not listed at all rather than shown disabled.
 Prototype and screen are independent — changing direction keeps you on the
 screen you were judging.
 
@@ -228,7 +271,8 @@ deleted wholesale before v1 — nothing else may import from it.
 
 **Build:**
 
-- Static rendering of four screens per prototype from the frozen dataset
+- Static rendering of the current round's screen across all five directions,
+  from the frozen dataset
 - Prototype and screen switching
 - Opening and closing the editor sheet — it is a visual state we must see
 - Toggling a row's checked appearance, as pure CSS state with no model behind it
@@ -281,13 +325,49 @@ are not questions a laptop can answer.
 
 ---
 
-## 9. How we iterate
+## 9. The loop
 
-1. All five built to the same four screens.
-2. Reviewed on a phone; feedback is expected to be a mix — "P2's structure,
-   P5's quote treatment, P1's row".
-3. The mix is built as a sixth direction rather than argued about abstractly.
-4. Converged components are promoted into `shared/components.css`.
-5. The settled direction is written into `SPEC.md` §8, replacing the placeholder
-   token table — including the `#f0a04b` accent, which was always a stand-in.
-6. `proto/` is deleted once v1 begins, its CSS having already moved.
+Per round, in order:
+
+1. **Build** the round's one screen across all five directions, honouring every
+   decision locked so far.
+2. **Review** on a phone. Feedback is expected to be a mix — "P2's structure,
+   P5's quote treatment, P1's row" — rather than a single pick.
+3. **Resolve.** A mix gets built as a sixth variant for that screen rather than
+   argued about abstractly; it is faster to look at than to describe.
+4. **Record** the outcome as decision-log entries (§10). Anything not settled
+   is written down as still open, explicitly, so the next round knows what it
+   may still vary.
+5. **Promote** the settled CSS into `shared/components.css`.
+6. **Next round** starts from the promoted base.
+
+After round 4:
+
+- The settled direction replaces the placeholder token table in `SPEC.md` §8 —
+  including the `#f0a04b` accent, which was always a stand-in.
+- Any decision that contradicts what `SPEC.md` already says gets a change-log
+  entry, per `PLAN.md`.
+- `proto/` is deleted once v1 begins, its CSS having already moved.
+
+---
+
+## 10. Decision log
+
+Appended at the end of each round. Entries are binding on all later rounds.
+
+Format — one line per decision, terse on purpose:
+
+```
+### Round N — <screen>            <date>
+
+**Locked**
+- `<area>` — <decision>. <one line of why, and which direction it came from.>
+
+**Still open**
+- <question> — <what would settle it.>
+```
+
+An entry moves from *Still open* to *Locked* only by being decided in a later
+round, never by being quietly built a particular way.
+
+*No rounds completed yet.*
