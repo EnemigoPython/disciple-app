@@ -1,0 +1,65 @@
+@import url('../shared/wm-base.css');
+
+/* W2 — SPINES
+ * Carries Day's language straight through. A week column shows no text at
+ * all — just the spines, true to scale. Seven days become seven vertical
+ * traces, and the SHAPE of the week is the information: where the solid
+ * mornings are, which evenings are empty, which day is overloaded.
+ * Month does the same at smaller scale: each cell is a tiny stack of spines.
+ *
+ * The bet: at 50px a column cannot hold a readable title anyway, so stop
+ * pretending and give the width back to the shape. */
+
+:root { --wk-hour: 30px; }
+
+.week { padding: 0 var(--pad) 90px var(--wm-gutter); }
+.week__axis { width: var(--wm-gutter); }
+.week__hour { height: var(--wk-hour); }
+.week__hour-label { position: absolute; top: -5px; right: 4px;
+  font-family: var(--serif); font-size: 9px; color: var(--faint); }
+
+.week__head { position: sticky; top: 54px; z-index: 2; padding: 7px 0 8px;
+  background: color-mix(in srgb, var(--ground-top) 88%, transparent); backdrop-filter: blur(12px); }
+.week__wd { font-size: 9px; text-transform: uppercase; letter-spacing: .08em; color: var(--faint); }
+.week__dom { font-family: var(--serif); font-size: 15px; margin-top: 1px; }
+.week__day.is-today .week__dom { color: var(--accent); font-weight: 700; }
+
+.week__items { height: calc(24 * var(--wk-hour)); }
+
+.week__block {
+  top: calc(var(--start) * var(--wk-hour) / 60);
+  height: calc(var(--dur) * var(--wk-hour) / 60);
+  min-height: 4px;
+  left: calc(50% - 9px + var(--col) * 7px);
+  width: 5px;
+  border-radius: 3px;
+  background: var(--tag-color);
+  overflow: visible;
+}
+.week__title, .week__time, .week__bar { display: none; }
+.week__block.is-done { opacity: .35; }
+
+.week__now { top: calc(var(--start) * var(--wk-hour) / 60); height: 1px;
+  background: var(--danger); z-index: 3; }
+
+/* month — the same traces, miniaturised */
+.month { padding: 4px var(--pad) 0; }
+.month__head { padding-bottom: 6px; }
+.month__wd { text-align: center; font-size: 9px; text-transform: uppercase;
+  letter-spacing: .1em; color: var(--faint); }
+.month__day { padding: 5px 3px; border-top: 1px solid color-mix(in srgb,#fff 6%,transparent);
+  display: flex; flex-direction: column; align-items: center; }
+.month__num { font-family: var(--serif); font-size: 12px; }
+.month__day.is-outside { opacity: .28; }
+.month__day.is-today .month__num { color: var(--accent); font-weight: 700; }
+.month__marks { align-items: flex-end; gap: 2px; margin-top: 5px; height: 26px; }
+.month__mark {
+  width: 3px;
+  /* height encodes duration, as the spine does on Day */
+  height: calc(4px + var(--dur) * 0.18px);
+  max-height: 26px;
+  border-radius: 2px;
+  background: var(--tag-color);
+}
+.month__mark.is-done { opacity: .4; }
+.month__more, .month__count { display: none; }

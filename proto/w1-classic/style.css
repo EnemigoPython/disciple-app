@@ -1,0 +1,71 @@
+@import url('../shared/wm-base.css');
+
+/* W1 — CLASSIC
+ * The convention, honestly built: week is seven hour-columns, month is a
+ * 7x6 grid of pips. Everyone recognises it instantly, and on a 376px phone
+ * each day column is 50px wide, which is the problem the other four exist
+ * to attack. */
+
+:root { --wk-hour: 34px; }
+
+.week { padding: 0 var(--pad) 90px var(--wm-gutter); }
+
+.week__axis { width: var(--wm-gutter); }
+.week__hour { height: var(--wk-hour); }
+.week__hour-label {
+  position: absolute; top: -5px; right: 4px;
+  font-family: var(--serif); font-size: 9px; color: var(--faint);
+}
+
+.week__head {
+  position: sticky; top: 54px; z-index: 2;
+  padding: 7px 0 6px;
+  background: color-mix(in srgb, var(--ground-top) 88%, transparent);
+  backdrop-filter: blur(12px);
+}
+.week__wd { font-size: 9px; text-transform: uppercase; letter-spacing: .08em; color: var(--faint); }
+.week__dom { font-family: var(--serif); font-size: 14px; margin-top: 1px; }
+.week__day.is-today .week__dom { color: var(--accent); font-weight: 700; }
+
+.week__items { height: calc(24 * var(--wk-hour)); border-left: 1px solid color-mix(in srgb,#fff 6%,transparent); }
+
+.week__block {
+  top: calc(var(--start) * var(--wk-hour) / 60);
+  height: calc(var(--dur) * var(--wk-hour) / 60);
+  min-height: 3px;
+  left: calc(var(--col) / var(--cols) * 100%);
+  width: calc(100% / var(--cols));
+  border-radius: 3px;
+  background: color-mix(in srgb, var(--tag-color) 42%, var(--ground-bot));
+  border-left: 2px solid var(--tag-color);
+}
+.week__title { display: block; font-size: 8px; padding: 1px 2px; line-height: 1.1;
+  overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.week__time { display: none; }
+.week__bar { display: none; }
+.week__block.is-done { opacity: .4; }
+
+.week__now { top: calc(var(--start) * var(--wk-hour) / 60); height: 2px; background: var(--danger); z-index: 3; }
+
+/* month */
+.month { padding: 4px var(--pad) 0; }
+.month__head { padding-bottom: 6px; }
+.month__wd { text-align: center; font-size: 9px; text-transform: uppercase;
+  letter-spacing: .1em; color: var(--faint); }
+.month__day {
+  padding: 4px 2px;
+  border-top: 1px solid color-mix(in srgb,#fff 6%,transparent);
+  text-align: center;
+}
+.month__num { font-family: var(--serif); font-size: 13px; }
+.month__day.is-outside { opacity: .3; }
+.month__day.is-today .month__num {
+  display: inline-grid; place-items: center;
+  width: 22px; height: 22px; border-radius: 50%;
+  background: var(--accent); color: #06201c; font-weight: 700;
+}
+.month__marks { justify-content: center; gap: 3px; margin-top: 4px; }
+.month__mark { width: 5px; height: 5px; border-radius: 50%; background: var(--tag-color); }
+.month__mark.is-done { opacity: .4; }
+.month__more { display: block; font-size: 8px; color: var(--faint); margin-top: 2px; }
+.month__count { display: none; }

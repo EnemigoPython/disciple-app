@@ -384,6 +384,7 @@ export function FloatingPill({ active = 'day' }) {
     [['day', 'D'], ['week', 'W'], ['month', 'M']].map(([key, label]) => {
       const b = el('button', `pill__btn${key === active ? ' is-on' : ''}`, label);
       b.type = 'button';
+      b.dataset.view = key;   // the harness delegates on this
       return b;
     })
   );
@@ -404,4 +405,120 @@ export function formatDuration(min) {
     return `${Number.isInteger(hours) ? hours : hours.toFixed(1)}h`;
   }
   return `${min}m`;
+}
+
+/* ------------------------------------------------------ calendar: week --- */
+
+/* Seven day columns over one shared hour axis. The markup is deliberately
+ * axis-agnostic: a block carries --start and --dur, and a day carries its
+ * index, so a stylesheet can lay the week out as columns running downwards OR
+ * as rows running rightwards without any change here. */
+export function WeekGrid({ days, nowMin, hours = true }) {
+  const axis = el(
+    'div',
+    'week__axis',
+    Array.from({ length: 24 }, (_, h) =>
+      el('div', 'week__hour', el('span', 'week__hour-label', String(h).padStart(2, '0')))
+    )
+  );
+
+  const cols = days.map((day, i) => {
+    const col = el('div', `week__day${day.isToday ? ' is-today' : ''}`);
+    col.dataset.index = i;
+    col.style.setProperty('--day', i);
+
+    col.append(
+      el(
+        'div',
+        'week__head',
+        el('span', 'week__wd', day.label),
+        el('span', 'week__dom', day.dayOfMonth)
+      ),
+      el(
+        'div',
+        'week__items',
+        layoutDay(day.items).map(({ task, start, end, col: c, cols: n }) => {
+          const b = el('div', `week__block is-${task.state}`);
+          b.style.setProperty('--start', start);
+          b.style.setProperty('--dur', end - start);
+          b.style.setProperty('--col', c);
+          b.style.setProperty('--cols', n);
+          if (task.tags.length) b.style.setProperty('--tag-color', task.tags[0].color);
+          b.append(
+            el('span', 'week__bar'),
+            el('span', 'week__title', task.title),
+            el('span', 'week__time', task.time)
+          );
+          return b;
+        })
+      )
+    );
+
+    if (day.isToday && nowMin != null) {
+      const n = el('div', 'week__now');
+      n.style.setProperty('--start', nowMin);
+      col.append(n);
+    }
+    return col;
+  });
+
+  const grid = el('div', 'week', hours ? axis : '', el('div', 'week__days', cols));
+  if (nowMin != null) grid.style.setProperty('--now', nowMin);
+  return grid;
+}
+
+/* ----------------------------------------------------- calendar: month --- */
+
+/* Six rows of seven. Each cell carries everything a variant might want:
+ * its items (with tag colour and duration), a --load share of a busy day,
+ * and flags for today / outside-the-month. */
+export function MonthGrid({ weeks, weekdayLabels }) {
+  const head = el(
+    'div',
+    'month__head',
+    weekdayLabels.map((w) => el('span', 'month__wd', w))
+  );
+
+  const body = el(
+    'div',
+    'month__body',
+    weeks.map((week) =>
+      el(
+        'div',
+        'month__week',
+        week.map((d) => {
+          const cell = el(
+            'div',
+            `month__day${d.inMonth ? '' : ' is-outside'}${d.isToday ? ' is-today' : ''}`
+          );
+          cell.style.setProperty('--load', d.load.toFixed(3));
+          cell.style.setProperty('--count', d.items.length);
+          if (d.items.length) {
+            cell.style.setProperty('--tag-color', d.items[0].tags[0]?.color || 'var(--tag-default)');
+          }
+
+          const marks = el(
+            'div',
+            'month__marks',
+            d.items.slice(0, 4).map((t) => {
+              const m = el('span', `month__mark is-${t.state}`);
+              m.style.setProperty('--dur', t.lengthMin || 30);
+              if (t.tags.length) m.style.setProperty('--tag-color', t.tags[0].color);
+              return m;
+            })
+          );
+
+          cell.append(
+            el('span', 'month__num', d.dayOfMonth),
+            marks,
+            d.items.length > 4 ? el('span', 'month__more', `+${d.items.length - 4}`) : '',
+            el('span', 'month__count', d.items.length || '')
+          );
+          return cell;
+        })
+      )
+    )
+  );
+
+  return el('div', 'month', head, body);
 }

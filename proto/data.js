@@ -186,3 +186,126 @@ export const HOME = {
   ],
   backlogCount: BACKLOG_COUNT,
 };
+
+/* ======================================================= week and month ====
+ * Day gave us two hand-authored days. Week needs seven and Month needs
+ * thirty-five, which is past the point where authoring each one by hand is
+ * useful — so the rest of the month comes from a SEEDED generator.
+ *
+ * It is still frozen data: the seed is fixed, there is no Math.random, and it
+ * produces byte-identical output on every run and every device. The two
+ * authored days are spliced in at their real dates, so the week containing
+ * today shows the real content and the rest is plausible filler around it. */
+
+function rng(seed) {
+  return () => {
+    seed = (seed + 0x6d2b79f5) | 0;
+    let t = Math.imul(seed ^ (seed >>> 15), 1 | seed);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+
+const TAG_LIST = Object.values(TAGS);
+const TITLES = [
+  'Stand-up', 'Review PRs', 'Physio', 'Groceries', 'Run', 'Call Dad',
+  'Invoices', 'Reading', 'Meal prep', 'Sprint planning', 'Laundry',
+  'Guitar practice', 'Budget', 'Stretch', 'Inbox zero', 'Walk',
+];
+
+const key = (d) =>
+  `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+
+const AUTHORED = { '2026-12-16': TIMED, '2026-12-17': TIMED_2 };
+
+/** Deterministic occurrences for any date. */
+export function itemsFor(date) {
+  const k = key(date);
+  if (AUTHORED[k]) return AUTHORED[k];
+
+  const r = rng(date.getFullYear() * 10000 + (date.getMonth() + 1) * 100 + date.getDate());
+  const weekend = date.getDay() === 0 || date.getDay() === 6;
+  const count = Math.floor(r() * (weekend ? 3 : 5)) + (weekend ? 0 : 1);
+
+  const out = [];
+  let minute = 7 * 60 + Math.floor(r() * 120);
+  for (let i = 0; i < count; i++) {
+    const lengthMin = [15, 20, 30, 45, 60, 90][Math.floor(r() * 6)];
+    out.push({
+      id: `${k}-${i}`,
+      title: TITLES[Math.floor(r() * TITLES.length)],
+      state: date < BASE ? 'done' : 'pending',
+      time: `${String(Math.floor(minute / 60)).padStart(2, '0')}:${String(minute % 60).padStart(2, '0')}`,
+      lengthMin,
+      tags: [TAG_LIST[Math.floor(r() * TAG_LIST.length)]],
+      streak: null,
+    });
+    minute += lengthMin + 30 + Math.floor(r() * 180);
+    if (minute > 21 * 60) break;
+  }
+  return out;
+}
+
+/** The seven days of the week containing `offset` days from today (Mon-first). */
+export function weekDays(offset = 0) {
+  const anchor = new Date(BASE);
+  anchor.setDate(anchor.getDate() + offset);
+  const mondayDelta = (anchor.getDay() + 6) % 7;
+  const monday = new Date(anchor);
+  monday.setDate(monday.getDate() - mondayDelta);
+
+  return Array.from({ length: 7 }, (_, i) => {
+    const d = new Date(monday);
+    d.setDate(d.getDate() + i);
+    return {
+      date: d,
+      key: key(d),
+      label: d.toLocaleDateString('en-GB', { weekday: 'short' }),
+      dayOfMonth: d.getDate(),
+      isToday: key(d) === key(BASE),
+      items: itemsFor(d),
+    };
+  });
+}
+
+/** Six weeks covering the month containing `offset`, Mon-first. */
+export function monthWeeks(offset = 0) {
+  const anchor = new Date(BASE);
+  anchor.setMonth(anchor.getMonth() + offset);
+  const first = new Date(anchor.getFullYear(), anchor.getMonth(), 1);
+  const start = new Date(first);
+  start.setDate(start.getDate() - ((first.getDay() + 6) % 7));
+
+  return Array.from({ length: 6 }, (_, w) =>
+    Array.from({ length: 7 }, (_, i) => {
+      const d = new Date(start);
+      d.setDate(d.getDate() + w * 7 + i);
+      const items = itemsFor(d);
+      return {
+        date: d,
+        key: key(d),
+        dayOfMonth: d.getDate(),
+        inMonth: d.getMonth() === anchor.getMonth(),
+        isToday: key(d) === key(BASE),
+        items,
+        // Total committed minutes, as a 0-1 share of a 10-hour day. Variants
+        // that render load or heat read this; the rest ignore it.
+        load: Math.min(1, items.reduce((s, t) => s + (t.lengthMin || 30), 0) / 600),
+      };
+    })
+  );
+}
+
+export function monthLabel(offset = 0) {
+  const d = new Date(BASE);
+  d.setMonth(d.getMonth() + offset);
+  return d.toLocaleDateString('en-GB', { month: 'long', year: 'numeric' });
+}
+
+export function weekLabel(offset = 0) {
+  const days = weekDays(offset);
+  const a = days[0].date, b = days[6].date;
+  const fmt = (d, withMonth) =>
+    d.toLocaleDateString('en-GB', withMonth ? { day: 'numeric', month: 'short' } : { day: 'numeric' });
+  return `${fmt(a, a.getMonth() !== b.getMonth())} – ${fmt(b, true)}`;
+}

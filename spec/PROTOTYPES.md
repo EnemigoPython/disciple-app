@@ -458,3 +458,54 @@ and an orbital rebuild (D).
   in a later round, judged on its own.
 
 **Promoted** to `shared/components.css`: everything under Locked.
+
+### Round 2 — Calendar Day            2026-12-12
+
+Ran as three passes: five block treatments (R), a title-floor pass (S), and a
+refinement of the spine idea (T). Settled on **T5**.
+
+**Locked**
+
+- `duration` — a **spine** beside the content, true to scale and never
+  floored. This is the round's whole result. It separates two jobs that were
+  fighting: a box must be tall enough to hold text, and a mark must be
+  accurate about time. One element cannot do both, which is why R4 cropped
+  titles and R5 had to abandon scale.
+- `content box` — sized by its content, not by duration. Once the spine tells
+  the time, the box has no reason to encode it.
+- `second line` — always shown. It was only ever conditional because the box
+  used to be too short; that constraint is gone.
+- `box style` — neutral frosted surface, essentially Home's card. Colour
+  appears **only** in the spine, so the one mark that carries meaning is the
+  one with colour. A tinted fill spread the same colour over a large area and
+  competed with it.
+- `start time` — **not** shown on a block. Its position in the hour grid
+  already states when it starts; repeating it spends the first line on the one
+  fact the layout already conveys. It stays on Home, where there is no grid.
+- `hour height` — 46px.
+- `durations` — `2h` / `2.5h` past an hour when they land on a half hour,
+  otherwise minutes (`125m`). Under an hour, always minutes.
+- `untagged` — a neutral grey (`--tag-default`), not the accent. Grey reads as
+  "no category"; the accent would imply a category you cannot name.
+- `past midnight` — the spine stops at midnight with a faded end, so it reads
+  as continuing rather than ending there. The duration label carries the truth.
+  Not repeated on the following day.
+- `paging` — horizontal swipe moves a day, committing on **either** a long
+  drag or a fast flick. Distance alone made short swipes fail: a flick covers
+  little ground but is unmistakable, while a slow 40px drag is often someone
+  changing their mind.
+- `scroll position` — held as a **minute of the day**, not a pixel offset, so
+  paging and switching variant keep their place. Arriving at the screen from
+  elsewhere goes to today at the current hour; paging does not.
+
+**Still open**
+
+- Clustering uses *scheduled* extent, not *displayed* extent. Two short tasks
+  minutes apart get a column each, but once their boxes are content-sized they
+  can collide visually. No such pair exists in the dataset, so it does not
+  show. **The v1 build must cluster on displayed extent.**
+- "Scroll to now" is clamped at 46px hours — the day is barely taller than the
+  viewport, so now lands mid-screen rather than a third down. Harmless, and it
+  resolves at denser hour heights, but the intent is not literally met.
+
+**Promoted** to `shared/day.css`.

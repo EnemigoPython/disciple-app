@@ -4,10 +4,14 @@
 // needs different markup it exports a replacement from its own overrides.js;
 // so far none do — see spec/PROTOTYPES.md §5, "One markup, many reveals".
 
-import { NOW, HOME, dayLabel, dayData } from '../data.js';
+import {
+  NOW, HOME, dayLabel, dayData,
+  weekDays, weekLabel, monthWeeks, monthLabel,
+} from '../data.js';
 import {
   el, AppShell, Greeting, QuoteBlock, SectionHeader,
   BacklogLink, TaskList, CalendarHeader, AllDayStrip, HourGrid, FloatingPill,
+  WeekGrid, MonthGrid,
 } from './components.js';
 
 export function HomeScreen() {
@@ -130,3 +134,45 @@ export const SCREENS = {
   home: { label: 'Home', round: 1, build: HomeScreen },
   day: { label: 'Day', round: 2, build: DayScreen, afterMount: placeDayScroll, paged: true },
 };
+
+/* ------------------------------------------------------ week and month --- */
+
+export function WeekScreen(offset = 0) {
+  const days = weekDays(offset * 7);
+  const isThisWeek = days.some((d) => d.isToday);
+  const nowMin = isThisWeek ? NOW.hour * 60 + NOW.minute : null;
+
+  const pager = el('div', 'day__pager', WeekGrid({ days, nowMin }));
+
+  const screen = el(
+    'div',
+    'day week-screen',
+    CalendarHeader({ title: weekLabel(offset * 7), showToday: !isThisWeek }),
+    pager,
+    FloatingPill({ active: 'week' })
+  );
+  return AppShell({ screen, tab: 'calendar' });
+}
+
+export function MonthScreen(offset = 0) {
+  const weeks = monthWeeks(offset);
+  const isThisMonth = weeks.flat().some((d) => d.isToday && d.inMonth);
+
+  const pager = el(
+    'div',
+    'day__pager',
+    MonthGrid({ weeks, weekdayLabels: ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'] })
+  );
+
+  const screen = el(
+    'div',
+    'day month-screen',
+    CalendarHeader({ title: monthLabel(offset), showToday: !isThisMonth }),
+    pager,
+    FloatingPill({ active: 'month' })
+  );
+  return AppShell({ screen, tab: 'calendar' });
+}
+
+SCREENS.week = { label: 'Week', round: 3, build: WeekScreen, paged: true };
+SCREENS.month = { label: 'Month', round: 3, build: MonthScreen, paged: true };

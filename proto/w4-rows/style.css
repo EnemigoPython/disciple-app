@@ -1,0 +1,68 @@
+@import url('../shared/wm-base.css');
+
+/* W4 — ROWS
+ * Turns the week on its side: seven horizontal rows, one per day, with time
+ * running LEFT TO RIGHT. A phone is ~376px wide and ~700px tall, so a day
+ * gets the full width for its timeline and the week stacks down the height —
+ * which is the right way round for the device.
+ *
+ * The axis-agnostic markup pays off here: same components.js, --start and
+ * --dur simply drive `left` and `width` instead of `top` and `height`.
+ *
+ * Month applies the same idea in miniature: every cell is a tiny horizontal
+ * strip of the day, so the month becomes a field of little timelines. */
+
+.week { padding: 10px var(--pad) 100px; }
+.week__axis { display: none; }
+.week__days { flex-direction: column; gap: 3px; }
+
+.week__day { display: grid; grid-template-columns: 42px 1fr; gap: 8px;
+  align-items: center; padding: 7px 0; }
+.week__day.is-today { background: color-mix(in srgb, var(--accent) 7%, transparent);
+  border-radius: 8px; }
+
+.week__head { flex-direction: row; align-items: baseline; gap: 5px; padding-left: 4px; }
+.week__wd { font-size: 9.5px; text-transform: uppercase; letter-spacing: .08em; color: var(--faint); }
+.week__dom { font-family: var(--serif); font-size: 14px; }
+.week__day.is-today .week__dom { color: var(--accent); font-weight: 700; }
+
+/* The day's track: 06:00 - 24:00 mapped across the full width. Before 06:00
+ * is clamped to the left edge — nothing in the data lives there, and giving
+ * the night a third of the width would waste the thing this layout is for. */
+.week__items {
+  height: 20px;
+  border-radius: 4px;
+  background: color-mix(in srgb, #ffffff 4%, transparent);
+  overflow: hidden;
+}
+
+.week__block {
+  top: 0; bottom: 0; height: auto;
+  left: calc(max(0, var(--start) - 360) / 1080 * 100%);
+  width: calc(var(--dur) / 1080 * 100%);
+  min-width: 3px;
+  border-radius: 3px;
+  background: var(--tag-color);
+}
+.week__title, .week__time, .week__bar { display: none; }
+.week__block.is-done { opacity: .35; }
+
+.week__now { top: 0; bottom: 0;
+  left: calc((var(--start) - 360) / 1080 * 100%); right: auto;
+  width: 2px; background: var(--danger); z-index: 3; }
+
+/* month — a field of miniature day-strips */
+.month { padding: 4px var(--pad) 0; }
+.month__head { padding-bottom: 6px; }
+.month__wd { text-align: center; font-size: 9px; text-transform: uppercase;
+  letter-spacing: .1em; color: var(--faint); }
+.month__day { padding: 5px 3px; display: flex; flex-direction: column; gap: 4px;
+  border-top: 1px solid color-mix(in srgb,#fff 6%,transparent); }
+.month__num { font-family: var(--serif); font-size: 12px; text-align: center; }
+.month__day.is-outside { opacity: .28; }
+.month__day.is-today .month__num { color: var(--accent); font-weight: 700; }
+.month__marks { gap: 1px; height: 4px; align-items: stretch;
+  background: color-mix(in srgb,#fff 4%,transparent); border-radius: 2px; overflow: hidden; }
+.month__mark { flex: calc(var(--dur)); border-radius: 1px; background: var(--tag-color); }
+.month__mark.is-done { opacity: .4; }
+.month__more, .month__count { display: none; }

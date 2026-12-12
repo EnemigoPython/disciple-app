@@ -1,0 +1,58 @@
+@import url('../shared/wm-base.css');
+
+/* W5 — LOAD
+ * Neither view tries to show WHAT is on; both show HOW MUCH. Week is seven
+ * bars of committed time with the day's first task named underneath; Month is
+ * a heat field where a cell's brightness is its load.
+ *
+ * The argument: on a phone you do not read a week or a month, you scan one —
+ * looking for the free evening, the brutal Thursday, the quiet stretch. Then
+ * you tap into a Day to read. This makes the scan the whole purpose and
+ * refuses to half-render detail that will be illegible anyway.
+ *
+ * `--load` is the day's committed time as a share of a ten-hour day. */
+
+.week { padding: 14px var(--pad) 100px; }
+.week__axis { display: none; }
+.week__days { flex-direction: column; gap: 6px; }
+
+.week__day { display: grid; grid-template-columns: 46px 1fr; gap: 10px;
+  align-items: center; padding: 6px 0; }
+.week__day.is-today { background: color-mix(in srgb, var(--accent) 8%, transparent);
+  border-radius: 8px; }
+
+.week__head { flex-direction: row; align-items: baseline; gap: 5px; padding-left: 4px; }
+.week__wd { font-size: 9.5px; text-transform: uppercase; letter-spacing: .08em; color: var(--faint); }
+.week__dom { font-family: var(--serif); font-size: 15px; }
+.week__day.is-today .week__dom { color: var(--accent); font-weight: 700; }
+
+/* Blocks become segments of one stacked bar: no time axis at all, just the
+ * total and its make-up by tag. */
+.week__items { display: flex; gap: 2px; height: 26px; align-items: stretch; }
+.week__block { position: relative; top: auto; left: auto;
+  flex: calc(var(--dur)); min-width: 4px;
+  border-radius: 3px; background: var(--tag-color); overflow: hidden; }
+.week__title { display: block; font-size: 8.5px; padding: 1px 3px; color: #10121a;
+  font-weight: 700; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.week__time, .week__bar { display: none; }
+.week__block.is-done { opacity: .4; }
+.week__items::after { content: ''; flex: 6; }   /* empty time, so bars compare */
+.week__now { display: none; }
+
+/* month — heat */
+.month { padding: 4px var(--pad) 0; }
+.month__head { padding-bottom: 6px; }
+.month__wd { text-align: center; font-size: 9px; text-transform: uppercase;
+  letter-spacing: .1em; color: var(--faint); }
+.month__day {
+  margin: 1.5px;
+  border-radius: 6px;
+  display: flex; align-items: center; justify-content: center;
+  background: color-mix(in srgb, var(--accent) calc(var(--load) * 62%), transparent);
+}
+.month__num { font-family: var(--serif); font-size: 14px;
+  color: color-mix(in srgb, var(--text) calc(40% + var(--load) * 60%), transparent); }
+.month__day.is-outside { opacity: .22; }
+.month__day.is-today { outline: 1.5px solid var(--accent); outline-offset: -1.5px; }
+.month__day.is-today .month__num { font-weight: 700; }
+.month__marks, .month__more, .month__count { display: none; }

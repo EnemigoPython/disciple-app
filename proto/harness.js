@@ -6,21 +6,14 @@ import { enablePaging, animateIn } from './shared/swipe.js';
 
 const GROUPS = [
   {
-    label: '2c · spine — how free is the content box?',
-    screens: ['home', 'day'],
+    label: '3 · week + month — what should they even be?',
+    screens: ['home', 'day', 'week', 'month'],
     items: [
-      { id: 't1', dir: 't1-earned',  name: 'Earned',   note: 'Box = duration, line earned' },
-      { id: 't2', dir: 't2-atleast', name: 'At least', note: 'Box = max(content, duration)' },
-      { id: 't3', dir: 't3-content', name: 'Content',  note: 'Box = content, spine = time' },
-      { id: 't4', dir: 't4-dense',   name: 'Dense',    note: 'T3 at 34px hours' },
-      { id: 't5', dir: 't5-neutral', name: 'Neutral',  note: 'Colour only in the spine' },
-    ],
-  },
-  {
-    label: '2b · reference',
-    screens: ['home', 'day'],
-    items: [
-      { id: 's3', dir: 's3-spine', name: 'S3 Spine', note: 'Where the idea came from' },
+      { id: 'w1', dir: 'w1-classic', name: 'Classic', note: 'Hour columns, pip grid' },
+      { id: 'w2', dir: 'w2-spines',  name: 'Spines',  note: 'Shape of the week, no text' },
+      { id: 'w3', dir: 'w3-agenda',  name: 'Agenda',  note: 'Seven readable lists' },
+      { id: 'w4', dir: 'w4-rows',    name: 'Rows',    note: 'Time runs left to right' },
+      { id: 'w5', dir: 'w5-load',    name: 'Load',    note: 'How much, not what' },
     ],
   },
 ];
@@ -35,7 +28,10 @@ const screensFor = (proto) => groupOf(proto).screens;
 const SCREEN_KEYS = Object.keys(SCREENS);
 const IDLE_MS = 3000;
 
-const state = { p: 0, s: SCREEN_KEYS[0], day: 0 };
+// Each paged screen keeps its own offset, in its own units — days for Day,
+// weeks for Week, months for Month. Sharing one counter would mean paging a
+// week then switching to Month and landing seven months away.
+const state = { p: 0, s: SCREEN_KEYS[0], offsets: { day: 0, week: 0, month: 0 } };
 let idleTimer;
 
 /* ------------------------------------------------------------- state io --- */
@@ -81,7 +77,7 @@ function render({ keepTime = false } = {}) {
   if (!screensFor(proto).includes(state.s)) state.s = screensFor(proto)[0];
 
   const screen = SCREENS[state.s];
-  root.replaceChildren(screen.build(screen.paged ? state.day : undefined));
+  root.replaceChildren(screen.build(screen.paged ? state.offsets[state.s] : undefined));
   trackScroll();
 
   const applyScroll = () => {
@@ -120,7 +116,7 @@ function setUpPaging() {
 
   enablePaging(pager, {
     onPage: (dir) => {
-      state.day += dir;
+      state.offsets[state.s] += dir;
       pageDir = dir;
       render({ keepTime: true });
     },
@@ -138,10 +134,23 @@ function setUpPaging() {
 
 const NAV_TO_SCREEN = { home: 'home', calendar: 'day' };
 
+// The floating D | W | M pill switches between the three calendar views.
+// Each keeps its own offset, so flipping D -> M -> D returns you where you
+// were rather than resetting.
+root.addEventListener('click', (e) => {
+  const btn = e.target.closest('[data-view]');
+  if (!btn) return;
+  const view = btn.dataset.view;
+  if (view === state.s || !screensFor(PROTOTYPES[state.p]).includes(view)) return;
+  state.s = view;
+  render();
+  nudge();
+});
+
 // The header's Today button, which only appears when you have paged away.
 root.addEventListener('click', (e) => {
   if (!e.target.closest('.cal-head__today')) return;
-  state.day = 0;
+  state.offsets[state.s] = 0;
   render();
   nudge();
 });
@@ -155,8 +164,8 @@ root.addEventListener('click', (e) => {
   if (!screensFor(PROTOTYPES[state.p]).includes(screen)) return;
 
   state.s = screen;
-  state.day = 0;   // arriving at the calendar means today...
-  render();        // ...at the current hour
+  state.offsets[screen] = 0;   // arriving at the calendar means today...
+  render();                    // ...at the current hour
   nudge();
 });
 
@@ -253,7 +262,7 @@ function renderChrome() {
       b.type = 'button';
       b.className = `chrome__screen${key === state.s ? ' is-on' : ''}`;
       b.textContent = SCREENS[key].label;
-      b.addEventListener('click', () => { state.s = key; state.day = 0; render(); nudge(); });
+      b.addEventListener('click', () => { state.s = key; render(); nudge(); });
       screens.append(b);
     });
     panel.append(screens);
