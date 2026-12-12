@@ -155,14 +155,34 @@ function switchView(view) {
   const to = SCREENS[view].rank ?? 0;
 
   if (to < from) {
-    if (from === 2) state.anchor = startOfMonthOffset(state.anchor);
-    if (to === 0 && from === 1) state.anchor = startOfWeekOffset(state.anchor);
+    // ...unless the period you are leaving is the CURRENT one, in which case
+    // the useful landing point is today rather than its first day. Going from
+    // this month to week should show this week, not the week of the 1st.
+    if (from === 2) {
+      const thisMonth = startOfMonthOffset(state.anchor) === startOfMonthOffset(0);
+      state.anchor = thisMonth ? 0 : startOfMonthOffset(state.anchor);
+    }
+    if (to === 0 && from === 1) {
+      const thisWeek = startOfWeekOffset(state.anchor) === startOfWeekOffset(0);
+      state.anchor = thisWeek ? 0 : startOfWeekOffset(state.anchor);
+    }
   }
 
   state.s = view;
   render();
   nudge();
 }
+
+/* Tapping a date — a weekday header in Week, a cell in Month — opens that
+ * day. The date itself is the affordance; there is nothing else to tap. */
+root.addEventListener('click', (e) => {
+  const target = e.target.closest('[data-offset]');
+  if (!target) return;
+  state.anchor = Number(target.dataset.offset);
+  state.s = 'day';
+  render();
+  nudge();
+});
 
 /* Each view pages in its own unit, all expressed as a move of the shared
  * anchor. */

@@ -422,18 +422,31 @@ export function WeekGrid({ days, nowMin, hours = true }) {
     )
   );
 
+  // ONE sticky row, not seven sticky column heads. Seven independently
+  // stuck elements can disagree by a sub-pixel as the scroller moves, which
+  // is what made the dates look like they drifted. One element cannot.
+  const headRow = el(
+    'div',
+    'week__headrow',
+    days.map((day) => {
+      const h = el(
+        'button',
+        `week__head${day.isToday ? ' is-today' : ''}`,
+        el('span', 'week__wd', day.label),
+        el('span', 'week__dom', day.dayOfMonth)
+      );
+      h.type = 'button';
+      h.dataset.offset = day.offset;   // tap -> that day
+      return h;
+    })
+  );
+
   const cols = days.map((day, i) => {
     const col = el('div', `week__day${day.isToday ? ' is-today' : ''}`);
     col.dataset.index = i;
     col.style.setProperty('--day', i);
 
     col.append(
-      el(
-        'div',
-        'week__head',
-        el('span', 'week__wd', day.label),
-        el('span', 'week__dom', day.dayOfMonth)
-      ),
       el(
         'div',
         'week__items',
@@ -462,7 +475,8 @@ export function WeekGrid({ days, nowMin, hours = true }) {
     return col;
   });
 
-  const grid = el('div', 'week', hours ? axis : '', el('div', 'week__days', cols));
+  const body = el('div', 'week__body', hours ? axis : '', el('div', 'week__days', cols));
+  const grid = el('div', 'week', headRow, body);
   if (nowMin != null) grid.style.setProperty('--now', nowMin);
   return grid;
 }
@@ -491,17 +505,16 @@ export function MonthGrid({ weeks, weekdayLabels }) {
             'div',
             `month__day${d.inMonth ? '' : ' is-outside'}${d.isToday ? ' is-today' : ''}`
           );
+          cell.dataset.offset = d.offset;   // tap -> that day
           cell.style.setProperty('--load', d.load.toFixed(3));
           cell.style.setProperty('--count', d.items.length);
           if (d.items.length) {
             cell.style.setProperty('--tag-color', d.items[0].tags[0]?.color || 'var(--tag-default)');
           }
 
-          // Six marks before overflow, laid out in rows by the stylesheet.
-          // One row of four was throwing away vertical space the cell had
-          // going spare; six fits comfortably and still leaves the busiest
-          // day in the dataset (eight) showing a "+2".
-          const MAX_MARKS = 6;
+          // Nine marks before overflow — a full 3x3 block. One row of four
+          // was throwing away vertical space the cell had going spare.
+          const MAX_MARKS = 9;
           const marks = el(
             'div',
             'month__marks',

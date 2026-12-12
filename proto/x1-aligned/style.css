@@ -4,5 +4,4 @@
  * The fixes and nothing else: Day's neutral box plus spine, 34px hours, a
  * closing rule at midnight. Everything below is measured against this. */
 
-/* Three marks per row, two rows — the squarest arrangement of six. */
-.month__marks { max-width: 27px; margin-inline: auto; }
+/* The 3x3 mark block now lives in the shared base. */

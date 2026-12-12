@@ -15,6 +15,12 @@
   --hour-h:    46px;
   --min-h:     calc(var(--hour-h) / 60);
   --gutter:    48px;   /* hour-label column */
+
+  /* The sticky header's real height. Everything that pins below it reads
+   * this instead of a magic number — a hardcoded 54px against a 62px header
+   * is exactly why the week dates and the all-day strip slid a few pixels
+   * before catching. */
+  --cal-head-h: 62px;
 }
 
 /* The grid manages its own horizontal space, so the outlet's padding comes
@@ -27,6 +33,7 @@
   position: sticky;
   top: 0;
   z-index: 3;
+  height: var(--cal-head-h);
   display: flex;
   align-items: baseline;
   justify-content: space-between;
@@ -54,7 +61,7 @@
 
 .allday {
   position: sticky;
-  top: 54px;
+  top: var(--cal-head-h);
   z-index: 3;
   display: flex;
   align-items: flex-start;

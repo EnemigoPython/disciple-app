@@ -261,6 +261,7 @@ export function weekDays(offset = 0) {
     return {
       date: d,
       key: key(d),
+      offset: offset - mondayDelta + i,   // tapping a header jumps here
       label: d.toLocaleDateString('en-GB', { weekday: 'short' }),
       dayOfMonth: d.getDate(),
       isToday: key(d) === key(BASE),
@@ -285,6 +286,7 @@ export function monthWeeks(offset = 0) {
       return {
         date: d,
         key: key(d),
+        offset: offsetOf(d),              // tapping a cell jumps here
         dayOfMonth: d.getDate(),
         inMonth: d.getMonth() === anchor.getMonth(),
         isToday: key(d) === key(BASE),

@@ -30,17 +30,41 @@
 .week { padding: 0 var(--pad) 0 var(--wm-gutter); }
 
 /* --- weekday header row ------------------------------------------------- */
+/* ONE sticky band holding all seven dates, rather than seven column heads
+ * each sticking on its own. Seven independently stuck elements can disagree
+ * by a sub-pixel as the scroller moves, which is what made the dates look
+ * like they drifted slightly. One element cannot drift against itself.
+ *
+ * The negative margins pull the band's background out to the screen edges,
+ * so the hour gutter is covered too and nothing scrolls past beside it. */
+
+.week__headrow {
+  position: sticky;
+  top: var(--cal-head-h);
+  z-index: 4;
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  height: var(--wk-head-h);
+  margin: 0 calc(var(--pad) * -1) 0 calc(var(--wm-gutter) * -1);
+  padding: 0 var(--pad) 0 var(--wm-gutter);
+  background: color-mix(in srgb, var(--ground-top) 94%, transparent);
+  backdrop-filter: blur(14px);
+  border-bottom: 1px solid color-mix(in srgb, #ffffff 7%, transparent);
+}
 
 .week__head {
-  position: sticky;
-  top: 54px;
-  z-index: 2;
-  height: var(--wk-head-h);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
   justify-content: center;
+  height: 100%;
   padding: 0;
-  background: color-mix(in srgb, var(--ground-top) 90%, transparent);
-  backdrop-filter: blur(12px);
 }
+
+/* Tapping a date opens that day. */
+.week__head:active { background: color-mix(in srgb, #ffffff 7%, transparent); }
+
+.week__body { position: relative; }
 
 .week__wd {
   font-size: 9px;
@@ -56,13 +80,20 @@
   margin-top: 1px;
 }
 
-.week__day.is-today .week__dom { color: var(--accent); font-weight: 700; }
+/* `is-today` now sits on the header button as well as the column, since the
+ * two live in different parents after the sticky-band restructure. */
+.week__head.is-today .week__dom { color: var(--accent); font-weight: 700; }
+.week__head.is-today .week__wd { color: var(--dim); }
 
 /* --- hour axis, starting below the headers ------------------------------ */
 
+/* The axis now lives inside .week__body, which already starts below the
+ * header band, so it only needs the top padding. It sits in the gutter, to
+ * the left of the body's content box. */
 .week__axis {
   width: var(--wm-gutter);
-  top: calc(var(--wk-head-h) + var(--wk-top-pad));
+  left: calc(var(--wm-gutter) * -1);
+  top: var(--wk-top-pad);
 }
 
 .week__hour { height: var(--wk-hour); }
@@ -163,6 +194,7 @@
 
 .month__day {
   padding: 5px 3px 4px;
+  cursor: pointer;
   border-top: 1px solid color-mix(in srgb, #ffffff 6%, transparent);
   text-align: center;
 }
@@ -191,6 +223,10 @@
 }
 
 .month__mark { width: 5px; height: 5px; border-radius: 50%; background: var(--tag-color); }
+
+/* 27px fits exactly three 5px marks with two 3px gaps, so nine marks land as
+ * a 3x3 block before the overflow count appears. */
+.month__marks { max-width: 27px; margin-inline: auto; }
 .month__mark.is-done { opacity: .4; }
 
 .month__more { display: block; font-size: 8px; color: var(--faint); margin-top: 2px; }
