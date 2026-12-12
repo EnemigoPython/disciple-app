@@ -1,0 +1,8 @@
+@import url('../shared/merge-base.css');
+
+/* M1 — FLAT GROUND  (background axis: control)
+ * The merge with a single flat background, lifted off black but unvaried.
+ * This is the control: M2 changes only the ground, so any difference you see
+ * between M1 and M2 is the background and nothing else. */
+
+body { background: var(--ground-mid); }

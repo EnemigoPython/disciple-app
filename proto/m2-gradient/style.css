@@ -1,0 +1,28 @@
+@import url('../shared/merge-base.css');
+
+/* M2 — GRADIENT + WARM GLOW  (background axis)
+ * A vertical gradient from a lighter top to a deeper base, plus a soft warm
+ * glow sitting behind the masthead. The screen gets brighter where the
+ * greeting and quote are and settles down through the task list, so the top
+ * of the screen feels lit rather than empty.
+ * Fixed, not scrolled: the light stays put while content moves under it. */
+
+body {
+  background:
+    radial-gradient(120% 60% at 18% 0%,
+      rgba(240, 160, 75, 0.14) 0%,
+      rgba(240, 160, 75, 0.04) 38%,
+      transparent 70%),
+    linear-gradient(180deg,
+      var(--ground-top) 0%,
+      var(--ground-mid) 52%,
+      var(--ground-bot) 100%);
+  background-attachment: fixed;
+}
+
+/* Cards lift a little further off the brighter ground so they keep their edge. */
+:root {
+  --surface: #282534;
+  --raised:  #322e3f;
+  --border:  #3a3645;
+}

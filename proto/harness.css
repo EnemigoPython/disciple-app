@@ -92,3 +92,19 @@
   color: #6a6a6a;
   font-size: 10px;
 }
+
+/* Group headings in the expanded panel (round 1b vs the originals). */
+.chrome__group {
+  padding: 6px 9px 4px;
+  font-size: 9px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  color: #5a5a5a;
+  background: #141414;
+  border-bottom: 1px solid #2a2a2a;
+}
+
+/* Ten dots is a lot; shrink the gap so the chip stays small. */
+.chrome__dots { gap: 2px; }
+.chrome__dots i { width: 3px; height: 3px; }

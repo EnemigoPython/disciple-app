@@ -3,13 +3,30 @@
 
 import { SCREENS } from './shared/screens.js';
 
-const PROTOTYPES = [
-  { id: 'p1', dir: 'p1-austere',   name: 'Austere',   note: 'Type does the work' },
-  { id: 'p2', dir: 'p2-elevated',  name: 'Elevated',  note: 'Cards and structure' },
-  { id: 'p3', dir: 'p3-timeline',  name: 'Timeline',  note: 'The day as a shape' },
-  { id: 'p4', dir: 'p4-dense',     name: 'Dense',     note: 'Thirty tasks, not six' },
-  { id: 'p5', dir: 'p5-editorial', name: 'Editorial', note: 'Room for personality' },
+const GROUPS = [
+  {
+    label: '1b · merge — P2 cards + P5 masthead',
+    items: [
+      { id: 'm1', dir: 'm1-flat',     name: 'Flat',     note: 'Control — one flat ground' },
+      { id: 'm2', dir: 'm2-gradient', name: 'Gradient', note: 'Lit top, warm glow' },
+      { id: 'm3', dir: 'm3-serif',    name: 'Serif',    note: 'Serif task titles' },
+      { id: 'm4', dir: 'm4-numerals', name: 'Numerals', note: 'Serif figures only' },
+      { id: 'm5', dir: 'm5-clouds',   name: 'Clouds',   note: 'Drifting background' },
+    ],
+  },
+  {
+    label: '1 · originals',
+    items: [
+      { id: 'p1', dir: 'p1-austere',   name: 'Austere',   note: 'Type does the work' },
+      { id: 'p2', dir: 'p2-elevated',  name: 'Elevated',  note: 'Cards and structure' },
+      { id: 'p3', dir: 'p3-timeline',  name: 'Timeline',  note: 'The day as a shape' },
+      { id: 'p4', dir: 'p4-dense',     name: 'Dense',     note: 'Thirty tasks, not six' },
+      { id: 'p5', dir: 'p5-editorial', name: 'Editorial', note: 'Room for personality' },
+    ],
+  },
 ];
+
+const PROTOTYPES = GROUPS.flatMap((g) => g.items);
 
 const SCREEN_KEYS = Object.keys(SCREENS);
 const IDLE_MS = 3000;
@@ -28,16 +45,18 @@ function readState() {
   const pRaw = hash.get('p') ?? stored.p;
   const sRaw = hash.get('s') ?? stored.s;
 
-  const pIndex = PROTOTYPES.findIndex((x) => x.id === `p${pRaw}` || x.id === pRaw);
+  // Accepts an id ("m2", "p4") or a bare digit, which still means the
+  // original set so older links keep working.
+  const pIndex = PROTOTYPES.findIndex((x) => x.id === pRaw || x.id === `p${pRaw}`);
   state.p = pIndex >= 0 ? pIndex : 0;
   state.s = SCREEN_KEYS.includes(sRaw) ? sRaw : SCREEN_KEYS[0];
 }
 
 function writeState() {
-  const n = state.p + 1;
-  sessionStorage.setItem('proto.p', String(n));
+  const id = PROTOTYPES[state.p].id;
+  sessionStorage.setItem('proto.p', id);
   sessionStorage.setItem('proto.s', state.s);
-  const next = `#p=${n}&s=${state.s}`;
+  const next = `#p=${id}&s=${state.s}`;
   if (location.hash !== next) history.replaceState(null, '', next);
 }
 
@@ -83,16 +102,24 @@ function renderChrome() {
 
   const list = document.createElement('div');
   list.className = 'chrome__list';
-  PROTOTYPES.forEach((x, i) => {
-    const b = document.createElement('button');
-    b.type = 'button';
-    b.className = `chrome__row${i === state.p ? ' is-on' : ''}`;
-    b.innerHTML =
-      `<span class="chrome__key">${x.id.toUpperCase()}</span>` +
-      `<span class="chrome__name">${x.name}</span>` +
-      `<span class="chrome__note">${x.note}</span>`;
-    b.addEventListener('click', () => { state.p = i; render(); nudge(); });
-    list.append(b);
+  GROUPS.forEach((group) => {
+    const head = document.createElement('div');
+    head.className = 'chrome__group';
+    head.textContent = group.label;
+    list.append(head);
+
+    group.items.forEach((x) => {
+      const i = PROTOTYPES.indexOf(x);
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.className = `chrome__row${i === state.p ? ' is-on' : ''}`;
+      b.innerHTML =
+        `<span class="chrome__key">${x.id.toUpperCase()}</span>` +
+        `<span class="chrome__name">${x.name}</span>` +
+        `<span class="chrome__note">${x.note}</span>`;
+      b.addEventListener('click', () => { state.p = i; render(); nudge(); });
+      list.append(b);
+    });
   });
   panel.append(list);
 
@@ -136,8 +163,11 @@ render();
 nudge();
 
 addEventListener('keydown', (e) => {
-  const n = Number(e.key);
-  if (n >= 1 && n <= PROTOTYPES.length) { state.p = n - 1; render(); nudge(); return; }
+  // 1-5 -> merge set, 6-0 -> originals
+  if (/^[0-9]$/.test(e.key)) {
+    const i = e.key === '0' ? 9 : Number(e.key) - 1;
+    if (i < PROTOTYPES.length) { state.p = i; render(); nudge(); return; }
+  }
   if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') {
     const dir = e.key === 'ArrowRight' ? 1 : -1;
     const i = SCREEN_KEYS.indexOf(state.s);
