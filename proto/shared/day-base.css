@@ -10,7 +10,11 @@
   --gutter: 48px;                       /* hour-label column */
 }
 
-.app-outlet { padding: 0; }
+/* The Day grid manages its own horizontal space (hour gutter, full-bleed
+ * rules), so it needs the outlet's padding off. Scoped to the Day screen:
+ * unscoped, this also stripped Home's side margins, since every variant in
+ * the round imports this file for both screens. */
+.app-outlet:has(> .day) { padding: 0; }
 
 /* --- header + all-day strip (pinned, does not scroll away) -------------- */
 
