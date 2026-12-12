@@ -388,6 +388,83 @@ After round 4:
 
 ---
 
+## 9b. Round 4 brief — the task editor
+
+Agreed before building, because the editor is not one screen but a cluster,
+and five variants of a misunderstood flow would be five wasted builds.
+
+### Entry points
+
+| Action | Result |
+|---|---|
+| Tap a task row (Home) or block (Day / Week) | Editor, populated, for **that occurrence** |
+| Tap the checkbox | Completes. No editor — settled in round 1 |
+| Tap **+** in the bottom bar | Editor, empty, no date |
+| Tap empty space in Day or Week | Editor, empty, **date and time prefilled** from the slot |
+| Tap a date in Month | Day view, not the editor (round 3) |
+
+Two creation paths rather than one, deliberately: the bottom-bar **+** is the
+deliberate, discoverable route, and tapping an empty slot is the shortcut for
+when the calendar already knows the date and time — which is most of what you
+would otherwise type.
+
+### The sheet
+
+**One layer**, growing to near-full height. Date, recurrence and tags expand
+**in place**; no sub-sheets, no stacking, one dismiss gesture — which matters
+because the sheet sits over the calendar you came from.
+
+- Always visible: **title, date, time**
+- Behind *More*: notes, location, length, tags, recurrence, streak toggle
+- Dismiss by drag-down or Cancel; Save commits
+
+Because there is no separate quick-add, **the editor itself has to make the
+trivial case fast**: title focused on open, Save live as soon as a title
+exists, everything else optional. A task with no date goes to the Backlog.
+
+### Editing a recurring task
+
+Scope is asked **on Save**, with the likely answer already selected:
+
+| What changed | Default |
+|---|---|
+| Date or time only | This occurrence |
+| Title, notes, tags, length, location | All occurrences |
+| The recurrence rule itself | All — no prompt, it can only mean all |
+
+The prompt states what changed, so the default is checkable rather than
+mysterious.
+
+### Deleting
+
+Deleting one occurrence of a series **is not a delete, it is a skip** — and
+we already render a skipped state. So the two options are genuinely different
+actions and get genuinely different words:
+
+- **Skip this one** — writes a skipped override
+- **Delete all N occurrences** — removes the series
+
+A one-off just deletes, with a confirm.
+
+### Conversions — not covered by SPEC.md
+
+- **One-off → recurring**: becomes a series starting on its own date.
+- **Recurring → one-off**: becomes a one-off on the occurrence you are
+  looking at; future occurrences stop; past completions stay in history.
+
+### Out of scope for the round
+
+Drag-to-reschedule, the swipe-revealed row actions (still deferred from round
+1), notifications, and the Backlog screen itself.
+
+### Open
+
+How the **+** sits in a three-tab bar. Taken as a fourth slot styled
+distinctly rather than a raised centre button, since three tabs have no true
+centre — but it is a variant axis, not a settled decision.
+
+---
+
 ## 10. Decision log
 
 Appended at the end of each round. Entries are binding on all later rounds.
