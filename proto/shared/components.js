@@ -20,10 +20,10 @@ export function el(tag, className, ...children) {
 
 /* ---------------------------------------------------------------- shell --- */
 
-export function AppShell({ screen, bottomBar = true }) {
+export function AppShell({ screen, tab = 'home', bottomBar = true }) {
   const outlet = el('main', 'app-outlet', screen);
   const shell = el('div', 'app-shell', outlet);
-  if (bottomBar) shell.append(BottomBar({ active: 'home' }));
+  if (bottomBar) shell.append(BottomBar({ active: tab }));
   return shell;
 }
 
@@ -44,6 +44,8 @@ export function BottomBar({ active }) {
         el('span', 'bottom-bar__label', label)
       );
       tab.type = 'button';
+      // The harness delegates on this; see its nav handler.
+      tab.dataset.nav = key;
       return tab;
     })
   );

@@ -277,6 +277,10 @@ deleted wholesale before v1 — nothing else may import from it.
 - Static rendering of the current round's screen across all five directions,
   from the frozen dataset
 - Prototype and screen switching
+- **The bottom bar navigating between screens that have been built.** Moving
+  between Home and Day is how the two get reviewed as one app rather than as
+  two separate pictures. Tabs with no prototype screen behind them do nothing
+  rather than pretending.
 - Opening and closing the editor sheet — it is a visual state we must see
 - Toggling a row's checked appearance, as pure CSS state with no model behind it
 - Swipe-revealed row actions shown as a **pinned static state**, so the look can
@@ -318,25 +322,34 @@ judged on its own rather than smuggled into a screen review.
 
 ## 8. Layout
 
+Only the **current round** lives in the tree. Once a round's decisions are
+locked and promoted, its variant directories are deleted — they would
+otherwise accumulate into a museum of settled arguments, and the promoted CSS
+already carries everything that survived. Git history keeps them if we ever
+need to look back.
+
 ```
 proto/
 ├── index.html            loads the harness; the only entry point
 ├── harness.js            switching, temp chrome, hash and session state
 ├── harness.css           temp chrome only
+├── serve.js              dev server — `node proto/serve.js`
 ├── data.js               the frozen dataset + frozen clock
 ├── shared/
 │   ├── components.js     structural builders, no styling
-│   ├── components.css    promoted styles, grows through the step
+│   ├── components.css    PROMOTED — the settled design, grows each round
+│   ├── day-base.css      current round's shared screen structure
+│   ├── screens.js        screen assembly
 │   └── base.css          reset, safe-area, layout primitives only
-├── p1-austere/style.css
-├── p2-elevated/style.css
-├── p3-timeline/style.css
-├── p4-dense/style.css
-└── p5-editorial/style.css
+├── r1-blocks/style.css
+├── r2-cards/style.css
+├── r3-rail/style.css
+├── r4-compact/style.css
+└── r5-agenda/style.css
 ```
 
-A prototype needing its own markup for a component adds `overrides.js`
-alongside its stylesheet and exports only the components it replaces.
+A variant needing its own markup for a component adds `overrides.js` alongside
+its stylesheet and exports only the components it replaces.
 
 Served at `/disciple-app/proto/` once pushed — and **that is the point**. These
 are judged on a phone, held at normal distance, not in a desktop browser window

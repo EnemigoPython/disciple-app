@@ -5,7 +5,7 @@ import { SCREENS } from './shared/screens.js';
 
 const GROUPS = [
   {
-    label: '2 · calendar day — on the promoted base',
+    label: '2 · calendar day',
     screens: ['home', 'day'],
     items: [
       { id: 'r1', dir: 'r1-blocks',  name: 'Blocks',  note: 'Convention: split columns' },
@@ -15,57 +15,12 @@ const GROUPS = [
       { id: 'r5', dir: 'r5-agenda',  name: 'Agenda',  note: 'Sized to content, not time' },
     ],
   },
-  {
-    label: 'D · orbital, scroll-driven — from C4',
-    screens: ['home'],
-    items: [
-      { id: 'd1', dir: 'd1-wide',    name: 'Wide',    note: 'Four big slow orbits' },
-      { id: 'd2', dir: 'd2-tight',   name: 'Tight',   note: 'Six small, 2.5 turns' },
-      { id: 'd3', dir: 'd3-counter', name: 'Counter', note: 'Opposite directions, max collisions' },
-      { id: 'd4', dir: 'd4-spiral',  name: 'Spiral',  note: 'Clustered up top, opens out' },
-      { id: 'd5', dir: 'd5-idle',    name: 'Idle',    note: 'Tight + slow idle turn' },
-    ],
-  },
-  {
-    label: '1c · background — M4 type + frosted cards',
-    screens: ['home'],
-    items: [
-      { id: 'c1', dir: 'c1-scrollzoom', name: 'Scroll zoom', note: 'Swells as you scroll' },
-      { id: 'c2', dir: 'c2-parallax',   name: 'Parallax',    note: 'Three layers, three rates' },
-      { id: 'c3', dir: 'c3-ribbons',    name: 'Ribbons',     note: 'Diagonal bands, not blobs' },
-      { id: 'c4', dir: 'c4-mesh',       name: 'Mesh',        note: 'Six small fields churning' },
-      { id: 'c5', dir: 'c5-breathe',    name: 'Breathe',     note: 'Pulses in scale, 14s' },
-    ],
-  },
-  {
-    label: '1b · merge — P2 cards + P5 masthead',
-    screens: ['home'],
-    items: [
-      { id: 'm1', dir: 'm1-flat',     name: 'Flat',     note: 'Control — one flat ground' },
-      { id: 'm2', dir: 'm2-gradient', name: 'Gradient', note: 'Lit top, warm glow' },
-      { id: 'm3', dir: 'm3-serif',    name: 'Serif',    note: 'Serif task titles' },
-      { id: 'm4', dir: 'm4-numerals', name: 'Numerals', note: 'Serif figures only' },
-      { id: 'm5', dir: 'm5-clouds',   name: 'Clouds',   note: 'Drifting background' },
-    ],
-  },
-  {
-    label: '1 · originals',
-    screens: ['home'],
-    items: [
-      { id: 'p1', dir: 'p1-austere',   name: 'Austere',   note: 'Type does the work' },
-      { id: 'p2', dir: 'p2-elevated',  name: 'Elevated',  note: 'Cards and structure' },
-      { id: 'p3', dir: 'p3-timeline',  name: 'Timeline',  note: 'The day as a shape' },
-      { id: 'p4', dir: 'p4-dense',     name: 'Dense',     note: 'Thirty tasks, not six' },
-      { id: 'p5', dir: 'p5-editorial', name: 'Editorial', note: 'Room for personality' },
-    ],
-  },
 ];
 
 const PROTOTYPES = GROUPS.flatMap((g) => g.items);
 
-// A variant only supports the screens its round built. Selecting Day on a
-// round-1 variant would render an unstyled grid, so the switcher offers only
-// what the active group supports and clamps if you cross groups.
+// A variant only supports the screens its round built, so the switcher offers
+// only what the active group supports and clamps if you cross groups.
 const groupOf = (proto) => GROUPS.find((g) => g.items.includes(proto));
 const screensFor = (proto) => groupOf(proto).screens;
 
@@ -86,9 +41,7 @@ function readState() {
   const pRaw = hash.get('p') ?? stored.p;
   const sRaw = hash.get('s') ?? stored.s;
 
-  // Accepts an id ("m2", "p4") or a bare digit, which still means the
-  // original set so older links keep working.
-  const pIndex = PROTOTYPES.findIndex((x) => x.id === pRaw || x.id === `p${pRaw}`);
+  const pIndex = PROTOTYPES.findIndex((x) => x.id === pRaw);
   state.p = pIndex >= 0 ? pIndex : 0;
   state.s = SCREEN_KEYS.includes(sRaw) ? sRaw : SCREEN_KEYS[0];
 }
@@ -128,6 +81,30 @@ function render() {
   renderChrome();
   writeState();
 }
+
+/* ---------------------------------------------------------- bottom nav --- */
+// The bottom bar is live: tapping Calendar goes to the Day screen and Home
+// comes back. Delegated once on the root, so it survives every re-render.
+//
+// Navigation between screens we have actually built is not "functionality
+// beyond what is necessary" (§7) — moving between them IS how the screens get
+// reviewed together. Settings has no prototype screen, so its tab does
+// nothing rather than pretending.
+
+const NAV_TO_SCREEN = { home: 'home', calendar: 'day' };
+
+root.addEventListener('click', (e) => {
+  const tab = e.target.closest('[data-nav]');
+  if (!tab) return;
+
+  const screen = NAV_TO_SCREEN[tab.dataset.nav];
+  if (!screen || screen === state.s) return;
+  if (!screensFor(PROTOTYPES[state.p]).includes(screen)) return;
+
+  state.s = screen;
+  render();
+  nudge();
+});
 
 /* -------------------------------------------------------- scroll signal --- */
 // Publishes the scroller's position as CSS variables so a stylesheet can
@@ -253,7 +230,7 @@ render();
 nudge();
 
 addEventListener('keydown', (e) => {
-  // digits 1-9,0 index the list from the top (round 1c first)
+  // digits select a variant from the top of the list
   if (/^[0-9]$/.test(e.key)) {
     const i = e.key === '0' ? 9 : Number(e.key) - 1;
     if (i < PROTOTYPES.length) { state.p = i; render(); nudge(); return; }

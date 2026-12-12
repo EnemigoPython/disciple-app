@@ -52,7 +52,7 @@ export function HomeScreen() {
     BacklogLink({ count: HOME.backlogCount })
   );
 
-  return AppShell({ screen });
+  return AppShell({ screen, tab: 'home' });
 }
 
 /* --------------------------------------------------------- calendar day --- */
@@ -69,7 +69,7 @@ export function DayScreen() {
     FloatingPill({ active: 'day' })
   );
 
-  return AppShell({ screen });
+  return AppShell({ screen, tab: 'calendar' });
 }
 
 // Opens scrolled to the current hour, per SPEC §6.3. Behaviour rather than
