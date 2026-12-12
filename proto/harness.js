@@ -8,14 +8,14 @@ import { openEditor } from './shared/editor.js';
 
 const GROUPS = [
   {
-    label: '4 · the task editor — going wide',
+    label: '5 · date, length and repeat',
     screens: ['home', 'day', 'week', 'month'],
     items: [
-      { id: 'e1', dir: 'e1-sheet',   name: 'Sheet',    note: 'Bottom sheet, scope on save' },
-      { id: 'e2', dir: 'e2-inline',  name: 'Inline',   note: 'The row grows; nothing covers' },
-      { id: 'e3', dir: 'e3-page',    name: 'Page',     note: 'Full screen, scope decided first' },
-      { id: 'e4', dir: 'e4-layered', name: 'Layered',  note: 'Tiny sheet, fields take over' },
-      { id: 'e5', dir: 'e5-compose', name: 'Compose',  note: 'Type the whole task on one line' },
+      { id: 'f1', dir: 'f1-panels',   name: 'Panels',   note: 'Control — everything visible' },
+      { id: 'f2', dir: 'f2-sentence', name: 'Sentence', note: 'The rule reads as a sentence' },
+      { id: 'f3', dir: 'f3-presets',  name: 'Presets',  note: 'Six answers first, builder after' },
+      { id: 'f4', dir: 'f4-direct',   name: 'Direct',   note: 'No panels; drag and tap' },
+      { id: 'f5', dir: 'f5-typed',    name: 'Typed',    note: 'Keyboard as the point' },
     ],
   },
   {

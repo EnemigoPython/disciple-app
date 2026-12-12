@@ -1,0 +1,547 @@
+@import url('./week-month.css');
+
+/* ROUND 4 base — structure only for the editor.
+ *
+ * This round goes WIDE: the five approaches disagree about whether the editor
+ * is even a sheet, where scope is decided, and how creation starts. So this
+ * file sets out only what cannot differ — the host, the form skeleton, and
+ * the states the controller toggles — and expresses no opinion about layout.
+ *
+ * States the controller sets, for the stylesheets to interpret:
+ *   .is-open         host has been mounted and should animate in
+ *   .is-expanded     the "More" fields are showing
+ *   .is-asking       save was pressed and scope is being asked
+ *   .is-confirming   delete was pressed
+ *   .is-recurring    this task is part of a series
+ *   .is-new          creating rather than editing
+ *   .has-title       there is something to save
+ */
+
+.editor-host {
+  position: fixed;
+  inset: 0;
+  z-index: 20;
+  display: flex;
+  pointer-events: none;
+}
+
+.editor-host__scrim {
+  position: absolute;
+  inset: 0;
+  background: rgb(6 5 9 / 0.5);
+  opacity: 0;
+  transition: opacity 200ms ease;
+  pointer-events: auto;
+}
+
+.editor-host.is-open .editor-host__scrim { opacity: 1; }
+
+.editor {
+  position: relative;
+  pointer-events: auto;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+/* Everything behind "More" is hidden until asked for. */
+.editor__fields { display: none; }
+.editor.is-expanded .editor__fields { display: block; }
+
+/* Scope and delete are both end-of-flow states; neither shows until the
+ * controller says so. A variant that decides scope UP FRONT overrides this. */
+.editor__scope { display: none; }
+.editor.is-asking .editor__scope { display: block; }
+
+.editor__confirm { display: none; }
+.editor.is-confirming .editor__confirm { display: block; }
+
+/* Weekday picker only matters once something repeats. */
+.editor__weekdays { display: none; }
+.editor.is-repeating .editor__weekdays { display: flex; }
+
+/* The compose line is one variant's whole premise and noise everywhere else. */
+.editor__compose { display: none; }
+
+.editor__when { display: flex; }
+.editor__opts { display: flex; flex-wrap: wrap; }
+.editor__scope-opts,
+.editor__confirm-opts,
+.editor__actions { display: flex; }
+
+.editor__title,
+.editor__input,
+.editor__notes {
+  width: 100%;
+  font: inherit;
+  color: inherit;
+  background: none;
+  border: 0;
+  outline: none;
+  resize: none;
+}
+
+.editor__tag-icon { display: block; }
+
+/* Save stays inert until there is something to save — the trivial case has
+ * to be fast, so "type a word and go" must be the whole interaction. */
+.editor__action--save { opacity: .4; pointer-events: none; }
+.editor.has-title .editor__action--save { opacity: 1; pointer-events: auto; }
+
+@media (prefers-reduced-motion: reduce) {
+  .editor-host__scrim, .editor { transition: none !important; }
+}
+
+/* Shared *looks* for editor parts that several approaches render the same
+ * way. Imported after editor-base by the variants that want it; a variant is
+ * free to ignore it. Kept apart from editor-base so the base stays purely
+ * structural. */
+
+.editor__heading {
+  font-family: var(--serif);
+  font-size: 17px;
+  font-weight: 400;
+  color: var(--dim);
+  margin-bottom: 10px;
+}
+
+.editor__title {
+  font-family: var(--serif);
+  font-size: 22px;
+  line-height: 1.25;
+  padding: 2px 0 10px;
+}
+.editor__title::placeholder { color: var(--faint); }
+
+.editor__when { gap: 8px; margin-bottom: 4px; }
+
+.editor__chip {
+  padding: 6px 12px;
+  border-radius: 20px;
+  font-size: 12.5px;
+  color: var(--dim);
+  background: color-mix(in srgb, var(--raised) 70%, transparent);
+  border: 1px solid var(--border);
+}
+.editor__chip.is-set { color: var(--accent); border-color: color-mix(in srgb, var(--accent) 45%, transparent); }
+
+.editor__more {
+  align-self: flex-start;
+  margin: 14px 0 4px;
+  font-size: 10.5px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: .14em;
+  color: var(--faint);
+}
+.editor__more::after { content: ' ▾'; }
+.editor.is-expanded .editor__more::after { content: ' ▴'; }
+
+.editor__field { padding: 10px 0; border-top: 1px solid var(--border); }
+.editor__label {
+  display: block;
+  font-size: 9.5px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: .13em;
+  color: var(--faint);
+  margin-bottom: 7px;
+}
+
+.editor__input, .editor__notes { font-size: 14px; }
+.editor__notes { min-height: 44px; }
+.editor__input::placeholder, .editor__notes::placeholder { color: var(--faint); }
+
+.editor__opts { gap: 6px; }
+
+.editor__opt, .editor__wd {
+  padding: 5px 10px;
+  border-radius: 7px;
+  font-size: 12px;
+  color: var(--dim);
+  background: color-mix(in srgb, var(--raised) 60%, transparent);
+  border: 1px solid transparent;
+}
+.editor__opt.is-on, .editor__wd.is-on {
+  color: var(--accent);
+  border-color: color-mix(in srgb, var(--accent) 50%, transparent);
+  background: color-mix(in srgb, var(--accent) 12%, transparent);
+}
+
+.editor__weekdays { gap: 5px; margin-top: 8px; }
+.editor__wd { width: 30px; padding: 5px 0; text-align: center; }
+
+.editor__tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 10px 4px 8px;
+  border-radius: 20px;
+  font-size: 11.5px;
+  color: var(--faint);
+  background: color-mix(in srgb, var(--raised) 55%, transparent);
+  border: 1px solid transparent;
+}
+.editor__tag-icon { width: 11px; height: 11px; }
+.editor__tag.is-on {
+  color: color-mix(in srgb, var(--tag-color) 72%, #ffffff);
+  background: color-mix(in srgb, var(--tag-color) 16%, transparent);
+  border-color: color-mix(in srgb, var(--tag-color) 34%, transparent);
+}
+
+.editor__toggle {
+  width: 40px; height: 23px;
+  border-radius: 20px;
+  background: var(--raised);
+  border: 1px solid var(--border);
+  padding: 2px;
+  display: flex;
+}
+.editor__knob {
+  width: 17px; height: 17px;
+  border-radius: 50%;
+  background: var(--faint);
+  transition: transform 160ms ease, background 160ms ease;
+}
+.editor__toggle.is-on { background: color-mix(in srgb, var(--accent) 25%, transparent); }
+.editor__toggle.is-on .editor__knob { transform: translateX(17px); background: var(--accent); }
+
+/* --- scope + confirm ---------------------------------------------------- */
+
+.editor__scope-what {
+  font-size: 11.5px;
+  color: var(--faint);
+  margin-bottom: 9px;
+}
+
+.editor__scope-opts, .editor__confirm-opts { gap: 7px; flex-wrap: wrap; }
+
+.editor__scope-opt, .editor__confirm-opt {
+  flex: 1;
+  min-width: 120px;
+  padding: 11px 12px;
+  border-radius: 9px;
+  font-size: 12.5px;
+  color: var(--dim);
+  background: color-mix(in srgb, var(--raised) 60%, transparent);
+  border: 1px solid var(--border);
+}
+.editor__scope-opt.is-on {
+  color: var(--accent);
+  border-color: var(--accent);
+  background: color-mix(in srgb, var(--accent) 12%, transparent);
+}
+.editor__confirm-opt.is-danger { color: var(--danger); border-color: color-mix(in srgb, var(--danger) 45%, transparent); }
+.editor__confirm-opt.is-quiet { color: var(--faint); }
+
+.editor__confirm-q { font-size: 13px; margin-bottom: 9px; }
+
+/* --- actions ------------------------------------------------------------ */
+
+.editor__actions { gap: 8px; align-items: center; margin-top: 16px; }
+
+.editor__action {
+  padding: 11px 16px;
+  border-radius: 9px;
+  font-size: 13px;
+  font-weight: 600;
+}
+.editor__action--delete { color: var(--danger); margin-right: auto; padding-left: 0; }
+.editor__action--cancel { color: var(--faint); }
+.editor__action--save {
+  background: var(--accent);
+  color: #06201c;
+  padding: 11px 22px;
+}
+
+/* While asking or confirming, the normal actions step aside. */
+.editor.is-asking .editor__actions .editor__action--delete,
+.editor.is-confirming .editor__actions { display: none; }
+
+
+/* E3 — PAGE, SCOPE FIRST
+ * A full screen, and the scope question is answered BEFORE you touch
+ * anything: a segmented switch pinned under the title, always visible, always
+ * stating what you are editing.
+ *
+ * The argument against asking on save: a prompt at the end asks you to
+ * reconstruct your own intent after the fact, and the stakes are lopsided —
+ * "all occurrences" can rewrite a year of a habit. Here the answer is on
+ * screen the whole time, so it can never surprise you.
+ *
+ * The cost is a decision in front of every edit, including ones where you
+ * only wanted to glance at the notes. Worth finding out whether that is
+ * friction or reassurance. */
+
+.editor-host { align-items: stretch; }
+.editor-host__scrim { display: none; }
+
+.editor {
+  width: 100%;
+  padding: calc(env(safe-area-inset-top) + 22px) var(--pad)
+           calc(env(safe-area-inset-bottom) + 18px);
+  overflow-y: auto;
+  background: var(--ground-mid);
+  transform: translateX(100%);
+  transition: transform 240ms cubic-bezier(.2,.8,.2,1);
+}
+.editor-host.is-open .editor { transform: translateX(0); }
+
+.editor__grab { display: none; }
+.editor__heading { font-size: 13px; letter-spacing: .14em; text-transform: uppercase; }
+.editor__title { font-size: 28px; }
+
+/* Scope is permanent on a recurring task, not a save-time prompt. */
+.editor.is-recurring .editor__scope {
+  display: block;
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  margin: 0 calc(var(--pad) * -1) 14px;
+  padding: 10px var(--pad) 12px;
+  background: color-mix(in srgb, var(--ground-top) 94%, transparent);
+  backdrop-filter: blur(14px);
+  border-bottom: 1px solid var(--border);
+}
+/* The scope switch is permanent here, so it is a LABEL rather than a report
+ * of what you changed — "you changed: time" belongs to approaches that ask
+ * at the end. The dynamic text is suppressed rather than removed, so the
+ * controller stays identical across all five. */
+.editor.is-recurring .editor__scope-what {
+  font-size: 0;
+  color: var(--faint);
+  margin-bottom: 7px;
+}
+.editor.is-recurring .editor__scope-what::before {
+  content: 'Editing';
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: .14em;
+  text-transform: uppercase;
+}
+
+/* There is room, so the fields are simply open. "More" has nothing to do. */
+.editor__fields { display: block; }
+.editor__more { display: none; }
+
+.editor__actions {
+  position: sticky;
+  bottom: 0;
+  margin: 20px calc(var(--pad) * -1) 0;
+  padding: 12px var(--pad) calc(env(safe-area-inset-bottom) + 12px);
+  background: color-mix(in srgb, var(--ground-bot) 94%, transparent);
+  backdrop-filter: blur(14px);
+  border-top: 1px solid var(--border);
+}
+
+.bottom-bar__tab[data-create] { color: var(--accent); }
+
+/* ===================================================== round 5 fixes ======
+ * Settled from the round 4 review, applying to every variant below. */
+
+/* The create button is a plain tab again. Accenting it stole the signal from
+ * the active-tab highlight, which is the one thing in the bar that has to
+ * read at a glance. */
+.bottom-bar__tab[data-create] { color: var(--faint); }
+
+/* The actions sit flush to the bottom. */
+.editor { padding-bottom: 0; }
+.editor__actions {
+  margin: 20px calc(var(--pad) * -1) 0;
+  padding: 12px var(--pad) calc(env(safe-area-inset-bottom) + 12px);
+}
+
+/* Repeat belongs to the series, so it has no meaning while you are editing a
+ * single occurrence — showing it there invites an edit that cannot be made. */
+.editor.is-recurring.scope-one .editor__field--repeat { display: none; }
+
+/* --- date + time panels ------------------------------------------------- */
+
+.editor__panel { display: none; }
+.editor[data-open='date'] .editor__panel--date,
+.editor[data-open='time'] .editor__panel--time { display: block; }
+
+.editor__when-row { display: flex; gap: 8px; }
+
+.picker {
+  margin-top: 10px;
+  padding: 12px;
+  border-radius: 12px;
+  background: color-mix(in srgb, var(--raised) 55%, transparent);
+  border: 1px solid var(--border);
+}
+
+.picker__head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px; }
+.picker__title { font-family: var(--serif); font-size: 14px; }
+.picker__nav { width: 28px; height: 28px; border-radius: 8px; color: var(--dim); font-size: 16px; }
+
+.picker__grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 3px; }
+.picker__wd { text-align: center; font-size: 9px; color: var(--faint); padding-bottom: 4px; }
+.picker__pad { visibility: hidden; }
+
+.picker__day {
+  aspect-ratio: 1;
+  border-radius: 8px;
+  font-size: 12.5px;
+  font-variant-numeric: tabular-nums;
+  color: var(--dim);
+}
+.picker__day.is-today { color: var(--accent); }
+.picker__day.is-on { background: var(--accent); color: #06201c; font-weight: 700; }
+
+.picker__quick, .picker__common { display: flex; flex-wrap: wrap; gap: 6px; }
+.picker__quick { margin-top: 12px; padding-top: 10px; border-top: 1px solid var(--border); }
+
+.picker__quick-opt {
+  padding: 6px 11px;
+  border-radius: 20px;
+  font-size: 11.5px;
+  color: var(--dim);
+  background: color-mix(in srgb, var(--raised) 70%, transparent);
+  border: 1px solid transparent;
+}
+.picker__quick-opt.is-on { color: var(--accent); border-color: color-mix(in srgb, var(--accent) 45%, transparent); }
+.picker__quick-opt.is-clear { color: var(--faint); }
+
+.picker__cols { display: flex; gap: 10px; margin-top: 12px; }
+.picker__col { display: flex; flex-wrap: wrap; gap: 4px; align-content: flex-start; }
+.picker__col--h { flex: 3; }
+.picker__col--m { flex: 1; }
+
+.picker__t {
+  min-width: 30px;
+  padding: 6px 0;
+  border-radius: 7px;
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+  color: var(--dim);
+  background: color-mix(in srgb, var(--raised) 60%, transparent);
+}
+.picker__t.is-on { background: var(--accent); color: #06201c; font-weight: 700; }
+
+/* --- length ------------------------------------------------------------- */
+
+.length__readout { margin-bottom: 8px; }
+.length__value { font-family: var(--serif); font-size: 19px; color: var(--accent); }
+
+.length__range {
+  width: 100%;
+  appearance: none;
+  height: 3px;
+  border-radius: 2px;
+  background: var(--border);
+  outline: none;
+}
+.length__range::-webkit-slider-thumb {
+  appearance: none;
+  width: 20px; height: 20px;
+  border-radius: 50%;
+  background: var(--accent);
+  border: 3px solid var(--ground-mid);
+}
+
+.length__row { display: flex; align-items: center; gap: 10px; margin-top: 12px; flex-wrap: wrap; }
+.length__typed {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 4px;
+  padding: 5px 9px;
+  border-radius: 7px;
+  background: color-mix(in srgb, var(--raised) 60%, transparent);
+  border: 1px solid var(--border);
+}
+.length__num {
+  width: 46px;
+  font: inherit;
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+  color: var(--text);
+  background: none;
+  border: 0;
+  outline: none;
+  text-align: right;
+}
+.length__unit { font-size: 10.5px; color: var(--faint); }
+
+/* --- repeat ------------------------------------------------------------- */
+/* Each frequency gets only the control it needs. Weekly was the only case
+ * the old version handled; monthly in particular needs a choice between
+ * "the 16th" and "the third Wednesday", which a weekday row cannot express. */
+
+.repeat__interval, .repeat__weekdays, .repeat__monthly,
+.repeat__yearly, .repeat__sentence { display: none; }
+
+.editor[data-freq='daily']   .repeat__interval,
+.editor[data-freq='weekly']  .repeat__interval,
+.editor[data-freq='monthly'] .repeat__interval,
+.editor[data-freq='yearly']  .repeat__interval { display: flex; }
+
+.editor[data-freq='weekly']  .repeat__weekdays { display: flex; }
+.editor[data-freq='monthly'] .repeat__monthly  { display: flex; }
+.editor[data-freq='yearly']  .repeat__yearly   { display: block; }
+
+.repeat__freq { margin-bottom: 10px; }
+
+.repeat__interval { align-items: center; gap: 7px; margin-bottom: 10px; }
+.repeat__every, .repeat__unit { font-size: 12px; color: var(--faint); }
+.repeat__n {
+  min-width: 22px;
+  text-align: center;
+  font-family: var(--serif);
+  font-size: 15px;
+  font-variant-numeric: tabular-nums;
+}
+.repeat__step {
+  width: 26px; height: 26px;
+  border-radius: 7px;
+  font-size: 14px;
+  color: var(--dim);
+  background: color-mix(in srgb, var(--raised) 60%, transparent);
+  border: 1px solid var(--border);
+}
+
+.repeat__weekdays { gap: 5px; flex-wrap: wrap; }
+.repeat__wd {
+  width: 32px; height: 32px;
+  border-radius: 8px;
+  font-size: 11.5px;
+  color: var(--dim);
+  background: color-mix(in srgb, var(--raised) 60%, transparent);
+  border: 1px solid transparent;
+}
+.repeat__wd.is-on {
+  color: var(--accent);
+  background: color-mix(in srgb, var(--accent) 14%, transparent);
+  border-color: color-mix(in srgb, var(--accent) 48%, transparent);
+}
+
+.repeat__monthly { flex-direction: column; gap: 6px; align-items: flex-start; }
+.repeat__mode {
+  padding: 7px 12px;
+  border-radius: 8px;
+  font-size: 12px;
+  color: var(--dim);
+  background: color-mix(in srgb, var(--raised) 60%, transparent);
+  border: 1px solid transparent;
+}
+.repeat__mode.is-on {
+  color: var(--accent);
+  border-color: color-mix(in srgb, var(--accent) 48%, transparent);
+  background: color-mix(in srgb, var(--accent) 12%, transparent);
+}
+
+.repeat__note { font-size: 12px; color: var(--dim); }
+
+/* The editor is a flex column, and flex children default to min-width:auto —
+ * so anything that wants to scroll horizontally inside it (F4's date strip)
+ * pushes the whole page wide instead. Letting them shrink is what makes
+ * overflow-x actually contain. */
+.editor > *,
+.editor__when,
+.editor__panel,
+.editor__control,
+.picker { min-width: 0; }
+
+/* .editor__when now holds the chip row AND the panels, so it must stack —
+ * as a flex row it laid the chips out as tall columns beside the calendar. */
+.editor__when { display: block; }

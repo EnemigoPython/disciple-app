@@ -1,0 +1,62 @@
+@import url('../shared/editor-page.css');
+
+/* F4 — DIRECT
+ * No panels to open: the controls are already on the page, sized to be
+ * dragged and tapped rather than opened first.
+ *
+ * The case for it: tapping a chip to reveal a picker to tap a value is two
+ * taps where one would do, and the date and time are the two fields almost
+ * every task sets. If they are the common case, stop hiding them.
+ *
+ * The case against: it is the tallest of the five before you have typed
+ * anything, and most of that height is spent on fields a quick task leaves
+ * untouched. */
+
+/* Panels are always open — the chips become labels rather than switches. */
+.editor__panel--date,
+.editor__panel--time { display: block !important; }
+
+.editor__when-row { gap: 10px; margin-bottom: 2px; }
+.editor__chip {
+  background: none;
+  border: 0;
+  padding: 2px 0;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: .14em;
+  text-transform: uppercase;
+  color: var(--faint);
+}
+
+/* The month grid gives way to a horizontally scrolling strip of days — a
+ * phone has width to spare here and height it cannot spare. */
+.picker--date .picker__grid {
+  display: flex;
+  overflow-x: auto;
+  gap: 5px;
+  padding-bottom: 6px;
+  scrollbar-width: none;
+}
+.picker--date .picker__grid::-webkit-scrollbar { display: none; }
+.picker--date .picker__wd,
+.picker--date .picker__pad,
+.picker--date .picker__head { display: none; }
+.picker__day {
+  flex: 0 0 auto;
+  width: 40px;
+  aspect-ratio: auto;
+  height: 46px;
+}
+
+/* Time: bigger targets, no columns to scan. */
+.picker--time .picker__cols { gap: 8px; }
+.picker__t { min-width: 38px; padding: 9px 0; font-size: 13px; }
+
+/* Length is a drag, foregrounded. */
+.editor__field--length .length__range { height: 6px; }
+.editor__field--length .length__range::-webkit-slider-thumb { width: 26px; height: 26px; }
+.length__value { font-size: 24px; }
+
+/* Repeat: tap the days directly, larger. */
+.repeat__wd { width: 40px; height: 40px; font-size: 13px; }
+.repeat__step { width: 32px; height: 32px; }

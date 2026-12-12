@@ -1,0 +1,45 @@
+@import url('../shared/editor-page.css');
+
+/* F5 — TYPED
+ * The keyboard is treated as the primary input rather than something to be
+ * worked around. Length is a number you type; the time columns shrink to a
+ * fallback beneath a typed field; presets exist but are secondary.
+ *
+ * This is the direct answer to the keyboard complaint from round 4: if the
+ * keyboard is going to be up anyway, the fields worth having are the ones it
+ * can fill. On a phone, "45" is faster than finding 45 in a row of chips,
+ * and far faster than a slider.
+ *
+ * The case against: it is the only approach that cannot be driven by thumb
+ * alone, and a typed field gives no sense of scale — 45 and 450 look alike
+ * until you read them. */
+
+/* Typed length leads; slider and presets demote to a fallback row. */
+.editor__field--length .length { display: flex; flex-direction: column; }
+.editor__field--length .length__readout { order: 1; margin: 10px 0 0; }
+.editor__field--length .length__row { order: 0; margin-top: 0; }
+.editor__field--length .length__range { order: 2; margin-top: 10px; opacity: .6; }
+
+.length__typed {
+  order: -1;
+  padding: 10px 12px;
+  border-color: color-mix(in srgb, var(--accent) 35%, transparent);
+}
+.length__num { width: 62px; font-size: 18px; font-family: var(--serif); }
+.length__row { flex-direction: row-reverse; justify-content: flex-end; }
+.length__value { font-size: 13px; color: var(--faint); }
+
+/* The time panel leads with the common times (one tap) and keeps the columns
+ * for when none of them fit. */
+.picker--time .picker__cols { opacity: .75; }
+.picker__t { min-width: 28px; padding: 5px 0; font-size: 11.5px; }
+
+/* The interval is a typed number rather than a pair of steppers. */
+.repeat__n {
+  min-width: 42px;
+  padding: 5px 8px;
+  border-radius: 7px;
+  background: color-mix(in srgb, var(--raised) 60%, transparent);
+  border: 1px solid color-mix(in srgb, var(--accent) 30%, transparent);
+  font-size: 16px;
+}

@@ -1,21 +1,20 @@
 // The task editor — markup and controller.
 //
-// Round 4 goes WIDE, so this emits a superset of everything any of the five
-// approaches might want and lets each stylesheet decide what a given piece
-// is: the scope control can sit at the top as a persistent segmented switch
-// or in the footer as a save-time prompt; the "More" fields can expand in
-// place or cover the sheet like a pushed panel. Same markup either way.
+// Round 4 settled the surface: a full page with the recurring scope decided
+// up front, as a permanent switch rather than a prompt at the end. Round 5
+// is about the three controls that were still stubs — date/time, length, and
+// repeat — so those are emitted here in full and each variant decides how
+// they present.
 //
-// The one real structural fork is WHERE the editor mounts — over everything,
-// or inline in the list where the task sits — so that is declared per variant
-// (`editorMode`) rather than faked in CSS.
+// Everything is a superset: the sentence form, the panels and the typed
+// inputs all render, and a stylesheet shows the ones its approach uses.
 
 import { el, TagIcon, formatDuration } from './components.js';
 import { TAGS } from '../data.js';
 
 const TAG_LIST = Object.values(TAGS);
-const LENGTHS = [null, 15, 20, 30, 45, 60, 90, 120];
-const REPEATS = [
+const LENGTHS = [15, 20, 30, 45, 60, 90, 120];
+const FREQS = [
   ['none', 'Never'],
   ['daily', 'Daily'],
   ['weekly', 'Weekly'],
@@ -23,139 +22,211 @@ const REPEATS = [
   ['yearly', 'Yearly'],
 ];
 const WEEKDAYS = ['M', 'T', 'W', 'T', 'F', 'S', 'S'];
+const UNIT = { daily: 'days', weekly: 'weeks', monthly: 'months', yearly: 'years' };
+const COMMON_TIMES = ['06:00', '07:00', '08:00', '09:00', '12:00', '17:00', '18:30', '21:00'];
 
-/* ------------------------------------------------------------- state ----- */
-
-let host = null;       // the overlay element
-let current = null;    // { task, draft, changed:Set, isNew, mode }
+let host = null;
+let current = null;
 let onCloseCb = null;
-
-const field = (name, label, control, mod = '') =>
-  el('div', `editor__field editor__field--${name} ${mod}`.trim(),
-    el('span', 'editor__label', label),
-    el('div', 'editor__control', control));
 
 /* ------------------------------------------------------------ markup ----- */
 
+const btn = (cls, text, data = {}) => {
+  if (text === '') return '';
+  const b = el('button', cls, text);
+  b.type = 'button';
+  Object.assign(b.dataset, data);
+  return b;
+};
+
+const field = (name, label, ...control) =>
+  el('div', `editor__field editor__field--${name}`,
+    el('span', 'editor__label', label),
+    el('div', 'editor__control', ...control));
+
+/* A month grid for the date. Dates are illustrative — this is a visual
+ * prototype, not the recurrence engine. */
+function DatePanel(draft) {
+  const grid = el('div', 'picker__grid');
+  WEEKDAYS.forEach((d) => grid.append(el('span', 'picker__wd', d)));
+  // December 2026 starts on a Tuesday; 31 days.
+  for (let i = 0; i < 1; i++) grid.append(el('span', 'picker__pad'));
+  for (let d = 1; d <= 31; d++) {
+    const b = btn('picker__day' + (d === 16 ? ' is-on' : ''), String(d), { day: String(d) });
+    if (d === 16) b.classList.add('is-today');
+    grid.append(b);
+  }
+  return el('div', 'picker picker--date',
+    el('div', 'picker__head',
+      btn('picker__nav', '‹', { nav: 'prev' }),
+      el('span', 'picker__title', 'December 2026'),
+      btn('picker__nav', '›', { nav: 'next' })),
+    grid,
+    el('div', 'picker__quick',
+      btn('picker__quick-opt', 'Today', { quick: 'today' }),
+      btn('picker__quick-opt', 'Tomorrow', { quick: 'tomorrow' }),
+      btn('picker__quick-opt', 'Next week', { quick: 'nextweek' }),
+      btn('picker__quick-opt is-clear', 'No date', { quick: 'none' })));
+}
+
+function TimePanel(draft) {
+  const hours = el('div', 'picker__col picker__col--h',
+    ...Array.from({ length: 24 }, (_, h) =>
+      btn('picker__t' + (draft.time?.startsWith(String(h).padStart(2, '0')) ? ' is-on' : ''),
+        String(h).padStart(2, '0'), { hour: String(h) })));
+  const mins = el('div', 'picker__col picker__col--m',
+    ...['00', '15', '30', '45'].map((m) =>
+      btn('picker__t' + (draft.time?.endsWith(m) ? ' is-on' : ''), m, { min: m })));
+
+  return el('div', 'picker picker--time',
+    el('div', 'picker__common',
+      ...COMMON_TIMES.map((t) =>
+        btn('picker__quick-opt' + (draft.time === t ? ' is-on' : ''), t, { settime: t })),
+      btn('picker__quick-opt is-clear', 'Any time', { settime: '' })),
+    el('div', 'picker__cols', hours, mins));
+}
+
+/* Length: a slider, a preset row and a typed box, all driving one value.
+ * Which of the three a variant shows is its decision. */
+function LengthControl(draft) {
+  const range = Object.assign(el('input', 'length__range'), {
+    type: 'range', min: '0', max: '240', step: '5',
+    value: String(draft.lengthMin ?? 0),
+  });
+  range.dataset.k = 'lengthMin';
+
+  const num = Object.assign(el('input', 'length__num'), {
+    type: 'number', min: '0', max: '600', step: '5',
+    value: draft.lengthMin ?? '',
+    placeholder: '—',
+  });
+  num.dataset.k = 'lengthMin';
+
+  return el('div', 'length',
+    el('div', 'length__readout',
+      el('span', 'length__value', draft.lengthMin ? formatDuration(draft.lengthMin) : 'No length')),
+    range,
+    el('div', 'length__row',
+      el('div', 'editor__opts',
+        btn('editor__opt' + (!draft.lengthMin ? ' is-on' : ''), 'None', { k: 'lengthMin', v: '' }),
+        ...LENGTHS.map((m) =>
+          btn('editor__opt' + (draft.lengthMin === m ? ' is-on' : ''), formatDuration(m),
+            { k: 'lengthMin', v: String(m) }))),
+      el('label', 'length__typed', num, el('span', 'length__unit', 'min'))));
+}
+
+/* Repeat. The point of this round: weekly is the easy case, and everything
+ * else was an afterthought. Each frequency now gets the control it actually
+ * needs, and only that one. */
+function RepeatControl(draft) {
+  const freq = el('div', 'editor__opts repeat__freq',
+    ...FREQS.map(([v, label]) =>
+      btn('editor__opt' + (draft.repeat === v ? ' is-on' : ''), label, { k: 'repeat', v })));
+
+  const interval = el('div', 'repeat__interval',
+    el('span', 'repeat__every', 'Every'),
+    btn('repeat__step', '−', { step: '-1' }),
+    el('span', 'repeat__n', String(draft.interval || 1)),
+    btn('repeat__step', '+', { step: '1' }),
+    el('span', 'repeat__unit', UNIT[draft.repeat] || 'weeks'));
+
+  const weekdays = el('div', 'repeat__weekdays',
+    ...WEEKDAYS.map((d, i) =>
+      btn('repeat__wd' + ((draft.byWeekday || []).includes(i) ? ' is-on' : ''), d, { wd: String(i) })));
+
+  // Monthly is the case that gets forgotten: "the 16th" and "the third
+  // Wednesday" are different rules and a weekday row cannot express either.
+  const monthly = el('div', 'repeat__monthly',
+    btn('repeat__mode is-on', 'On the 16th', { mmode: 'date' }),
+    btn('repeat__mode', 'On the third Wednesday', { mmode: 'weekday' }));
+
+  const yearly = el('div', 'repeat__yearly', el('span', 'repeat__note', 'On 16 December'));
+
+  const sentence = el('p', 'repeat__sentence',
+    el('span', 'repeat__s-lead', 'Repeats'),
+    el('button', 'repeat__s-part', 'every week'),
+    el('span', 'repeat__s-mid', 'on'),
+    el('button', 'repeat__s-part', 'Mon, Wed, Fri'));
+
+  return el('div', 'repeat', sentence, freq, interval, weekdays, monthly, yearly);
+}
+
 function buildEditor(draft, { isNew, recurring }) {
-  const ed = el('form', `editor${isNew ? ' is-new' : ''}${recurring ? ' is-recurring' : ''}`);
+  const ed = el('form',
+    `editor${isNew ? ' is-new' : ''}${recurring ? ' is-recurring' : ''} scope-${recurring ? 'one' : 'all'}`);
   ed.addEventListener('submit', (e) => e.preventDefault());
 
-  /* Scope. Rendered always; CSS decides whether it is a persistent switch at
-   * the top (decide first) or a prompt revealed on save (decide last). */
   const scope = el('div', 'editor__scope',
     el('p', 'editor__scope-what', ''),
     el('div', 'editor__scope-opts',
-      ...[['one', 'This occurrence'], ['all', 'All occurrences']].map(([v, label]) => {
-        const b = el('button', `editor__scope-opt${v === 'one' ? ' is-on' : ''}`, label);
-        b.type = 'button';
-        b.dataset.scope = v;
-        return b;
-      })));
-
-  /* Compose line — a text-first capture row with parsed chips under it.
-   * Only one variant surfaces this; the rest hide it. */
-  const compose = el('div', 'editor__compose',
-    Object.assign(el('input', 'editor__compose-input'), {
-      type: 'text',
-      placeholder: 'Gym 6pm 45m #health every mon wed fri',
-      value: '',
-    }),
-    el('div', 'editor__chips'));
+      btn('editor__scope-opt is-on', 'This occurrence', { scope: 'one' }),
+      btn('editor__scope-opt', 'All occurrences', { scope: 'all' })));
 
   const title = Object.assign(el('input', 'editor__title'), {
-    type: 'text',
-    placeholder: 'What needs doing?',
-    value: draft.title || '',
+    type: 'text', placeholder: 'Title', value: draft.title || '',
   });
   title.dataset.k = 'title';
 
   const when = el('div', 'editor__when',
-    chip('date', draft.date || 'No date'),
-    chip('time', draft.time || 'Any time'));
+    el('div', 'editor__when-row',
+      btn('editor__chip editor__chip--date', draft.date || 'No date', { panel: 'date' }),
+      btn('editor__chip editor__chip--time', draft.time || 'Any time', { panel: 'time' })),
+    el('div', 'editor__panel editor__panel--date', DatePanel(draft)),
+    el('div', 'editor__panel editor__panel--time', TimePanel(draft)));
 
-  const more = el('button', 'editor__more', el('span', 'editor__more-label', 'More'));
-  more.type = 'button';
+  const more = btn('editor__more', 'More');
 
   const fields = el('div', 'editor__fields',
-    field('notes', 'Notes', Object.assign(el('textarea', 'editor__notes'), {
-      placeholder: 'Anything worth remembering', value: draft.notes || '',
-    })),
-    field('location', 'Location', Object.assign(el('input', 'editor__input'), {
-      type: 'text', placeholder: 'Where', value: draft.location || '',
-    })),
-    field('length', 'Length', el('div', 'editor__opts',
-      ...LENGTHS.map((m) => {
-        const b = el('button', `editor__opt${draft.lengthMin === m ? ' is-on' : ''}`,
-          m ? formatDuration(m) : 'None');
-        b.type = 'button'; b.dataset.k = 'lengthMin'; b.dataset.v = m ?? '';
-        return b;
-      }))),
+    field('length', 'Length', LengthControl(draft)),
+    field('repeat', 'Repeat', RepeatControl(draft)),
     field('tags', 'Tags', el('div', 'editor__opts editor__opts--tags',
       ...TAG_LIST.map((t) => {
         const on = (draft.tagIds || []).includes(t.id);
-        const b = el('button', `editor__tag${on ? ' is-on' : ''}`,
+        const b = btn(`editor__tag${on ? ' is-on' : ''}`, '', { tag: t.id });
+        const real = el('button', `editor__tag${on ? ' is-on' : ''}`,
           el('span', 'editor__tag-icon', TagIcon(t.icon)),
           el('span', 'editor__tag-name', t.name));
-        b.type = 'button'; b.dataset.tag = t.id;
-        b.style.setProperty('--tag-color', t.color);
-        return b;
+        real.type = 'button';
+        real.dataset.tag = t.id;
+        real.style.setProperty('--tag-color', t.color);
+        return real;
       }))),
-    field('repeat', 'Repeat', el('div', 'editor__repeat',
-      el('div', 'editor__opts',
-        ...REPEATS.map(([v, label]) => {
-          const b = el('button', `editor__opt${draft.repeat === v ? ' is-on' : ''}`, label);
-          b.type = 'button'; b.dataset.k = 'repeat'; b.dataset.v = v;
-          return b;
-        })),
-      el('div', 'editor__weekdays',
-        ...WEEKDAYS.map((d, i) => {
-          const on = (draft.byWeekday || []).includes(i);
-          const b = el('button', `editor__wd${on ? ' is-on' : ''}`, d);
-          b.type = 'button'; b.dataset.wd = i;
-          return b;
-        })))),
     field('streak', 'Track streak', (() => {
-      const b = el('button', `editor__toggle${draft.streakOn ? ' is-on' : ''}`,
-        el('span', 'editor__knob'));
+      const b = el('button', `editor__toggle${draft.streakOn ? ' is-on' : ''}`, el('span', 'editor__knob'));
       b.type = 'button'; b.dataset.k = 'streakOn';
       return b;
-    })()));
+    })()),
+    field('location', 'Location', Object.assign(el('input', 'editor__input'), {
+      type: 'text', placeholder: 'Where', value: draft.location || '',
+    })),
+    field('notes', 'Notes', Object.assign(el('textarea', 'editor__notes'), {
+      placeholder: 'Anything worth remembering', value: draft.notes || '',
+    })));
 
-  /* Delete / skip. A recurring occurrence is SKIPPED, not deleted — a
-   * genuinely different action, so it gets genuinely different words. */
+  /* Delete now takes its cue from the scope switch rather than offering its
+   * own fork — with scope visible at all times, a second this-or-all choice
+   * is just the same question asked twice. */
   const confirm = el('div', 'editor__confirm',
-    el('p', 'editor__confirm-q', 'Remove this task?'),
+    el('p', 'editor__confirm-q', ''),
     el('div', 'editor__confirm-opts',
-      btn('editor__confirm-opt', recurring ? 'Skip this one' : 'Delete', 'skip'),
-      recurring ? btn('editor__confirm-opt is-danger', 'Delete all 47', 'all') : '',
-      btn('editor__confirm-opt is-quiet', 'Keep it', 'cancel')));
+      btn('editor__confirm-opt is-danger', 'Delete', { action: 'confirm-delete' }),
+      btn('editor__confirm-opt is-quiet', 'Keep it', { action: 'cancel' })));
 
   const actions = el('div', 'editor__actions',
-    btn('editor__action editor__action--delete', isNew ? '' : 'Delete', 'delete'),
-    btn('editor__action editor__action--cancel', 'Cancel', 'cancel'),
-    btn('editor__action editor__action--save', isNew ? 'Add' : 'Save', 'save'));
+    btn('editor__action editor__action--delete', isNew ? '' : 'Delete', { action: 'delete' }),
+    btn('editor__action editor__action--cancel', 'Cancel', { action: 'cancel' }),
+    btn('editor__action editor__action--save', isNew ? 'Add' : 'Save', { action: 'save' }));
 
   ed.append(
     el('div', 'editor__grab'),
-    el('h2', 'editor__heading', isNew ? 'New task' : 'Edit task'),
-    scope, compose, title, when, more, fields, confirm, actions
+    el('h2', 'editor__heading', isNew ? 'New' : 'Edit'),
+    scope, title, when, more, fields, confirm, actions
   );
+  if (draft.title) ed.classList.add('has-title');
+  if (draft.repeat && draft.repeat !== 'none') ed.classList.add('is-repeating');
+  ed.dataset.freq = draft.repeat || 'none';
   return ed;
 }
-
-const chip = (k, text) => {
-  const b = el('button', `editor__chip editor__chip--${k}`, text);
-  b.type = 'button'; b.dataset.chip = k;
-  return b;
-};
-
-const btn = (cls, text, action) => {
-  if (!text) return '';
-  const b = el('button', cls, text);
-  b.type = 'button'; b.dataset.action = action;
-  return b;
-};
 
 /* --------------------------------------------------------- controller ---- */
 
@@ -168,20 +239,18 @@ const draftFrom = (task, prefill) => ({
   lengthMin: task?.lengthMin ?? null,
   tagIds: (task?.tags || []).map((t) => t.id),
   repeat: task?.streak != null ? 'daily' : 'none',
+  interval: 1,
   byWeekday: [],
   streakOn: task?.streak != null,
 });
 
-export function openEditor({ task = null, prefill = null, mode = 'sheet', onClose } = {}) {
+export function openEditor({ task = null, prefill = null, mode = 'page', onClose } = {}) {
   closeEditor(true);
   onCloseCb = onClose || null;
 
   const isNew = !task;
-  // In the prototype a task counts as recurring if it carries a streak —
-  // enough to exercise the scope flow without a recurrence engine.
   const recurring = !isNew && task.streak != null;
   const draft = draftFrom(task, prefill);
-
   current = { task, draft, changed: new Set(), isNew, recurring, mode };
 
   host = el('div', `editor-host editor-host--${mode}`);
@@ -189,7 +258,12 @@ export function openEditor({ task = null, prefill = null, mode = 'sheet', onClos
   document.getElementById('proto-root').append(host);
 
   requestAnimationFrame(() => host.classList.add('is-open'));
-  host.querySelector('.editor__title')?.focus({ preventScroll: true });
+
+  /* Only a NEW task takes focus. Opening an existing one threw the keyboard
+   * up over the content you came to read, which is the opposite of helpful. */
+  if (isNew) {
+    setTimeout(() => host?.querySelector('.editor__title')?.focus({ preventScroll: true }), 240);
+  }
 
   host.addEventListener('click', onClick);
   host.addEventListener('input', onInput);
@@ -205,14 +279,8 @@ export function closeEditor(immediate = false) {
   immediate ? done() : setTimeout(done, 200);
 }
 
-/* Which default the scope prompt should land on. The whole point: most edits
- * are not ambiguous, so the user should be confirming an answer rather than
- * producing one from scratch.
- *   moved in time        -> this occurrence
- *   changed what it is   -> all occurrences
- *   changed the rule     -> all, and do not ask at all */
 function scopeDefault(changed) {
-  if (changed.has('repeat') || changed.has('byWeekday')) return null;   // no prompt
+  if (changed.has('repeat') || changed.has('byWeekday') || changed.has('interval')) return null;
   const timeOnly = [...changed].every((k) => k === 'date' || k === 'time');
   return changed.size && timeOnly ? 'one' : 'all';
 }
@@ -222,13 +290,34 @@ const CHANGE_LABEL = {
   location: 'location', notes: 'notes', tagIds: 'tags', streakOn: 'streak',
 };
 
+const setScope = (ed, v) => {
+  ed.classList.toggle('scope-one', v === 'one');
+  ed.classList.toggle('scope-all', v === 'all');
+  ed.querySelectorAll('.editor__scope-opt').forEach((o) =>
+    o.classList.toggle('is-on', o.dataset.scope === v));
+};
+
+function syncLength(ed, value) {
+  const n = value === '' ? null : Number(value);
+  current.draft.lengthMin = n;
+  current.changed.add('lengthMin');
+  ed.querySelector('.length__value').textContent = n ? formatDuration(n) : 'No length';
+  ed.querySelector('.length__range').value = String(n ?? 0);
+  const num = ed.querySelector('.length__num');
+  if (document.activeElement !== num) num.value = n ?? '';
+  ed.querySelectorAll('.editor__field--length .editor__opt').forEach((o) =>
+    o.classList.toggle('is-on', (o.dataset.v === '' ? null : Number(o.dataset.v)) === n));
+}
+
 function onInput(e) {
+  const ed = host.querySelector('.editor');
   const k = e.target.dataset.k;
+  if (e.target.classList.contains('length__range') || e.target.classList.contains('length__num')) {
+    return syncLength(ed, e.target.value);
+  }
   if (k) current.changed.add(k);
   if (e.target.classList.contains('editor__notes')) current.changed.add('notes');
-  host.querySelector('.editor')?.classList.toggle(
-    'has-title', !!host.querySelector('.editor__title').value.trim()
-  );
+  ed.classList.toggle('has-title', !!ed.querySelector('.editor__title').value.trim());
 }
 
 function onClick(e) {
@@ -237,38 +326,113 @@ function onClick(e) {
 
   if (t.closest('.editor-host__scrim')) return closeEditor();
 
-  const more = t.closest('.editor__more');
-  if (more) { ed.classList.toggle('is-expanded'); return; }
+  if (t.closest('.editor__more')) { ed.classList.toggle('is-expanded'); return; }
 
-  const sect = t.closest('.editor__field');
-  if (sect && t.closest('.editor__label')) { sect.classList.toggle('is-open'); return; }
-
-  const opt = t.closest('.editor__opt, .editor__toggle, .editor__tag, .editor__wd');
-  if (opt) {
-    if (opt.dataset.k) {
-      current.changed.add(opt.dataset.k);
-      if (opt.classList.contains('editor__toggle')) opt.classList.toggle('is-on');
-      else {
-        opt.parentElement.querySelectorAll('.editor__opt').forEach((o) => o.classList.remove('is-on'));
-        opt.classList.add('is-on');
-        if (opt.dataset.k === 'repeat') ed.classList.toggle('is-repeating', opt.dataset.v !== 'none');
-      }
-    } else {
-      opt.classList.toggle('is-on');
-      current.changed.add(opt.dataset.tag ? 'tagIds' : 'byWeekday');
-    }
+  // Date / time panels
+  const panelBtn = t.closest('button[data-panel]');
+  if (panelBtn) {
+    const which = panelBtn.dataset.panel;
+    ed.dataset.open = ed.dataset.open === which ? '' : which;
     return;
   }
 
-  const chipEl = t.closest('.editor__chip');
-  if (chipEl) { current.changed.add(chipEl.dataset.chip); chipEl.classList.add('is-set'); return; }
+  const day = t.closest('[data-day]');
+  if (day) {
+    ed.querySelectorAll('.picker__day').forEach((d) => d.classList.remove('is-on'));
+    day.classList.add('is-on');
+    ed.querySelector('.editor__chip--date').textContent = `${day.dataset.day} Dec`;
+    ed.querySelector('.editor__chip--date').classList.add('is-set');
+    current.changed.add('date');
+    ed.dataset.open = '';
+    return;
+  }
+
+  const quick = t.closest('[data-quick]');
+  if (quick) {
+    const map = { today: 'Wed 16 Dec', tomorrow: 'Thu 17 Dec', nextweek: 'Wed 23 Dec', none: 'No date' };
+    const chipEl = ed.querySelector('.editor__chip--date');
+    chipEl.textContent = map[quick.dataset.quick];
+    chipEl.classList.toggle('is-set', quick.dataset.quick !== 'none');
+    current.changed.add('date');
+    ed.dataset.open = '';
+    return;
+  }
+
+  const setTime = t.closest('[data-settime]');
+  if (setTime) {
+    const v = setTime.dataset.settime;
+    const chipEl = ed.querySelector('.editor__chip--time');
+    chipEl.textContent = v || 'Any time';
+    chipEl.classList.toggle('is-set', !!v);
+    current.draft.time = v;
+    current.changed.add('time');
+    ed.dataset.open = '';
+    return;
+  }
+
+  const hour = t.closest('[data-hour]');
+  const min = t.closest('[data-min]');
+  if (hour || min) {
+    const col = (hour || min).parentElement;
+    col.querySelectorAll('.picker__t').forEach((x) => x.classList.remove('is-on'));
+    (hour || min).classList.add('is-on');
+    const h = ed.querySelector('.picker__col--h .is-on')?.dataset.hour ?? '7';
+    const m = ed.querySelector('.picker__col--m .is-on')?.dataset.min ?? '00';
+    const v = `${String(h).padStart(2, '0')}:${m}`;
+    const chipEl = ed.querySelector('.editor__chip--time');
+    chipEl.textContent = v;
+    chipEl.classList.add('is-set');
+    current.draft.time = v;
+    current.changed.add('time');
+    return;
+  }
+
+  // Length presets
+  const lenOpt = t.closest('.editor__field--length .editor__opt');
+  if (lenOpt) return syncLength(ed, lenOpt.dataset.v);
+
+  // Repeat
+  const freqOpt = t.closest('.repeat__freq .editor__opt');
+  if (freqOpt) {
+    ed.querySelectorAll('.repeat__freq .editor__opt').forEach((o) => o.classList.remove('is-on'));
+    freqOpt.classList.add('is-on');
+    const v = freqOpt.dataset.v;
+    current.draft.repeat = v;
+    current.changed.add('repeat');
+    ed.dataset.freq = v;
+    ed.classList.toggle('is-repeating', v !== 'none');
+    ed.querySelector('.repeat__unit').textContent = UNIT[v] || '';
+    return;
+  }
+
+  const step = t.closest('[data-step]');
+  if (step) {
+    const n = Math.max(1, (current.draft.interval || 1) + Number(step.dataset.step));
+    current.draft.interval = n;
+    current.changed.add('interval');
+    ed.querySelector('.repeat__n').textContent = String(n);
+    return;
+  }
+
+  const wd = t.closest('[data-wd]');
+  if (wd) { wd.classList.toggle('is-on'); current.changed.add('byWeekday'); return; }
+
+  const mmode = t.closest('[data-mmode]');
+  if (mmode) {
+    ed.querySelectorAll('[data-mmode]').forEach((m) => m.classList.remove('is-on'));
+    mmode.classList.add('is-on');
+    current.changed.add('repeat');
+    return;
+  }
+
+  const tag = t.closest('[data-tag]');
+  if (tag) { tag.classList.toggle('is-on'); current.changed.add('tagIds'); return; }
+
+  const toggle = t.closest('.editor__toggle');
+  if (toggle) { toggle.classList.toggle('is-on'); current.changed.add('streakOn'); return; }
 
   const scopeOpt = t.closest('.editor__scope-opt');
-  if (scopeOpt) {
-    ed.querySelectorAll('.editor__scope-opt').forEach((o) => o.classList.remove('is-on'));
-    scopeOpt.classList.add('is-on');
-    return;
-  }
+  if (scopeOpt) return setScope(ed, scopeOpt.dataset.scope);
 
   const action = t.closest('[data-action]')?.dataset.action;
   if (!action) return;
@@ -277,19 +441,30 @@ function onClick(e) {
     if (ed.classList.contains('is-confirming')) { ed.classList.remove('is-confirming'); return; }
     return closeEditor();
   }
-  if (action === 'delete') { ed.classList.add('is-confirming'); return; }
-  if (action === 'skip' || action === 'all') return closeEditor();
+
+  if (action === 'delete') {
+    // The wording follows the scope switch — the question is already answered.
+    const one = ed.classList.contains('scope-one') && current.recurring;
+    ed.querySelector('.editor__confirm-q').textContent = one
+      ? 'Skip this occurrence? The rest of the series stays.'
+      : current.recurring
+        ? 'Delete the whole series? All 47 occurrences go.'
+        : 'Delete this task?';
+    ed.querySelector('[data-action="confirm-delete"]').textContent = one ? 'Skip it' : 'Delete';
+    ed.classList.add('is-confirming');
+    return;
+  }
+
+  if (action === 'confirm-delete') return closeEditor();
 
   if (action === 'save') {
-    // A recurring task with an ambiguous edit asks before committing.
     if (current.recurring && !ed.classList.contains('is-asking')) {
       const def = scopeDefault(current.changed);
       if (def) {
         const what = [...current.changed].map((k) => CHANGE_LABEL[k] || k).join(', ');
         ed.querySelector('.editor__scope-what').textContent =
           what ? `You changed: ${what}` : 'Nothing changed yet';
-        ed.querySelectorAll('.editor__scope-opt').forEach((o) =>
-          o.classList.toggle('is-on', o.dataset.scope === def));
+        setScope(ed, def);
         ed.classList.add('is-asking');
         return;
       }
