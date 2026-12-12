@@ -1,0 +1,165 @@
+/* Shared *looks* for editor parts that several approaches render the same
+ * way. Imported after editor-base by the variants that want it; a variant is
+ * free to ignore it. Kept apart from editor-base so the base stays purely
+ * structural. */
+
+.editor__heading {
+  font-family: var(--serif);
+  font-size: 17px;
+  font-weight: 400;
+  color: var(--dim);
+  margin-bottom: 10px;
+}
+
+.editor__title {
+  font-family: var(--serif);
+  font-size: 22px;
+  line-height: 1.25;
+  padding: 2px 0 10px;
+}
+.editor__title::placeholder { color: var(--faint); }
+
+.editor__when { gap: 8px; margin-bottom: 4px; }
+
+.editor__chip {
+  padding: 6px 12px;
+  border-radius: 20px;
+  font-size: 12.5px;
+  color: var(--dim);
+  background: color-mix(in srgb, var(--raised) 70%, transparent);
+  border: 1px solid var(--border);
+}
+.editor__chip.is-set { color: var(--accent); border-color: color-mix(in srgb, var(--accent) 45%, transparent); }
+
+.editor__more {
+  align-self: flex-start;
+  margin: 14px 0 4px;
+  font-size: 10.5px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: .14em;
+  color: var(--faint);
+}
+.editor__more::after { content: ' ▾'; }
+.editor.is-expanded .editor__more::after { content: ' ▴'; }
+
+.editor__field { padding: 10px 0; border-top: 1px solid var(--border); }
+.editor__label {
+  display: block;
+  font-size: 9.5px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: .13em;
+  color: var(--faint);
+  margin-bottom: 7px;
+}
+
+.editor__input, .editor__notes { font-size: 14px; }
+.editor__notes { min-height: 44px; }
+.editor__input::placeholder, .editor__notes::placeholder { color: var(--faint); }
+
+.editor__opts { gap: 6px; }
+
+.editor__opt, .editor__wd {
+  padding: 5px 10px;
+  border-radius: 7px;
+  font-size: 12px;
+  color: var(--dim);
+  background: color-mix(in srgb, var(--raised) 60%, transparent);
+  border: 1px solid transparent;
+}
+.editor__opt.is-on, .editor__wd.is-on {
+  color: var(--accent);
+  border-color: color-mix(in srgb, var(--accent) 50%, transparent);
+  background: color-mix(in srgb, var(--accent) 12%, transparent);
+}
+
+.editor__weekdays { gap: 5px; margin-top: 8px; }
+.editor__wd { width: 30px; padding: 5px 0; text-align: center; }
+
+.editor__tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 10px 4px 8px;
+  border-radius: 20px;
+  font-size: 11.5px;
+  color: var(--faint);
+  background: color-mix(in srgb, var(--raised) 55%, transparent);
+  border: 1px solid transparent;
+}
+.editor__tag-icon { width: 11px; height: 11px; }
+.editor__tag.is-on {
+  color: color-mix(in srgb, var(--tag-color) 72%, #ffffff);
+  background: color-mix(in srgb, var(--tag-color) 16%, transparent);
+  border-color: color-mix(in srgb, var(--tag-color) 34%, transparent);
+}
+
+.editor__toggle {
+  width: 40px; height: 23px;
+  border-radius: 20px;
+  background: var(--raised);
+  border: 1px solid var(--border);
+  padding: 2px;
+  display: flex;
+}
+.editor__knob {
+  width: 17px; height: 17px;
+  border-radius: 50%;
+  background: var(--faint);
+  transition: transform 160ms ease, background 160ms ease;
+}
+.editor__toggle.is-on { background: color-mix(in srgb, var(--accent) 25%, transparent); }
+.editor__toggle.is-on .editor__knob { transform: translateX(17px); background: var(--accent); }
+
+/* --- scope + confirm ---------------------------------------------------- */
+
+.editor__scope-what {
+  font-size: 11.5px;
+  color: var(--faint);
+  margin-bottom: 9px;
+}
+
+.editor__scope-opts, .editor__confirm-opts { gap: 7px; flex-wrap: wrap; }
+
+.editor__scope-opt, .editor__confirm-opt {
+  flex: 1;
+  min-width: 120px;
+  padding: 11px 12px;
+  border-radius: 9px;
+  font-size: 12.5px;
+  color: var(--dim);
+  background: color-mix(in srgb, var(--raised) 60%, transparent);
+  border: 1px solid var(--border);
+}
+.editor__scope-opt.is-on {
+  color: var(--accent);
+  border-color: var(--accent);
+  background: color-mix(in srgb, var(--accent) 12%, transparent);
+}
+.editor__confirm-opt.is-danger { color: var(--danger); border-color: color-mix(in srgb, var(--danger) 45%, transparent); }
+.editor__confirm-opt.is-quiet { color: var(--faint); }
+
+.editor__confirm-q { font-size: 13px; margin-bottom: 9px; }
+
+/* --- actions ------------------------------------------------------------ */
+
+.editor__actions { gap: 8px; align-items: center; margin-top: 16px; }
+
+.editor__action {
+  padding: 11px 16px;
+  border-radius: 9px;
+  font-size: 13px;
+  font-weight: 600;
+}
+.editor__action--delete { color: var(--danger); margin-right: auto; padding-left: 0; }
+.editor__action--cancel { color: var(--faint); }
+.editor__action--save {
+  background: var(--accent);
+  color: #06201c;
+  padding: 11px 22px;
+}
+
+/* While asking or confirming, the normal actions step aside. */
+.editor.is-asking .editor__actions .editor__action--delete,
+.editor.is-confirming .editor__actions { display: none; }

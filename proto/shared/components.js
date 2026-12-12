@@ -31,6 +31,7 @@ export function BottomBar({ active }) {
   const items = [
     ['home', 'Home'],
     ['calendar', 'Calendar'],
+    ['create', 'New'],
     ['settings', 'Settings'],
   ];
   return el(
@@ -45,7 +46,8 @@ export function BottomBar({ active }) {
       );
       tab.type = 'button';
       // The harness delegates on this; see its nav handler.
-      tab.dataset.nav = key;
+      if (key === 'create') tab.dataset.create = '';
+      else tab.dataset.nav = key;
       return tab;
     })
   );
@@ -98,6 +100,7 @@ export function BacklogLink({ count }) {
 export function TaskRow(task, { revealActions = false } = {}) {
   const row = el('li', `task-row is-${task.state}`);
   row.dataset.taskId = task.id;
+  row.__task = task;            // the editor reads this on tap
   if (revealActions) row.classList.add('is-swiped');
   if (task.tags.length) row.style.setProperty('--tag-color', task.tags[0].color);
 
@@ -210,6 +213,7 @@ const TAG_PATHS = {
 };
 
 const NAV_PATHS = {
+  create: '<path d="M12 5v14M5 12h14"/>',
   home: '<path d="M4 11 12 4l8 7"/><path d="M6 10v10h12V10"/>',
   calendar: '<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/>',
   settings: '<circle cx="12" cy="12" r="3"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M18.4 5.6l-2.1 2.1M7.7 16.3l-2.1 2.1"/>',
@@ -317,6 +321,7 @@ export function TimeBlock({ task, start, end, col, cols }) {
   // of the day without looking like it simply finishes there.
   const overnight = end > DAY_END;
   const block = el('li', `time-block is-${task.state}${overnight ? ' is-overnight' : ''}`);
+  block.__task = task;          // the editor reads this on tap
   block.dataset.taskId = task.id;
   block.style.setProperty('--start', start);
   block.style.setProperty('--dur', end - start);
@@ -452,6 +457,7 @@ export function WeekGrid({ days, nowMin, hours = true }) {
         'week__items',
         layoutDay(day.items).map(({ task, start, end, col: c, cols: n }) => {
           const b = el('div', `week__block is-${task.state}`);
+          b.__task = task;      // the editor reads this on tap
           b.style.setProperty('--start', start);
           b.style.setProperty('--dur', end - start);
           b.style.setProperty('--col', c);

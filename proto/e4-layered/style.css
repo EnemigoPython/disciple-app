@@ -1,0 +1,87 @@
+@import url('../shared/editor-base.css');
+@import url('../shared/editor-common.css');
+
+/* E4 — LAYERED
+ * A deliberately small sheet — title, when, and that is all — with every
+ * other field opening as a full panel over the top.
+ *
+ * The premise: the editor is mostly used to glance and tweak, so the resting
+ * state should be tiny, and the fields that genuinely need room (recurrence
+ * above all — a weekly rule with weekdays and an interval is a screen's worth
+ * of controls) should get the whole screen when asked for rather than being
+ * squeezed into a scrolling stack.
+ *
+ * Scope is asked on save with NO default, since this approach is built around
+ * being explicit rather than quick. */
+
+.editor-host { align-items: flex-end; }
+
+.editor {
+  width: 100%;
+  padding: 10px var(--pad) calc(env(safe-area-inset-bottom) + 16px);
+  border-radius: 18px 18px 0 0;
+  background: color-mix(in srgb, var(--ground-top) 97%, transparent);
+  backdrop-filter: blur(22px);
+  border-top: 1px solid color-mix(in srgb, #ffffff 12%, transparent);
+  transform: translateY(100%);
+  transition: transform 240ms cubic-bezier(.2,.8,.2,1);
+}
+.editor-host.is-open .editor { transform: translateY(0); }
+
+.editor__grab { width: 34px; height: 4px; border-radius: 2px; background: var(--border); margin: 0 auto 12px; }
+.editor__heading { display: none; }
+
+/* Expanding does not grow the sheet — each field covers it instead. */
+.editor.is-expanded .editor__fields {
+  position: fixed;
+  inset: 0;
+  z-index: 3;
+  padding: calc(env(safe-area-inset-top) + 20px) var(--pad) 20px;
+  overflow-y: auto;
+  background: var(--ground-mid);
+  animation: e4-push 220ms cubic-bezier(.2,.8,.2,1);
+}
+
+@keyframes e4-push {
+  from { transform: translateX(26%); opacity: .4; }
+  to   { transform: translateX(0); opacity: 1; }
+}
+
+.editor.is-expanded .editor__fields::before {
+  content: 'Details';
+  display: block;
+  margin-bottom: 16px;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: .14em;
+  text-transform: uppercase;
+  color: var(--faint);
+}
+
+.editor__field { padding: 14px 0; }
+.editor__more { margin: 12px 0 2px; }
+
+/* No pre-selection: this approach asks you to say what you mean. */
+.editor.is-asking .editor__scope-opt.is-on {
+  color: var(--dim);
+  border-color: var(--border);
+  background: color-mix(in srgb, var(--raised) 60%, transparent);
+}
+.editor__scope, .editor__confirm { margin-top: 14px; padding-top: 14px; border-top: 1px solid var(--border); }
+
+/* A floating + rather than a bar slot, so the bar stays purely navigational. */
+.bottom-bar__tab[data-create] { display: none; }
+.pill::before {
+  content: '+';
+  position: absolute;
+  right: 0;
+  bottom: 46px;
+  width: 46px; height: 46px;
+  display: grid; place-items: center;
+  border-radius: 50%;
+  font-size: 22px;
+  font-weight: 300;
+  color: #06201c;
+  background: var(--accent);
+  box-shadow: 0 8px 22px rgb(0 0 0 / .4);
+}

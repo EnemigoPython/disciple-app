@@ -1,0 +1,80 @@
+@import url('../shared/editor-base.css');
+@import url('../shared/editor-common.css');
+
+/* E5 — COMPOSE
+ * Typing is the interface. One line at the top takes the whole task —
+ * "Gym 6pm 45m #health every mon wed fri" — and the structured fields sit
+ * underneath as the place you go when you cannot be bothered to remember the
+ * syntax, or want to check what it understood.
+ *
+ * The case for it in THIS app: a discipline app is used daily, by one person,
+ * for the same small vocabulary of tasks. Daily users outgrow pickers.
+ * Nothing else here rewards fluency; this does.
+ *
+ * The case against: it is unlearnable on day one, it fails silently when the
+ * parse is wrong, and it is the only approach that cannot be operated by
+ * thumb alone. Which is exactly why it is worth seeing rather than arguing
+ * about. */
+
+.editor-host { align-items: flex-start; }
+
+.editor {
+  width: 100%;
+  max-height: 92dvh;
+  overflow-y: auto;
+  padding: calc(env(safe-area-inset-top) + 14px) var(--pad) 20px;
+  border-radius: 0 0 20px 20px;
+  background: color-mix(in srgb, var(--ground-top) 97%, transparent);
+  backdrop-filter: blur(22px);
+  border-bottom: 1px solid color-mix(in srgb, #ffffff 12%, transparent);
+  box-shadow: 0 18px 44px rgb(0 0 0 / .45);
+  transform: translateY(-100%);
+  transition: transform 240ms cubic-bezier(.2,.8,.2,1);
+}
+.editor-host.is-open .editor { transform: translateY(0); }
+
+.editor__grab, .editor__heading { display: none; }
+
+/* The compose line is the headline act; the plain title field steps down to
+ * being one field among many. */
+.editor__compose { display: block; margin-bottom: 4px; }
+
+.editor__compose-input {
+  width: 100%;
+  font: inherit;
+  font-size: 16px;
+  color: var(--text);
+  background: color-mix(in srgb, var(--raised) 55%, transparent);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 12px 13px;
+  outline: none;
+}
+.editor__compose-input::placeholder { color: var(--faint); font-size: 14px; }
+.editor__compose-input:focus { border-color: color-mix(in srgb, var(--accent) 50%, transparent); }
+
+/* What it understood, shown back as chips. */
+.editor__chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  margin-top: 9px;
+  min-height: 22px;
+}
+.editor__chips:empty::after {
+  content: 'Times, lengths, #tags and “every mon wed” are read from the line';
+  font-size: 10.5px;
+  color: var(--faint);
+}
+
+.editor__title {
+  font-size: 15px;
+  font-family: system-ui, sans-serif;
+  padding: 10px 0 8px;
+  border-bottom: 1px solid var(--border);
+}
+
+.editor__scope, .editor__confirm { margin-top: 14px; padding-top: 14px; border-top: 1px solid var(--border); }
+
+/* Creation is just focusing the line, so it lives in the bar as a slot. */
+.bottom-bar__tab[data-create] { color: var(--accent); }

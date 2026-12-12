@@ -4,13 +4,25 @@
 import { SCREENS, readDayMinute, scrollDayTo } from './shared/screens.js';
 import { startOfWeekOffset, startOfMonthOffset, addMonthsOffset } from './data.js';
 import { enablePaging, animateIn } from './shared/swipe.js';
+import { openEditor } from './shared/editor.js';
 
 const GROUPS = [
+  {
+    label: '4 · the task editor — going wide',
+    screens: ['home', 'day', 'week', 'month'],
+    items: [
+      { id: 'e1', dir: 'e1-sheet',   name: 'Sheet',    note: 'Bottom sheet, scope on save' },
+      { id: 'e2', dir: 'e2-inline',  name: 'Inline',   note: 'The row grows; nothing covers' },
+      { id: 'e3', dir: 'e3-page',    name: 'Page',     note: 'Full screen, scope decided first' },
+      { id: 'e4', dir: 'e4-layered', name: 'Layered',  note: 'Tiny sheet, fields take over' },
+      { id: 'e5', dir: 'e5-compose', name: 'Compose',  note: 'Type the whole task on one line' },
+    ],
+  },
   {
     label: 'settled · rounds 1-3',
     screens: ['home', 'day', 'week', 'month'],
     items: [
-      { id: 'settled', dir: 'settled', name: 'Current', note: 'Everything locked so far' },
+      { id: 'settled', dir: 'settled', name: 'Current', note: 'No editor' },
     ],
   },
 ];
@@ -208,6 +220,40 @@ root.addEventListener('click', (e) => {
   state.anchor = 0;   // arriving at the calendar means today...
   render();           // ...at the current hour
   nudge();
+});
+
+/* ------------------------------------------------------------- editor --- */
+// Three ways in, all landing on the same editor:
+//   tap a task            -> populated, for that occurrence
+//   tap the create button -> empty
+//   tap empty grid space  -> empty, with the slot's date and time filled in
+//
+// The checkbox is excluded on purpose: completing a task must never open
+// anything (round 1).
+
+const editorMode = () => PROTOTYPES[state.p].editorMode || 'sheet';
+
+root.addEventListener('click', (e) => {
+  if (e.target.closest('.editor-host')) return;      // clicks inside the editor
+  if (e.target.closest('.task-row__check')) return;  // completing is not editing
+
+  const create = e.target.closest('[data-create]');
+  if (create) return openEditor({ mode: editorMode(), anchor: create });
+
+  const node = e.target.closest('.task-row, .time-block, .week__block');
+  if (node && node.__task) return openEditor({ task: node.__task, mode: editorMode(), anchor: node });
+
+  // Empty space in the hour grid: the slot already knows when, which is most
+  // of what you would otherwise have typed.
+  const grid = e.target.closest('.day-grid, .week__items');
+  if (grid) {
+    const r = grid.getBoundingClientRect();
+    const mins = Math.max(0, Math.min(1439, ((e.clientY - r.top) / r.height) * 1440));
+    const snapped = Math.round(mins / 15) * 15;      // quarter-hour, as a person would
+    const hh = String(Math.floor(snapped / 60)).padStart(2, '0');
+    const mm = String(snapped % 60).padStart(2, '0');
+    openEditor({ prefill: { date: 'Wed 16 Dec', time: `${hh}:${mm}` }, mode: editorMode(), anchor: grid });
+  }
 });
 
 /* -------------------------------------------------------- scroll signal --- */
