@@ -16,13 +16,14 @@ Settled during step one of the build process:
 | Edit scope | Editing an occurrence offers **This occurrence** or **All occurrences**. No series splitting — one task is always one series. |
 | Streaks | Break at period end, not at the due moment. An incomplete task today never breaks a streak until the day has fully elapsed. |
 | Overdue | Incomplete one-offs persist on their own date and surface in Home's OVERDUE section. Missed recurring occurrences do **not** accumulate — they are recorded as missed and left behind. |
-| Time spent | Derived: `lengthMin × completions`. No timers. |
+| Time spent | Derived, no timers: the sum of each completed occurrence's resolved length, so single-instance length edits count at their real value. |
 | Storage | `localStorage`, one versioned JSON document, debounced writes, behind a thin storage interface. |
 | Code | Native ES modules, no build step, no runtime dependencies. |
-| Navigation | Bottom bar (Home / Calendar / Settings) plus swipe gestures. Editor opens as a bottom sheet. |
+| Navigation | Bottom bar (Home / Calendar / Settings). Horizontal swipe pages the calendar; a floating pill switches day / week / month. Editor opens as a bottom sheet. |
 | Tag icons | Built-in monochrome SVG set, tinted by the tag's colour. |
 | Undated tasks | Allowed. They collect in a Backlog reached from Home. |
-| Quotations | User-supplied only; empty by default. Home omits the quote block until one exists. |
+| Quotations | Seeded with one quotation on first run, user-managed thereafter. At least one must always exist, so Home always has something to show. |
+| Sound | Short synthesised completion sounds, on by default, toggleable. No audio files. |
 | Theme | Dark only. |
 | Reminders | Out of scope for v1. |
 
@@ -52,6 +53,7 @@ disciple-app/
     ├── dom.js            element helper + keyed list reconciler
     ├── gestures.js       swipe / drag detection
     ├── icons.js          SVG glyph set (tags + UI)
+    ├── audio.js          synthesised sound cues + haptics
     ├── format.js         dates, durations, greeting, relative labels
     └── views/
         ├── home.js
@@ -136,7 +138,9 @@ The whole app state is one JSON document. This shape **is** the export format.
     "weekStart": 1,            // 0 = Sunday, 1 = Monday
     "timeFormat": "24h",       // "24h" | "12h"
     "defaultCalendarView": "day",
-    "reduceMotion": false      // user override; OS preference also respected
+    "reduceMotion": false,     // user override; OS preference also respected
+    "sound": true,             // completion sounds
+    "haptics": true            // navigator.vibrate, Android only
   },
   "tags":   [ /* Tag */ ],
   "tasks":  [ /* Task */ ],
@@ -222,7 +226,17 @@ completion history needs no separate store.
 { "id": "q_18zt", "text": "The obstacle is the way.", "author": "Marcus Aurelius" }
 ```
 
-`author` may be null. The list starts empty.
+`author` may be null.
+
+**The list is never empty.** A fresh store is seeded with exactly that one
+quotation, and the store enforces `quotes.length >= 1` as an invariant: the
+delete control is disabled on the last remaining quote, and if a document ever
+arrives with none — an old export, a hand-edited file, a future migration —
+the seed is reinserted on load.
+
+Holding the invariant in the store rather than in the Settings screen is the
+point: it means Home can render the quote block unconditionally and no view
+ever needs an empty-state branch for it.
 
 ### 3.6 Derived data (never persisted as truth)
 
@@ -234,10 +248,38 @@ a corrupted or absent cache can never produce wrong numbers.
 { completedCount, lastCompleted, missedCount, timeSpentMin, currentStreak, bestStreak }
 ```
 
-`timeSpentMin = lengthMin × completedCount`, or `null` when the task has no
-length.
+`timeSpentMin` is the **sum of each completed occurrence's resolved length**,
+not `lengthMin × completedCount`. The two differ as soon as a "this occurrence
+only" edit changes a session's length — a 45-minute series with one 25-minute
+deload week must report 25 for that week, not 45. Occurrences with no length
+contribute nothing; a task with no length anywhere yields `null` rather than 0.
 
-### 3.7 Migrations
+### 3.7 Identifiers
+
+Ids are opaque strings: a short type prefix plus 8 base-36 characters drawn
+from `crypto.getRandomValues` — `t_9bq2x4kf`, `tag_k3f9m1pq`, `q_18ztb7cw`.
+The prefix is for human legibility when reading an export; nothing parses it.
+
+They are generated **once, at creation**, and never regenerated.
+
+On import, ids are **preserved verbatim from the file**. This is the part worth
+being explicit about: `tagIds` are cross-references, so regenerating ids on
+import would sever every task-to-tag link in the document. Because import is
+replace-all (§10) there is nothing already in the store to collide with, so
+preservation is also safe.
+
+Import validation therefore checks, before writing anything:
+
+- every id is unique within its collection
+- every `tagIds` entry resolves to a tag present in the same file
+- every `overrides` key is a well-formed `YYYY-MM-DD` date
+
+A file failing any of these is refused whole, with the reason named.
+
+If merge-on-import is ever added (§11), it will need an id-remapping pass and a
+reference rewrite — which is a fair part of why merge is out of scope for v1.
+
+### 3.8 Migrations
 
 `store.js` holds an ordered migration list. A document with
 `schemaVersion < CURRENT` is piped through each migration in turn on load and
@@ -350,15 +392,31 @@ moves it out of the backlog.
 
 ### 6.3 Calendar — `#/calendar/<view>/<date>`
 
-Shared chrome: period title, a today button when off-today, and a view switch.
+Shared chrome: a period title and a today button when off-today.
 
-- **Day** — hour grid from 06:00 to 23:00 with out-of-range items pinned at the
-  edges. Timed tasks are blocks scaled by `lengthMin`; untimed tasks sit in an
-  all-day strip at the top.
-- **Week** — seven columns, condensed blocks, `settings.weekStart` respected.
-  The most gesture-driven view: swipe moves a week at a time.
+**The grid scrolls vertically and pages horizontally.** Vertical is given over
+entirely to scrolling the hours — a full day does not fit on a phone and must
+not have to. Horizontal swipe moves to the previous or next period. The two
+axes never contend, which is why view switching is a control rather than a
+gesture.
+
+**View switching is a floating pill** — a `D | W | M` segmented control pinned
+above the bottom bar, right-aligned, clear of the safe-area inset. It floats
+over the scrolling grid so it is always reachable without scrolling back, and
+dims to a low opacity while a scroll or page animation is in flight so it never
+competes with the content underneath. Switching view keeps the anchor date, so
+day → month lands on the month containing that day, and month → day on the day
+you were looking at.
+
+- **Day** — hour grid, scrolled to the current hour on open, with the full
+  00:00–24:00 range reachable rather than clipped to working hours. Timed tasks
+  are blocks scaled by `lengthMin`; untimed tasks sit in a pinned all-day strip
+  at the top that does not scroll away.
+- **Week** — seven columns, condensed blocks, `settings.weekStart` respected,
+  same vertical hour scroll shared with Day.
 - **Month** — day cells with up to three task pips plus a "+N" overflow;
-  tapping a day drops into Day view for it.
+  tapping a day switches to Day view for it. The only view that does not
+  scroll vertically — the grid is sized to fit.
 
 ### 6.4 Task editor — sheet
 
@@ -386,21 +444,32 @@ hex field. Deleting warns with the count of affected tasks.
 
 List, add, edit, delete. Text and optional author.
 
+Delete is disabled on the last remaining quotation, with a quiet inline reason
+rather than an error on tap — the control should look unavailable before it is
+pressed, not fail afterwards. Deleting down to one is fine; deleting the last
+is not.
+
 ---
 
 ## 7. Interaction and gestures
 
 | Gesture | Result |
 |---|---|
-| Swipe horizontally on the main surface | Move between Home / Calendar / Settings |
 | Swipe horizontally in the calendar | Previous / next day, week, or month |
-| Swipe vertically in the calendar | Zoom out day → week → month, and back in |
+| Scroll vertically in the calendar | Move through the hours |
 | Swipe a task row right | Complete |
 | Swipe a task row left | Reveal reschedule and delete |
 | Tap a row's checkbox | Complete without opening anything |
 | Tap a row | Open the editor sheet |
 | Drag the sheet down | Dismiss |
 | Long-press a calendar block | Pick up and drag to reschedule *(stretch)* |
+
+**Horizontal belongs to paging, vertical to scrolling, and nothing else
+competes for either.** Moving between Home / Calendar / Settings is the bottom
+bar's job, and day/week/month is the floating pill's — both taps. An earlier
+draft had swipe doing all three, which would have left the calendar arbitrating
+between paging, scrolling, and tab-switching on every drag; a gesture that
+sometimes does one thing and sometimes another is worse than a button.
 
 Every gesture has a tappable equivalent — gestures are the fast path, never the
 only path. Touch targets are at least 44 px. Completion is undoable through a
@@ -443,7 +512,47 @@ the sheet and view transitions, 200 ms for row enter/exit. All of it behind
 
 ---
 
-## 9. Import and export
+## 9. Sound and haptics
+
+`js/audio.js`. Sounds are **synthesised at runtime** with Web Audio
+oscillators and gain envelopes — no audio files, nothing to precache, a few
+hundred bytes of code for the whole set. This is exactly the plan's "no
+dependencies that can be created from scratch fairly easily".
+
+| Cue | Sound |
+|---|---|
+| Task completed | Two-note rising blip, ~120 ms, sine, soft attack |
+| Last task of the day completed | A warmer three-note resolve, ~400 ms — the one moment that earns a flourish |
+| Streak extended | The completion blip pitched a step higher |
+| Undo | The completion blip reversed |
+| Destructive confirm | A single low, short tone |
+
+Rules that keep this from becoming irritating — the real risk with app sounds:
+
+- **Short.** Nothing over 400 ms, and only one cue is allowed that long.
+- **Quiet.** Peak gain around 0.15; these sit under whatever else is playing.
+- **Never layered.** A new cue cancels the one in flight rather than stacking,
+  so rattling through five completions makes five blips, not a chord.
+- **Only on genuine user action.** Never on load, navigation, or render.
+- **One `AudioContext`,** created lazily on the first interaction — mobile
+  browsers refuse to start one without a user gesture, and completing a task
+  is always such a gesture, so this works out naturally.
+
+Known limitation, worth recording rather than discovering later: **the web
+cannot detect a device's silent switch or ringer state.** An Android phone on
+silent will still play these through the media channel. The settings toggle is
+the only mitigation available, which is a decent reason to keep the sounds
+quiet and short by default.
+
+**Haptics** pair with the same events via `navigator.vibrate` — a 10 ms tick on
+completion, a short double pulse for the end of day. Android Chrome only;
+absent elsewhere, and feature-detected rather than assumed. Governed by
+`settings.haptics`, independent of sound, since a phone on silent in a pocket
+is exactly where haptics are wanted and sound is not.
+
+---
+
+## 10. Import and export
 
 **Export** writes the document from §3.1 to a Blob and downloads it as
 `disciple-YYYY-MM-DD.json`. A toggle controls history:
@@ -463,7 +572,7 @@ leave the store half-replaced.
 
 ---
 
-## 10. Service worker and deploy
+## 11. Service worker and deploy
 
 `sw.js` keeps the explicit precache list from `spec/DISCIPLE.md`, extended to
 every CSS and JS file above. `CACHE` is bumped on each deploy.
@@ -479,7 +588,7 @@ Deploy is unchanged: push to `main`, Pages serves `/` from the branch root.
 
 ---
 
-## 11. Out of scope for v1
+## 12. Out of scope for v1
 
 Carried here so they are recorded rather than forgotten. Each is a candidate
 change-log entry later.
