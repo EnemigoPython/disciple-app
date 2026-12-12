@@ -1,0 +1,48 @@
+@import url('./day2-base.css');
+
+/* ROUND 2c base — S3's spine, S2's density and fill.
+ *
+ * The spine is the whole idea: it carries the task's TRUE duration, always,
+ * never floored. That frees the content box from having to encode time at
+ * all — and once it is free, the question "can every task show its second
+ * line?" has an answer it did not have before.
+ *
+ * What varies across T1-T5 is only how much freedom the content box takes:
+ *
+ *   T1  box height = duration (floored)   second line earned
+ *   T2  box height = max(content, duration)   second line always
+ *   T3  box height = content                  second line always
+ *   T4  T3 at 34px to the hour
+ *   T5  T3 with a neutral box, colour only in the spine
+ *
+ * Shared: 46px hours and the tag-tinted fill from S2. */
+
+:root { --hour-h: 46px; }
+
+/* The spine — true to scale in every variant, and the only thing here that
+ * is. A 15-minute task gets an 11px spine whatever its box does. */
+.time-block__bar {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 3px;
+  height: calc(var(--dur) * var(--min-h));
+  min-height: 4px;
+  border-radius: 2px;
+  background: var(--tag-color);
+}
+
+.time-block {
+  left: calc(var(--col) / var(--cols) * 100%);
+  width: calc(100% / var(--cols));
+  padding: 4px 8px 4px 13px;   /* left padding clears the spine */
+  border-radius: 6px;
+  background: color-mix(in srgb, var(--tag-color) 26%, var(--ground-bot));
+  backdrop-filter: blur(8px);
+  border: 0;
+  overflow: visible;           /* the spine may outrun the box */
+}
+
+.time-block__title { font-size: 12.5px; }
+
+.time-block.is-done .time-block__bar { opacity: 0.5; }

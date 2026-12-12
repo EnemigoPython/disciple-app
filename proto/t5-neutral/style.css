@@ -1,0 +1,23 @@
+@import url('../shared/spine-base.css');
+
+/* T5 — NEUTRAL
+ * T3, but the box drops its tag tint for one neutral frosted surface, so the
+ * ONLY colour on the grid is the spine.
+ *
+ * With a tinted fill, colour is spread across a large soft area and the
+ * spine competes with it. Taking the fill back to neutral concentrates the
+ * colour into the one mark that carries meaning — and makes the boxes look
+ * like Home's cards, which they otherwise nearly are. */
+
+.time-block {
+  height: auto;
+  min-height: 0;
+  container-type: normal;
+  background: color-mix(in srgb, var(--surface) 84%, transparent);
+  backdrop-filter: blur(14px) saturate(1.1);
+  border: 1px solid color-mix(in srgb, #ffffff 10%, transparent);
+}
+
+.time-block__bar { width: 4px; }
+
+.time-block__meta { display: flex; }

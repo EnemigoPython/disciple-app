@@ -1,0 +1,11 @@
+@import url('../shared/spine-base.css');
+
+/* T1 — EARNED
+ * The direct swap you asked for: S3's spine, S2's 46px and fill, second line
+ * still earned. The box keeps its duration height with a floor under it, and
+ * the spine is what tells you the truth when a short task has been floored.
+ * The control for the three that follow. */
+
+@container (min-height: 38px) {
+  .time-block__meta { display: flex; }
+}

@@ -5,22 +5,21 @@ import { SCREENS } from './shared/screens.js';
 
 const GROUPS = [
   {
-    label: '2b · day — title floor, earned detail',
+    label: '2c · spine — how free is the content box?',
     screens: ['home', 'day'],
     items: [
-      { id: 's1', dir: 's1-compact',     name: 'Compact',     note: 'Control — 34px hours' },
-      { id: 's2', dir: 's2-comfortable', name: 'Comfortable', note: '46px — is height still needed?' },
-      { id: 's3', dir: 's3-spine',       name: 'Spine',       note: 'True length beside the text' },
-      { id: 's4', dir: 's4-extent',      name: 'Extent',      note: 'Fill fades past true length' },
-      { id: 's5', dir: 's5-ladder',      name: 'Ladder',      note: 'Three tiers, title can wrap' },
+      { id: 't1', dir: 't1-earned',  name: 'Earned',   note: 'Box = duration, line earned' },
+      { id: 't2', dir: 't2-atleast', name: 'At least', note: 'Box = max(content, duration)' },
+      { id: 't3', dir: 't3-content', name: 'Content',  note: 'Box = content, spine = time' },
+      { id: 't4', dir: 't4-dense',   name: 'Dense',    note: 'T3 at 34px hours' },
+      { id: 't5', dir: 't5-neutral', name: 'Neutral',  note: 'Colour only in the spine' },
     ],
   },
   {
-    label: '2 · reference — kept for comparison',
+    label: '2b · reference',
     screens: ['home', 'day'],
     items: [
-      { id: 'r4', dir: 'r4-compact', name: 'R4 Compact', note: 'The original, titles cropped' },
-      { id: 'r5', dir: 'r5-agenda',  name: 'R5 Agenda',  note: 'Scale abandoned entirely' },
+      { id: 's3', dir: 's3-spine', name: 'S3 Spine', note: 'Where the idea came from' },
     ],
   },
 ];
