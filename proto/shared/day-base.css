@@ -206,3 +206,10 @@
 }
 
 .pill__btn.is-on { background: var(--accent); color: #06201c; }
+
+/* The swipe pager. Only this moves when paging — the header and the floating
+ * pill stay put. */
+.day__pager {
+  will-change: transform;
+  backface-visibility: hidden;
+}

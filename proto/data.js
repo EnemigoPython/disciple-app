@@ -91,6 +91,77 @@ export const UNTIMED = [
   },
 ];
 
+/* --------------------------------------------------------------- day two --- */
+/* A second day so the paging gesture has somewhere to go. Deliberately
+ * different in shape from day one — lighter morning, a long afternoon block —
+ * so a swipe visibly lands somewhere else rather than looking like a redraw.
+ *
+ * It also carries the cases the two edits in this pass need:
+ *   90m  -> "1.5h"      150m -> "2.5h"      125m -> "125m" (no clean half)
+ *   two tasks with NO tags, for the default spine colour. */
+
+export const TIMED_2 = [
+  {
+    id: 'd2t1', title: 'Swim', state: 'done',
+    time: '07:30', lengthMin: 45, tags: [TAGS.health], streak: 3,
+    location: 'Leisure centre',
+  },
+  {
+    id: 'd2t2', title: 'Collect parcel', state: 'pending',
+    time: '10:00', lengthMin: 15, tags: [], streak: null,   // untagged
+  },
+  {
+    id: 'd2t3', title: 'Team retro', state: 'pending',
+    time: '11:00', lengthMin: 90, tags: [TAGS.work], streak: null,
+  },
+  {
+    id: 'd2t4', title: 'Workshop — onboarding rewrite', state: 'pending',
+    time: '14:00', lengthMin: 150, tags: [TAGS.work], streak: null,
+    location: 'Room 3',
+  },
+  {
+    id: 'd2t5', title: 'Dinner with Sam', state: 'pending',
+    time: '19:00', lengthMin: 125, tags: [TAGS.social], streak: null,
+  },
+  {
+    id: 'd2t6', title: 'Lock up and set the alarm', state: 'pending',
+    time: '22:30', lengthMin: null, tags: [], streak: null, // untagged
+  },
+];
+
+export const UNTIMED_2 = [
+  {
+    id: 'd2u1', title: 'Reply to the landlord', state: 'pending',
+    time: null, lengthMin: null, tags: [TAGS.admin], streak: null,
+  },
+  {
+    id: 'd2u2', title: 'Morning pages', state: 'pending',
+    time: null, lengthMin: 20, tags: [TAGS.study], streak: 142,
+  },
+];
+
+/* Paging alternates between these two for as long as you keep swiping. */
+export const DAYS = [
+  { timed: TIMED, untimed: UNTIMED },
+  { timed: TIMED_2, untimed: UNTIMED_2 },
+];
+
+/* Labels keep counting, so the dates stay plausible however far you go.
+ * `Date` is used for formatting only — never for scheduling logic (SPEC §2.4). */
+const BASE = new Date(2026, 11, 16); // the frozen Wednesday
+
+export function dayLabel(offset) {
+  const d = new Date(BASE);
+  d.setDate(d.getDate() + offset);
+  return d.toLocaleDateString('en-GB', {
+    weekday: 'long', day: 'numeric', month: 'long',
+  });
+}
+
+export function dayData(offset) {
+  return DAYS[((offset % DAYS.length) + DAYS.length) % DAYS.length];
+}
+
 export const QUOTE = {
   text: 'The obstacle is the way.',
   author: 'Marcus Aurelius',

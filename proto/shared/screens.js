@@ -4,7 +4,7 @@
 // needs different markup it exports a replacement from its own overrides.js;
 // so far none do — see spec/PROTOTYPES.md §5, "One markup, many reveals".
 
-import { NOW, HOME, TIMED, UNTIMED } from '../data.js';
+import { NOW, HOME, dayLabel, dayData } from '../data.js';
 import {
   el, AppShell, Greeting, QuoteBlock, SectionHeader,
   BacklogLink, TaskList, CalendarHeader, AllDayStrip, HourGrid, FloatingPill,
@@ -57,15 +57,21 @@ export function HomeScreen() {
 
 /* --------------------------------------------------------- calendar day --- */
 
-export function DayScreen() {
-  const nowMin = NOW.hour * 60 + NOW.minute;
+export function DayScreen(offset = 0) {
+  const isToday = offset === 0;
+  const nowMin = isToday ? NOW.hour * 60 + NOW.minute : null;
+  const { timed, untimed } = dayData(offset);
+
+  // Only the pager moves when you swipe; the header and the floating pill
+  // stay put. (The pill is position:fixed, and a transformed ancestor would
+  // capture it, so it must live outside the pager.)
+  const pager = el('div', 'day__pager', AllDayStrip(untimed), HourGrid({ items: timed, nowMin }));
 
   const screen = el(
     'div',
     'day',
-    CalendarHeader({ title: NOW.dayLabel }),
-    AllDayStrip(UNTIMED),
-    HourGrid({ items: TIMED, nowMin }),
+    CalendarHeader({ title: dayLabel(offset), showToday: !isToday }),
+    pager,
     FloatingPill({ active: 'day' })
   );
 
@@ -96,5 +102,5 @@ export function placeDayScroll(root) {
 
 export const SCREENS = {
   home: { label: 'Home', round: 1, build: HomeScreen },
-  day: { label: 'Day', round: 2, build: DayScreen, afterMount: placeDayScroll },
+  day: { label: 'Day', round: 2, build: DayScreen, afterMount: placeDayScroll, paged: true },
 };

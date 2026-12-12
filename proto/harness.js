@@ -2,6 +2,7 @@
 // proto/ may import from it. See spec/PROTOTYPES.md §6.
 
 import { SCREENS } from './shared/screens.js';
+import { enablePaging, animateIn } from './shared/swipe.js';
 
 const GROUPS = [
   {
@@ -34,7 +35,7 @@ const screensFor = (proto) => groupOf(proto).screens;
 const SCREEN_KEYS = Object.keys(SCREENS);
 const IDLE_MS = 3000;
 
-const state = { p: 0, s: SCREEN_KEYS[0] };
+const state = { p: 0, s: SCREEN_KEYS[0], day: 0 };
 let idleTimer;
 
 /* ------------------------------------------------------------- state io --- */
@@ -73,20 +74,48 @@ function render() {
 
   if (!screensFor(proto).includes(state.s)) state.s = screensFor(proto)[0];
 
-  root.replaceChildren(SCREENS[state.s].build());
+  const screen = SCREENS[state.s];
+  root.replaceChildren(screen.build(screen.paged ? state.day : undefined));
   trackScroll();
 
   // A screen may need to measure itself (the Day grid's height depends on the
   // variant's --hour-h). Stylesheet swaps are async, so run the hook now AND
   // once the new stylesheet has actually applied.
-  const after = SCREENS[state.s].afterMount;
+  const after = screen.afterMount;
   if (after) {
     requestAnimationFrame(() => after(root));
     styleLink.addEventListener('load', () => after(root), { once: true });
   }
 
+  if (screen.paged) setUpPaging();
+
   renderChrome();
   writeState();
+}
+
+/* ------------------------------------------------------------- paging --- */
+// Swipe left/right on the Day screen to move a day. Data alternates between
+// two days for as long as you keep going, while the date label keeps
+// counting, so the gesture can be judged over many repeats.
+
+let pageDir = 0;   // direction of the swipe that produced this render
+
+function setUpPaging() {
+  const pager = root.querySelector('.day__pager');
+  if (!pager) return;
+
+  if (pageDir) {
+    animateIn(pager, pageDir);
+    pageDir = 0;
+  }
+
+  enablePaging(pager, {
+    onPage: (dir) => {
+      state.day += dir;
+      pageDir = dir;
+      render();
+    },
+  });
 }
 
 /* ---------------------------------------------------------- bottom nav --- */
@@ -99,6 +128,14 @@ function render() {
 // nothing rather than pretending.
 
 const NAV_TO_SCREEN = { home: 'home', calendar: 'day' };
+
+// The header's Today button, which only appears when you have paged away.
+root.addEventListener('click', (e) => {
+  if (!e.target.closest('.cal-head__today')) return;
+  state.day = 0;
+  render();
+  nudge();
+});
 
 root.addEventListener('click', (e) => {
   const tab = e.target.closest('[data-nav]');

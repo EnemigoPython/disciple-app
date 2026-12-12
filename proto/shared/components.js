@@ -118,7 +118,7 @@ export function TaskRow(task, { revealActions = false } = {}) {
   const meta = el(
     'span',
     'task-row__meta',
-    task.lengthMin && el('span', 'task-row__length', `${task.lengthMin}m`),
+    task.lengthMin && el('span', 'task-row__length', formatDuration(task.lengthMin)),
     task.location && el('span', 'task-row__location', task.location),
     task.overdueBy && el('span', 'task-row__overdue', task.overdueBy)
   );
@@ -329,7 +329,7 @@ export function TimeBlock({ task, start, end, col, cols }) {
         'span',
         'time-block__meta',
         el('span', 'time-block__time', task.time),
-        task.lengthMin && el('span', 'time-block__length', `${task.lengthMin}m`),
+        task.lengthMin && el('span', 'time-block__length', formatDuration(task.lengthMin)),
         task.location && el('span', 'time-block__location', task.location)
       ),
       el('span', 'time-block__tags', task.tags.map((tag) => TagToken(tag)))
@@ -355,18 +355,21 @@ export function HourGrid({ items, nowMin }) {
 
   const blocks = el('ul', 'blocks', layoutDay(items).map(TimeBlock));
 
-  const now = el(
-    'div',
-    'now',
-    el('span', 'now__dot'),
-    el('span', 'now__rule'),
-    el('span', 'now__time', '18:42')
-  );
-  now.style.setProperty('--start', nowMin);
+  // No now-line on a day that is not today — a red rule at 18:42 on Thursday
+  // would be stating something false.
+  let now = '';
+  if (nowMin != null) {
+    now = el(
+      'div',
+      'now',
+      el('span', 'now__dot'),
+      el('span', 'now__rule'),
+      el('span', 'now__time', '18:42')
+    );
+    now.style.setProperty('--start', nowMin);
+  }
 
-  const grid = el('div', 'day-grid', hours, blocks, now);
-  grid.style.setProperty('--now', nowMin);
-  return grid;
+  return el('div', 'day-grid', hours, blocks, now);
 }
 
 export function FloatingPill({ active = 'day' }) {
@@ -380,4 +383,20 @@ export function FloatingPill({ active = 'day' }) {
     })
   );
   return pill;
+}
+
+/* ------------------------------------------------------------- formatting --- */
+
+/* Durations read as hours once they pass an hour, but only when they land
+ * cleanly on a half hour — 120 → "2h", 150 → "2.5h". Anything else stays in
+ * minutes, because "2.08h" helps nobody: 125 → "125m".
+ * Under an hour is always minutes. */
+export function formatDuration(min) {
+  if (min == null) return null;
+  if (min < 60) return `${min}m`;
+  if (min % 30 === 0) {
+    const hours = min / 60;
+    return `${Number.isInteger(hours) ? hours : hours.toFixed(1)}h`;
+  }
+  return `${min}m`;
 }

@@ -39,6 +39,14 @@
   --streak:       #f0a04b;
   --danger:       #e5705f;
 
+  /* An untagged task still needs a spine, a dot and an edge. A neutral grey
+   * reads as "no category" rather than as a category you cannot name, which
+   * is what borrowing the accent would imply.
+   * Declared on :root so everything inherits it; anything with a tag sets
+   * --tag-color inline and overrides. */
+  --tag-default:  #8b8490;
+  --tag-color:    var(--tag-default);
+
   --pad:          18px;
   --radius:       14px;
 
