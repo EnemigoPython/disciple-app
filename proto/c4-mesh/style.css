@@ -1,0 +1,66 @@
+@import url('../shared/clouds-base.css');
+
+/* C4 — MESH
+ * Different LAYOUT: six smaller fields rather than two big washes, each on
+ * its own timing and direction. No single field is large enough to be
+ * ambient wallpaper, and because they move against one another the field
+ * churns — relative motion again, but distributed rather than layered.
+ * The risk this tests: six moving things may be busier than the screen can
+ * afford behind a task list. */
+
+#proto-backdrop > i {
+  width: 56vw;
+  height: 34vh;
+  filter: blur(52px);
+}
+
+#proto-backdrop > i:nth-child(1) {
+  display: block; top: -8vh; left: -14vw;
+  background: radial-gradient(circle, var(--cloud-warm) 0%, transparent 70%);
+  animation: mesh-a 34s ease-in-out infinite alternate;
+}
+
+#proto-backdrop > i:nth-child(2) {
+  display: block; top: 6vh; right: -16vw;
+  background: radial-gradient(circle, var(--cloud-cool) 0%, transparent 70%);
+  animation: mesh-b 46s ease-in-out infinite alternate;
+}
+
+#proto-backdrop > i:nth-child(3) {
+  display: block; top: 34vh; left: -20vw;
+  background: radial-gradient(circle, var(--cloud-blue) 0%, transparent 70%);
+  animation: mesh-c 40s ease-in-out infinite alternate;
+}
+
+#proto-backdrop > i:nth-child(4) {
+  display: block; top: 48vh; right: -12vw;
+  background: radial-gradient(circle, var(--cloud-rose) 0%, transparent 70%);
+  animation: mesh-a 52s ease-in-out infinite alternate-reverse;
+}
+
+#proto-backdrop > i:nth-child(5) {
+  display: block; top: 72vh; left: 4vw;
+  background: radial-gradient(circle, var(--cloud-warm) 0%, transparent 70%);
+  animation: mesh-b 38s ease-in-out infinite alternate-reverse;
+}
+
+#proto-backdrop > i:nth-child(6) {
+  display: block; top: 84vh; right: -18vw;
+  background: radial-gradient(circle, var(--cloud-cool) 0%, transparent 70%);
+  animation: mesh-c 58s ease-in-out infinite alternate;
+}
+
+@keyframes mesh-a {
+  from { transform: translate3d(0, 0, 0) scale(1); }
+  to   { transform: translate3d(14vw, 8vh, 0) scale(1.3); }
+}
+
+@keyframes mesh-b {
+  from { transform: translate3d(0, 0, 0) scale(1.2); }
+  to   { transform: translate3d(-16vw, 10vh, 0) scale(0.9); }
+}
+
+@keyframes mesh-c {
+  from { transform: translate3d(0, 4vh, 0) scale(0.95); }
+  to   { transform: translate3d(12vw, -8vh, 0) scale(1.25); }
+}

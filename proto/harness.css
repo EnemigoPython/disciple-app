@@ -108,3 +108,24 @@
 /* Ten dots is a lot; shrink the gap so the chip stays small. */
 .chrome__dots { gap: 2px; }
 .chrome__dots i { width: 3px; height: 3px; }
+
+/* --- backdrop layers ----------------------------------------------------
+ * Six empty layers behind the app for the background experiments. Each
+ * variant opts in to the ones it wants (higher specificity wins over the
+ * display:none here) and ignores the rest. Prototype-only scaffolding. */
+
+#proto-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+#proto-backdrop > i {
+  display: none;
+  position: absolute;
+  will-change: transform, opacity;
+}
+
+#proto-root { position: relative; z-index: 1; }

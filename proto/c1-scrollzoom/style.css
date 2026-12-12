@@ -1,0 +1,30 @@
+@import url('../shared/clouds-base.css');
+
+/* C1 — SCROLL ZOOM
+ * Nothing moves while you are still. Scroll and the fields swell and rise,
+ * so the background reacts to you rather than wandering on its own.
+ * The bet: motion you CAUSE is noticed, motion that merely happens is not —
+ * which is exactly why the 90-second drift went unseen. */
+
+#proto-backdrop > i:nth-child(1) {
+  display: block;
+  top: -20vh; left: -26vw;
+  width: 92vw; height: 56vh;
+  background: radial-gradient(circle at 50% 50%,
+    var(--cloud-warm) 0%, rgba(240,160,75,0.09) 46%, transparent 72%);
+  transform:
+    translate3d(0, calc(var(--scroll-px, 0px) * -0.22), 0)
+    scale(calc(1 + var(--scroll, 0) * 0.85));
+  opacity: calc(1 - var(--scroll, 0) * 0.35);
+}
+
+#proto-backdrop > i:nth-child(2) {
+  display: block;
+  top: 36vh; right: -32vw;
+  width: 100vw; height: 62vh;
+  background: radial-gradient(circle at 50% 50%,
+    var(--cloud-cool) 0%, var(--cloud-blue) 48%, transparent 74%);
+  transform:
+    translate3d(0, calc(var(--scroll-px, 0px) * -0.40), 0)
+    scale(calc(1 + var(--scroll, 0) * 0.55));
+}

@@ -1,0 +1,58 @@
+@import url('../shared/clouds-base.css');
+
+/* C5 — BREATHE
+ * Same two fields as M5, but pulsing in SCALE rather than sliding in
+ * position, on a much shorter cycle — 14s and 19s against M5's 90s and 140s.
+ *
+ * The diagnosis this tests: M5 was unnoticeable for two reasons, and they
+ * compound. It moved slowly, and it moved by translation. A large soft field
+ * translating behind a scrolling list is almost undetectable, because its
+ * edges are blurred past the point where displacement reads. Scale, by
+ * contrast, changes brightness at every point at once — the screen visibly
+ * lightens and settles, like breathing, and that reads even peripherally.
+ *
+ * Scroll adds a slight lift on top, so the effect is present whether you are
+ * moving or not. */
+
+#proto-backdrop > i:nth-child(1) {
+  display: block;
+  top: -18vh; left: -24vw;
+  width: 88vw; height: 54vh;
+  background: radial-gradient(circle at 50% 50%,
+    var(--cloud-warm) 0%, rgba(240,160,75,0.10) 46%, transparent 72%);
+  animation: breathe-warm 14s ease-in-out infinite alternate;
+}
+
+#proto-backdrop > i:nth-child(2) {
+  display: block;
+  top: 40vh; right: -30vw;
+  width: 98vw; height: 60vh;
+  background: radial-gradient(circle at 50% 50%,
+    var(--cloud-cool) 0%, var(--cloud-blue) 48%, transparent 74%);
+  animation: breathe-cool 19s ease-in-out infinite alternate;
+}
+
+/* Out of phase on purpose: equal periods would pulse together and read as
+ * the whole screen flashing, which is a different and much worse effect. */
+
+@keyframes breathe-warm {
+  from {
+    transform: translate3d(0, calc(var(--scroll-px, 0px) * -0.18), 0) scale(0.92);
+    opacity: 0.72;
+  }
+  to {
+    transform: translate3d(0, calc(var(--scroll-px, 0px) * -0.18), 0) scale(1.14);
+    opacity: 1;
+  }
+}
+
+@keyframes breathe-cool {
+  from {
+    transform: translate3d(0, calc(var(--scroll-px, 0px) * -0.32), 0) scale(1.12);
+    opacity: 1;
+  }
+  to {
+    transform: translate3d(0, calc(var(--scroll-px, 0px) * -0.32), 0) scale(0.9);
+    opacity: 0.68;
+  }
+}

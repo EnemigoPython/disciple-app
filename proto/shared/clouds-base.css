@@ -1,0 +1,61 @@
+@import url('../m4-numerals/style.css');
+
+/* ROUND 1c base — settled from round 1b:
+ *   P2 cards + P5 masthead   (merge-base)
+ *   M2 gradient ground        (via m4-numerals)
+ *   M4 serif numerals          (via m4-numerals)
+ *   M5 frosted cards           (here)
+ *
+ * The ONLY thing still in play is what the background does. The C-variants
+ * each take a different answer to "slow drift is not noticeable enough":
+ *   C1  scroll zoom      — scale with scroll, still when still
+ *   C2  parallax         — layers move at different rates against scroll
+ *   C3  ribbons          — different shape: long diagonal bands
+ *   C4  mesh             — many small fields churning against each other
+ *   C5  breathe          — scale pulse, which reads where translation didn't
+ *
+ * Shared here: the card frosting that keeps text legible over moving colour,
+ * and the layer defaults. Each variant supplies only its own layers. */
+
+/* Legibility protection — carried over from M5 and NOT up for debate: text
+ * never sits directly on moving colour. If a variant needs the clouds turned
+ * up, the frosting is what lets it. */
+
+.task-row {
+  background: color-mix(in srgb, var(--surface) 82%, transparent);
+  backdrop-filter: blur(16px) saturate(1.1);
+  border-color: color-mix(in srgb, #ffffff 11%, transparent);
+}
+
+.task-row.is-done,
+.task-row.is-skipped {
+  background: color-mix(in srgb, var(--ground-bot) 42%, transparent);
+  backdrop-filter: blur(16px);
+}
+
+/* The masthead has no card behind it and must hold its own. */
+.greeting__text { text-shadow: 0 1px 24px rgba(0, 0, 0, 0.55); }
+.quote__text    { text-shadow: 0 1px 20px rgba(0, 0, 0, 0.5); }
+
+.bottom-bar {
+  background: color-mix(in srgb, var(--ground-bot) 72%, transparent);
+  backdrop-filter: blur(22px);
+}
+
+/* Layer defaults. Variants switch on the ones they use and set their own
+ * geometry; blur and blend are shared so the comparison stays about shape,
+ * layout and motion rather than about rendering settings. */
+
+#proto-backdrop > i {
+  border-radius: 50%;
+  filter: blur(66px);
+  mix-blend-mode: screen;
+}
+
+/* The two house colours, so every variant is tinted the same. */
+:root {
+  --cloud-warm: rgba(240, 160, 75, 0.30);
+  --cloud-cool: rgba(45, 212, 191, 0.22);
+  --cloud-blue: rgba(90, 140, 220, 0.20);
+  --cloud-rose: rgba(226, 120, 140, 0.18);
+}

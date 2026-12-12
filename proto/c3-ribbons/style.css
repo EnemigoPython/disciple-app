@@ -1,0 +1,61 @@
+@import url('../shared/clouds-base.css');
+
+/* C3 — RIBBONS
+ * A different SHAPE rather than a different motion. Long diagonal bands
+ * instead of round blobs: an edge running across the screen is something the
+ * eye can actually track, where the boundary of a soft circle is not.
+ * They shear slowly and respond slightly to scroll, so the angle shifts as
+ * you move down the list. */
+
+#proto-backdrop > i {
+  border-radius: 0;          /* bands, not blobs */
+  filter: blur(48px);
+}
+
+#proto-backdrop > i:nth-child(1) {
+  display: block;
+  top: -30vh; left: -60vw;
+  width: 220vw; height: 42vh;
+  background: linear-gradient(90deg,
+    transparent 0%, var(--cloud-warm) 38%, rgba(240,160,75,0.10) 68%, transparent 100%);
+  transform:
+    rotate(calc(-18deg + var(--scroll, 0) * 5deg))
+    translate3d(0, calc(var(--scroll-px, 0px) * -0.18), 0);
+  animation: ribbon-a 48s ease-in-out infinite alternate;
+}
+
+#proto-backdrop > i:nth-child(2) {
+  display: block;
+  top: 34vh; left: -70vw;
+  width: 240vw; height: 36vh;
+  background: linear-gradient(90deg,
+    transparent 0%, var(--cloud-cool) 42%, var(--cloud-blue) 70%, transparent 100%);
+  transform:
+    rotate(calc(14deg - var(--scroll, 0) * 6deg))
+    translate3d(0, calc(var(--scroll-px, 0px) * -0.30), 0);
+  animation: ribbon-b 64s ease-in-out infinite alternate;
+}
+
+#proto-backdrop > i:nth-child(3) {
+  display: block;
+  top: 78vh; left: -60vw;
+  width: 220vw; height: 30vh;
+  background: linear-gradient(90deg,
+    transparent 0%, var(--cloud-rose) 45%, transparent 100%);
+  transform:
+    rotate(calc(-10deg + var(--scroll, 0) * 4deg))
+    translate3d(0, calc(var(--scroll-px, 0px) * -0.46), 0);
+  animation: ribbon-a 56s ease-in-out infinite alternate-reverse;
+}
+
+/* Shearing, not sliding — the band changes shape rather than position, which
+ * is visible even when the band's ends are off-screen. */
+@keyframes ribbon-a {
+  from { scale: 1 1; }
+  to   { scale: 1.1 1.5; }
+}
+
+@keyframes ribbon-b {
+  from { scale: 1.08 1.35; }
+  to   { scale: 1 0.85; }
+}

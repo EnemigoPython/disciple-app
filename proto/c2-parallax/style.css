@@ -1,0 +1,35 @@
+@import url('../shared/clouds-base.css');
+
+/* C2 — PARALLAX DEPTH
+ * Three layers tied to scroll at different rates, so they slide across each
+ * other as you move. Relative motion between layers is far more legible than
+ * absolute motion of one — the near layer visibly overtakes the far one,
+ * which gives the background a sense of depth instead of a sense of drift. */
+
+#proto-backdrop > i:nth-child(1) { /* far — barely moves */
+  display: block;
+  top: -14vh; left: -20vw;
+  width: 86vw; height: 52vh;
+  background: radial-gradient(circle at 50% 50%,
+    var(--cloud-warm) 0%, rgba(240,160,75,0.08) 48%, transparent 73%);
+  transform: translate3d(0, calc(var(--scroll-px, 0px) * -0.10), 0);
+}
+
+#proto-backdrop > i:nth-child(2) { /* mid */
+  display: block;
+  top: 28vh; right: -30vw;
+  width: 94vw; height: 58vh;
+  background: radial-gradient(circle at 50% 50%,
+    var(--cloud-cool) 0%, var(--cloud-blue) 50%, transparent 75%);
+  transform: translate3d(0, calc(var(--scroll-px, 0px) * -0.34), 0);
+}
+
+#proto-backdrop > i:nth-child(3) { /* near — moves most */
+  display: block;
+  top: 74vh; left: -18vw;
+  width: 76vw; height: 46vh;
+  background: radial-gradient(circle at 50% 50%,
+    var(--cloud-rose) 0%, rgba(226,120,140,0.06) 48%, transparent 72%);
+  transform: translate3d(0, calc(var(--scroll-px, 0px) * -0.62), 0);
+  filter: blur(54px);
+}

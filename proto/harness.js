@@ -5,6 +5,16 @@ import { SCREENS } from './shared/screens.js';
 
 const GROUPS = [
   {
+    label: '1c · background — M4 type + frosted cards',
+    items: [
+      { id: 'c1', dir: 'c1-scrollzoom', name: 'Scroll zoom', note: 'Swells as you scroll' },
+      { id: 'c2', dir: 'c2-parallax',   name: 'Parallax',    note: 'Three layers, three rates' },
+      { id: 'c3', dir: 'c3-ribbons',    name: 'Ribbons',     note: 'Diagonal bands, not blobs' },
+      { id: 'c4', dir: 'c4-mesh',       name: 'Mesh',        note: 'Six small fields churning' },
+      { id: 'c5', dir: 'c5-breathe',    name: 'Breathe',     note: 'Pulses in scale, 14s' },
+    ],
+  },
+  {
     label: '1b · merge — P2 cards + P5 masthead',
     items: [
       { id: 'm1', dir: 'm1-flat',     name: 'Flat',     note: 'Control — one flat ground' },
@@ -71,8 +81,44 @@ function render() {
   document.documentElement.dataset.proto = proto.id;
 
   root.replaceChildren(SCREENS[state.s].build());
+  trackScroll();
   renderChrome();
   writeState();
+}
+
+/* -------------------------------------------------------- scroll signal --- */
+// Publishes the scroller's position as CSS variables so a stylesheet can
+// react to scrolling without any JS of its own:
+//   --scroll     0 → 1 across the scrollable range (unitless)
+//   --scroll-px  raw offset in px
+// Re-bound on every render because the outlet element is rebuilt.
+
+function trackScroll() {
+  const outlet = root.querySelector('.app-outlet');
+  if (!outlet) return;
+
+  const rootStyle = document.documentElement.style;
+  let queued = false;
+
+  const publish = () => {
+    queued = false;
+    const max = outlet.scrollHeight - outlet.clientHeight;
+    const px = outlet.scrollTop;
+    rootStyle.setProperty('--scroll', max > 0 ? (px / max).toFixed(4) : '0');
+    rootStyle.setProperty('--scroll-px', `${px.toFixed(1)}px`);
+  };
+
+  outlet.addEventListener(
+    'scroll',
+    () => {
+      if (queued) return;
+      queued = true;
+      requestAnimationFrame(publish);
+    },
+    { passive: true }
+  );
+
+  publish();
 }
 
 /* -------------------------------------------------------------- chrome --- */
@@ -163,7 +209,7 @@ render();
 nudge();
 
 addEventListener('keydown', (e) => {
-  // 1-5 -> merge set, 6-0 -> originals
+  // digits 1-9,0 index the list from the top (round 1c first)
   if (/^[0-9]$/.test(e.key)) {
     const i = e.key === '0' ? 9 : Number(e.key) - 1;
     if (i < PROTOTYPES.length) { state.p = i; render(); nudge(); return; }
