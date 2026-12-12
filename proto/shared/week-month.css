@@ -1,4 +1,82 @@
-@import url('./wm-base.css');
+@import url('./day.css');
+
+/* PROMOTED — the settled Week and Month screens, as of the end of round 3.
+ *
+ * Consolidated from what was wm-base + wm2-base + x1-aligned. Week keeps the
+ * conventional seven hour-columns and Month the 7x6 pip grid: the four
+ * alternatives that rejected that convention (spines, agenda, horizontal
+ * rows, load heat) all lost to it.
+ *
+ * What the round actually produced, beyond picking the convention:
+ *   - Week speaks Day's language: neutral frosted blocks with a coloured
+ *     spine, serif figures, the same radius and hairlines.
+ *   - The hour axis begins BELOW the weekday row, which it used to run up
+ *     behind.
+ *   - The weekday row is ONE sticky band, pinned to the header's real height.
+ *     Seven separately-stuck heads against a hardcoded 54px was why the dates
+ *     appeared to drift.
+ *   - Month marks wrap to a full 3x3 before an overflow count appears.
+ *   - Tapping a date — a weekday header, or any month cell — opens that day.
+ *
+ * This is the file that becomes v1's week and month CSS.
+ */
+
+
+/* ROUND 3 base — structure only for Week and Month.
+ *
+ * This round deliberately diverges rather than converges: Day is settled, and
+ * the question here is what a week and a month should even BE on a phone.
+ * Seven hour-columns at 54px wide is the convention, but it is also the worst
+ * aspect ratio in the app, so the variants are free to reject it.
+ *
+ * Shared here: the scroll container, the markup contract, and nothing that
+ * expresses an opinion about layout. Every variant sets its own geometry. */
+
+:root {
+  --wm-gutter: 26px;   /* hour labels in week view */
+}
+
+.app-outlet:has(> .week-screen),
+.app-outlet:has(> .month-screen) { padding: 0; }
+
+/* --- week --------------------------------------------------------------- */
+/* The markup is axis-agnostic on purpose: a block carries --start and --dur,
+ * a day carries --day, and nothing here says which way time runs. A variant
+ * can lay the week out as columns going down or rows going across without
+ * touching components.js. */
+
+.week { position: relative; }
+.week__days { display: flex; }
+.week__day { position: relative; flex: 1; min-width: 0; }
+.week__items { position: relative; }
+.week__block { position: absolute; overflow: hidden; }
+.week__bar { position: absolute; }
+
+.week__head {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.week__axis { position: absolute; left: 0; top: 0; }
+.week__hour { position: relative; }
+.week__now { position: absolute; left: 0; right: 0; pointer-events: none; }
+
+/* --- month -------------------------------------------------------------- */
+
+.month { display: flex; flex-direction: column; }
+.month__head { display: grid; grid-template-columns: repeat(7, 1fr); }
+.month__body { display: flex; flex-direction: column; flex: 1; }
+.month__week { display: grid; grid-template-columns: repeat(7, 1fr); flex: 1; }
+.month__day { position: relative; min-width: 0; }
+.month__marks { display: flex; }
+
+/* Month fills the viewport rather than scrolling — it is the one view where
+ * the whole period must be visible at once, or it is not a month view. */
+.month-screen .month {
+  height: calc(100dvh - env(safe-area-inset-bottom) - 118px);
+}
+
 
 /* ROUND 3b base — W1's structure, with the settled fixes applied to all five.
  *

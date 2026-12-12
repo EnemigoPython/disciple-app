@@ -509,3 +509,48 @@ refinement of the spine idea (T). Settled on **T5**.
   resolves at denser hour heights, but the intent is not literally met.
 
 **Promoted** to `shared/day.css`.
+
+### Round 3 — Week and Month            2026-12-12
+
+Two screens at once, deliberately diverging rather than converging: the
+question was what a week and a month should even BE on a phone. Four of the
+five rejected the convention; the convention won.
+
+**Locked**
+
+- `week` — seven hour-columns, the conventional layout, at 34px to the hour.
+  Beaten candidates: spines-only (the shape of the week, no text), a
+  seven-section agenda, horizontal day-rows with time running left to right,
+  and load bars. Worth recording that the convention won on a screen where it
+  has the worst aspect ratio in the app.
+- `month` — the 7×6 grid with pips. Counts, mini-timelines and a load heat
+  field all lost.
+- `week blocks speak Day's language` — neutral frosted surface, coloured
+  spine, serif figures, same radius and hairlines. A week should look like
+  seven of the screen you just left.
+- `month marks` — wrap to a full **3×3** before an overflow count appears.
+- `weekday row` — ONE sticky band, pinned to `--cal-head-h`. Seven separately
+  stuck column heads against a hardcoded offset was why the dates appeared to
+  drift while scrolling.
+- `tap a date` — a weekday header in Week, or any cell in Month, opens that
+  day. The date is the affordance; there is nothing else to tap.
+- `one anchor` — all three calendar views read a single anchor date. Day shows
+  that day, Week the week containing it, Month the month containing it, so the
+  views are inherently in sync. Switching to a **coarser** view keeps the
+  anchor; switching to a **finer** one snaps to the period's start — unless
+  the period you are leaving is the *current* one, in which case it lands on
+  today.
+- `arriving` — entering the calendar from another tab resets to today.
+
+**Still open**
+
+- The `+N` overflow on a month cell is now effectively unreachable: the
+  busiest day in the dataset has eight tasks against a cap of nine. The code
+  path is correct but unverified by eye.
+- The week's dead zone is accepted rather than solved. Cropping to 06:00–24:00
+  and fitting the whole day without scrolling were both tried and both lost,
+  but the empty night hours remain the weakest part of the screen.
+
+**Promoted** to `shared/week-month.css`. `proto/settled/` now carries the
+whole locked design — Home, Day, Week and Month — as a single baseline for
+the next round to diverge from.

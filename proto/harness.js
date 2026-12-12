@@ -7,14 +7,10 @@ import { enablePaging, animateIn } from './shared/swipe.js';
 
 const GROUPS = [
   {
-    label: '3b · week + month — W1 refined',
+    label: 'settled · rounds 1-3',
     screens: ['home', 'day', 'week', 'month'],
     items: [
-      { id: 'x1', dir: 'x1-aligned', name: 'Aligned', note: "Control — Day's language" },
-      { id: 'x2', dir: 'x2-tinted',  name: 'Tinted',  note: 'Keeps the tag fill' },
-      { id: 'x3', dir: 'x3-fit',     name: 'Fit',     note: 'Whole week, no scroll' },
-      { id: 'x4', dir: 'x4-cropped', name: 'Cropped', note: '06:00-24:00, taller hours' },
-      { id: 'x5', dir: 'x5-quiet',   name: 'Quiet',   note: 'Keeps 24h, styles the empty' },
+      { id: 'settled', dir: 'settled', name: 'Current', note: 'Everything locked so far' },
     ],
   },
 ];
