@@ -42,20 +42,35 @@
   backdrop-filter: blur(22px);
 }
 
-/* Layer defaults. Variants switch on the ones they use and set their own
- * geometry; blur and blend are shared so the comparison stays about shape,
- * layout and motion rather than about rendering settings. */
+/* === OVERDRIVEN PASS ====================================================
+ *
+ * Every effect here is deliberately turned up past what we would ship. The
+ * previous pass was too subtle to judge — you cannot pick between five things
+ * you can barely see. So these are loud on purpose: the point is to make each
+ * effect's CHARACTER unmistakable, decide which character you want, and only
+ * then decide how much of it.
+ *
+ * Expect all five to be too much. That is the experiment working.
+ *
+ *   --cloud-strength   one knob, scales every layer's alpha.
+ *                      1.0 = this overdriven pass
+ *                      0.3 - 0.4 = roughly the old subtle pass
+ *
+ * Dialling the whole thing back is a single number, so "I like C5 but at a
+ * third of that" is a one-line change.
+ * ======================================================================== */
+
+:root { --cloud-strength: 1; }
 
 #proto-backdrop > i {
   border-radius: 50%;
-  filter: blur(66px);
+  filter: blur(40px);          /* was 66px — enough edge left to actually read */
   mix-blend-mode: screen;
 }
 
-/* The two house colours, so every variant is tinted the same. */
 :root {
-  --cloud-warm: rgba(240, 160, 75, 0.30);
-  --cloud-cool: rgba(45, 212, 191, 0.22);
-  --cloud-blue: rgba(90, 140, 220, 0.20);
-  --cloud-rose: rgba(226, 120, 140, 0.18);
+  --cloud-warm: rgb(255 152 52  / calc(0.80 * var(--cloud-strength)));
+  --cloud-cool: rgb(45  230 205 / calc(0.66 * var(--cloud-strength)));
+  --cloud-blue: rgb(84  140 255 / calc(0.62 * var(--cloud-strength)));
+  --cloud-rose: rgb(255 92  132 / calc(0.58 * var(--cloud-strength)));
 }

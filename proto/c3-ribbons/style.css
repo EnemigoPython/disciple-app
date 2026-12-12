@@ -1,61 +1,72 @@
 @import url('../shared/clouds-base.css');
 
-/* C3 — RIBBONS
- * A different SHAPE rather than a different motion. Long diagonal bands
- * instead of round blobs: an edge running across the screen is something the
- * eye can actually track, where the boundary of a soft circle is not.
- * They shear slowly and respond slightly to scroll, so the angle shifts as
- * you move down the list. */
+/* C3 — RIBBONS  ·  OVERDRIVEN
+ * Five bands instead of three, blurred to 22px instead of 48 so the edges
+ * are genuinely visible, shearing on 16-24s cycles instead of 48-64.
+ * This is the variant where you can actually see WHAT is moving — the bands
+ * have ends and edges, so there is something for the eye to hold on to. */
 
 #proto-backdrop > i {
-  border-radius: 0;          /* bands, not blobs */
-  filter: blur(48px);
+  border-radius: 0;
+  filter: blur(22px);
 }
 
 #proto-backdrop > i:nth-child(1) {
   display: block;
-  top: -30vh; left: -60vw;
-  width: 220vw; height: 42vh;
+  top: -24vh; left: -60vw; width: 220vw; height: 34vh;
   background: linear-gradient(90deg,
-    transparent 0%, var(--cloud-warm) 38%, rgba(240,160,75,0.10) 68%, transparent 100%);
-  transform:
-    rotate(calc(-18deg + var(--scroll, 0) * 5deg))
-    translate3d(0, calc(var(--scroll-px, 0px) * -0.18), 0);
-  animation: ribbon-a 48s ease-in-out infinite alternate;
+    transparent 0%, var(--cloud-warm) 40%, transparent 100%);
+  transform: rotate(calc(-20deg + var(--scroll, 0) * 16deg))
+             translate3d(0, calc(var(--scroll-px, 0px) * -0.35), 0);
+  animation: ribbon-a 16s ease-in-out infinite alternate;
 }
 
 #proto-backdrop > i:nth-child(2) {
   display: block;
-  top: 34vh; left: -70vw;
-  width: 240vw; height: 36vh;
+  top: 14vh; left: -70vw; width: 240vw; height: 26vh;
   background: linear-gradient(90deg,
-    transparent 0%, var(--cloud-cool) 42%, var(--cloud-blue) 70%, transparent 100%);
-  transform:
-    rotate(calc(14deg - var(--scroll, 0) * 6deg))
-    translate3d(0, calc(var(--scroll-px, 0px) * -0.30), 0);
-  animation: ribbon-b 64s ease-in-out infinite alternate;
+    transparent 0%, var(--cloud-cool) 45%, transparent 100%);
+  transform: rotate(calc(13deg - var(--scroll, 0) * 18deg))
+             translate3d(0, calc(var(--scroll-px, 0px) * -0.55), 0);
+  animation: ribbon-b 21s ease-in-out infinite alternate;
 }
 
 #proto-backdrop > i:nth-child(3) {
   display: block;
-  top: 78vh; left: -60vw;
-  width: 220vw; height: 30vh;
+  top: 44vh; left: -60vw; width: 220vw; height: 30vh;
   background: linear-gradient(90deg,
-    transparent 0%, var(--cloud-rose) 45%, transparent 100%);
-  transform:
-    rotate(calc(-10deg + var(--scroll, 0) * 4deg))
-    translate3d(0, calc(var(--scroll-px, 0px) * -0.46), 0);
-  animation: ribbon-a 56s ease-in-out infinite alternate-reverse;
+    transparent 0%, var(--cloud-blue) 42%, transparent 100%);
+  transform: rotate(calc(-14deg + var(--scroll, 0) * 12deg))
+             translate3d(0, calc(var(--scroll-px, 0px) * -0.75), 0);
+  animation: ribbon-a 19s ease-in-out infinite alternate-reverse;
 }
 
-/* Shearing, not sliding — the band changes shape rather than position, which
- * is visible even when the band's ends are off-screen. */
+#proto-backdrop > i:nth-child(4) {
+  display: block;
+  top: 74vh; left: -70vw; width: 240vw; height: 22vh;
+  background: linear-gradient(90deg,
+    transparent 0%, var(--cloud-rose) 48%, transparent 100%);
+  transform: rotate(calc(17deg - var(--scroll, 0) * 14deg))
+             translate3d(0, calc(var(--scroll-px, 0px) * -0.95), 0);
+  animation: ribbon-b 24s ease-in-out infinite alternate;
+}
+
+#proto-backdrop > i:nth-child(5) {
+  display: block;
+  top: 100vh; left: -60vw; width: 220vw; height: 28vh;
+  background: linear-gradient(90deg,
+    transparent 0%, var(--cloud-warm) 44%, transparent 100%);
+  transform: rotate(calc(-9deg + var(--scroll, 0) * 10deg))
+             translate3d(0, calc(var(--scroll-px, 0px) * -1.2), 0);
+  animation: ribbon-a 18s ease-in-out infinite alternate;
+}
+
 @keyframes ribbon-a {
-  from { scale: 1 1; }
-  to   { scale: 1.1 1.5; }
+  from { scale: 1 0.7; }
+  to   { scale: 1.15 2.1; }
 }
 
 @keyframes ribbon-b {
-  from { scale: 1.08 1.35; }
-  to   { scale: 1 0.85; }
+  from { scale: 1.12 1.9; }
+  to   { scale: 1 0.6; }
 }
