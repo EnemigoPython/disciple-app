@@ -7,7 +7,7 @@
  * fetch the new files. */
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
+import { readFileSync, existsSync } from 'node:fs';
 
 import { VERSION } from '../js/version.js';
 
@@ -59,5 +59,35 @@ test('every module the app imports is in the precache list', () => {
 
   for (const path of seen) {
     assert.ok(sw.includes(`'${path}'`), `${path} is imported but not precached`);
+  }
+});
+
+test('every icon the manifest and the page reference exists and is precached', () => {
+  /* Renaming an icon means touching manifest.json, index.html and sw.js, and
+   * missing one of the three shows up as a broken icon on a phone days
+   * later. */
+  const sw = readFileSync(new URL('../sw.js', import.meta.url), 'utf8');
+  const html = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
+  const manifest = JSON.parse(readFileSync(new URL('../manifest.json', import.meta.url), 'utf8'));
+
+  const referenced = new Set(manifest.icons.map((i) => i.src));
+  for (const [, href] of html.matchAll(/(?:href|src)="(icons[^"]+)"/g)) referenced.add(href);
+
+  assert.ok(referenced.size > 0, 'something should reference an icon');
+
+  for (const src of referenced) {
+    assert.ok(existsSync(new URL(`../${src}`, import.meta.url)), `${src} does not exist`);
+    assert.ok(sw.includes(`'${src}'`), `${src} is not precached`);
+  }
+});
+
+test('no file still points at an icon that has been removed', () => {
+  /* The other half of a rename: an old path left behind somewhere. */
+  const files = ['sw.js', 'index.html', 'manifest.json']
+    .map((f) => readFileSync(new URL(`../${f}`, import.meta.url), 'utf8'))
+    .join('\n');
+
+  for (const [src] of files.matchAll(/icons[/][A-Za-z0-9._-]+/g)) {
+    assert.ok(existsSync(new URL(`../${src}`, import.meta.url)), `${src} is referenced but missing`);
   }
 });
