@@ -258,7 +258,7 @@ root.addEventListener('click', (e) => {
   /* The bottom bar, LAST, so a tap on a row never falls through to it. */
   const tab = t.closest('[data-nav]');
   if (tab) {
-    const screen = { home: 'home', calendar: 'day', settings: 'settings' }[tab.dataset.nav];
+    const screen = { home: 'home', calendar: 'day', stats: 'stats', settings: 'settings' }[tab.dataset.nav];
     if (!screen || screen === route.screen) return;
     /* Arriving at the calendar from another tab resets to today. */
     if (screen === 'day') route.anchor = today;
@@ -501,6 +501,7 @@ document.addEventListener('visibilitychange', () => {
   if (document.visibilityState !== 'visible') return;
   if (toISODate(new Date()) === today) return;
   if (route.anchor === today) route.anchor = toISODate(new Date());
+  store.recordOpen(toISODate(new Date()));
   render();
 });
 
@@ -511,6 +512,11 @@ if (!loaded.ok) {
    * write over it. Say so once, in the one place a message can go. */
   console.warn('[disciple]', loaded.error);
 }
+
+/* Note the day, before the first render, so the Statistics screen counts
+ * today whichever screen you landed on. It writes only when the day is new,
+ * so this is free on every launch after the first of the day. */
+store.recordOpen(today);
 
 const fromHash = location.hash.slice(1);
 if (SCREENS[fromHash]) route.screen = fromHash;

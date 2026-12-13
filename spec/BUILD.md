@@ -252,3 +252,33 @@ Small things the spec was silent on, decided rather than asked:
 | A tag's count is **tasks, not occurrences** | It is the number that matters when deleting the tag |
 | Tag and quotation deletes **ask by becoming the question** | "Remove from 5 tasks?" in the button itself: a confirmation with no dialog, in keeping with the rest |
 | An **untitled** task or tag simply does not save | There is nothing to warn about; Add has nothing to add |
+
+---
+
+## 9. Iterating after v1
+
+**Every change from here follows the same process as the build.** Not because
+the process is sacred, but because both halves of it caught things the other
+half could not:
+
+1. **Tests first, for anything with logic.** A failing test, then the code
+   that passes it. The pure modules stay pure — no DOM, no `window`, no
+   `Date.now()` — which is the whole reason they can be tested at all.
+2. **Then drive it in Chrome**, at 360 × 780, per §4. Console first, real
+   clicks, measure rather than eyeball, compare against the prototype.
+3. **Bump the version** in `sw.js` and `js/version.js` together. That is the
+   update mechanism (change-11); forgetting it makes the deploy invisible.
+
+Neither step substitutes for the other. The build's five browser-pass defects
+were all invisible to 186 passing tests, and the engine's correctness is
+invisible to a browser.
+
+### One trap, learned the hard way
+
+**Drive with real clicks, not `element.click()`.** A synthetic `.click()`
+ignores `pointer-events`, `visibility` and anything covering the element, so a
+button that no user can press will pass a scripted test happily. That is
+exactly how the v1 tag and quotation Save buttons shipped unusable. Either
+dispatch a real click at coordinates, or assert on hit-testing
+(`getComputedStyle(el).pointerEvents`, `elementFromPoint`) before trusting a
+scripted pass.

@@ -10,7 +10,7 @@
  */
 
 import { el, btn } from '../dom.js';
-import { AnyIcon } from '../icons.js';
+import { AnyIcon, FlameIcon } from '../icons.js';
 import {
   AppShell, Greeting, QuoteBlock, SectionHeader, BacklogLink, TaskList,
   CalendarHeader, AllDayStrip, HourGrid, FloatingPill, WeekGrid, MonthGrid,
@@ -169,6 +169,28 @@ function TagChip(tag) {
   token.style.setProperty('--tag-color', tag.color);
   token.dataset.tag = tag.id;
   return token;
+}
+
+/* ----------------------------------------------------------- statistics --- */
+
+/* One figure, because there is one figure worth showing. No placeholder
+ * tiles waiting to be filled in: an empty dashboard is a promise, and a
+ * screen with a single true number on it is a statement.
+ *
+ * The flame is the same mark a task streak wears, at display size, so the
+ * number here reads as the same kind of thing. */
+export function StatsScreen({ store, todayIso }) {
+  const days = store.openStreak(todayIso);
+
+  const screen = el('div', 'stats-screen', el('div', 'stats',
+    el('h1', 'stats__title', 'Statistics'),
+
+    el('section', 'stats__figure',
+      el('span', 'stats__mark', FlameIcon()),
+      el('span', 'stats__value', days),
+      el('h2', 'stats__label', 'Opened streak'))));
+
+  return AppShell({ screen, tab: 'stats' });
 }
 
 /* ------------------------------------------------------------- settings --- */
@@ -402,6 +424,7 @@ export const SCREENS = {
   week: { build: WeekScreen, tab: 'calendar', paged: true, rank: 1 },
   month: { build: MonthScreen, tab: 'calendar', paged: true, rank: 2 },
   backlog: { build: BacklogScreen, tab: 'home' },
+  stats: { build: StatsScreen, tab: 'stats' },
   settings: { build: SettingsScreen, tab: 'settings' },
   tags: { build: TagsScreen, tab: 'settings' },
   tagedit: { build: TagEditScreen, tab: 'settings' },

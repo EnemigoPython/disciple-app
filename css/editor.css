@@ -113,7 +113,15 @@
 
 /* Save stays inert until there is something to save — the trivial case has
  * to be fast, so "type a word and go" must be the whole interaction. */
-.editor__action--save { opacity: .4; pointer-events: none; }
+/* SCOPED IN 1.0.1. This was unscoped, and the tag editor and the quotation
+ * form reuse .editor__action--save for their own Save and Add buttons — so
+ * both shipped with pointer-events: none and could not be pressed at all.
+ * Nothing in either screen can set .has-title, so nothing could ever turn
+ * them back on.
+ *
+ * It passed the v1 browser pass because that pass used element.click(),
+ * which ignores pointer-events. See BUILD.md section 9. */
+.editor .editor__action--save { opacity: .4; pointer-events: none; }
 .editor.has-title .editor__action--save { opacity: 1; pointer-events: auto; }
 
 @media (prefers-reduced-motion: reduce) {

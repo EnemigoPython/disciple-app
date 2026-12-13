@@ -205,6 +205,62 @@
  * pressed, rather than failing afterwards (change-2). */
 .quotes__action.is-locked { color: var(--faint); opacity: .5; pointer-events: none; }
 
+/* --- the quotation form ------------------------------------------------- */
+/* ADDED IN 1.0.1. The prototype's Edit and Add opened nothing, so there was
+ * no form to design; v1 shipped one with no styles at all. It borrows the
+ * tag editor's form wholesale — same serif input on a hairline rule, same
+ * uppercase label spacing, same action bar — because they are the same kind
+ * of screen and a second visual language for a second two-field form would
+ * be a decision with nothing behind it. */
+
+.quotes__form {
+  display: flex;
+  flex-direction: column;
+  margin-top: 18px;
+  padding-bottom: 4px;
+}
+
+.quotes__input {
+  width: 100%;
+  font: inherit;
+  font-family: var(--serif);
+  color: var(--text);
+  background: none;
+  border: 0;
+  border-bottom: 1px solid var(--border);
+  outline: none;
+  padding: 6px 0 10px;
+  resize: none;
+}
+
+.quotes__input:focus { border-bottom-color: color-mix(in srgb, var(--accent) 55%, transparent); }
+
+/* The quotation itself is the content, so it takes the display size and
+   wraps; the author is a caption under it. */
+.quotes__input--text {
+  font-size: 20px;
+  line-height: 1.35;
+  min-height: 86px;
+  margin-bottom: 18px;
+}
+
+.quotes__input--author {
+  font-size: 15px;
+  font-style: italic;
+  color: var(--dim);
+}
+
+/* No border-top here, unlike the tag editor's action bar: the author field
+   above already ends in a hairline, and two rules twenty pixels apart read
+   as a mistake rather than as structure. */
+.quotes__form-actions {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  justify-content: flex-end;
+  margin-top: 22px;
+}
+
 .quotes__new {
   margin-top: 18px;
   padding: 14px 0;

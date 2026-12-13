@@ -1,0 +1,62 @@
+/* stats.css — the Statistics screen.
+ *
+ * ADDED IN 1.0.1. There is no prototype round behind this one, so it is
+ * built from what the rest of the app already decided: the serif is for
+ * figures (round 1, M4), the flame and --streak are what a streak looks
+ * like (round 7), and a label is uppercase at 9.5px with wide tracking,
+ * the same as the tag editor's and Settings'.
+ *
+ * ONE FIGURE. No placeholder tiles, no empty cards waiting to be filled in
+ * later: a dashboard of blanks is a promise, and a screen with a single
+ * true number on it is a statement.
+ */
+
+.stats__title {
+  font-family: var(--serif);
+  font-size: 30px;
+  font-weight: 400;
+  letter-spacing: -0.01em;
+  padding: 26px 0 4px;
+}
+
+/* Centred and given room, because it is the only thing here. The card is
+   the same frosted surface the task rows use, so it belongs to the same
+   app rather than arriving from a charting library. */
+.stats__figure {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  margin-top: 28px;
+  padding: 34px 20px 30px;
+  background: color-mix(in srgb, var(--surface) 72%, transparent);
+  backdrop-filter: blur(14px) saturate(1.1);
+  border: 1px solid color-mix(in srgb, #ffffff 8%, transparent);
+  border-radius: var(--radius);
+}
+
+.stats__mark {
+  width: 26px;
+  height: 26px;
+  color: var(--streak);
+}
+
+/* The number carries the screen: display size, in the serif, tabular so it
+   does not jiggle as it grows past ten and past a hundred. */
+.stats__value {
+  display: block;
+  margin-top: 10px;
+  font-family: var(--serif);
+  font-size: 68px;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+  color: color-mix(in srgb, var(--streak) 88%, #ffffff);
+}
+
+.stats__label {
+  margin-top: 16px;
+  font-size: 9.5px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.14em;
+  color: var(--faint);
+}

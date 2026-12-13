@@ -13,7 +13,10 @@
 
 import { isISODate, isoWeekday } from './format.js';
 
-export const SCHEMA_VERSION = 1;
+/* 2 since 1.0.1, which added the opens list behind the Statistics screen.
+ * See MIGRATIONS in store.js for how a version 1 document is brought
+ * forward. */
+export const SCHEMA_VERSION = 2;
 
 /* The one quotation a fresh store is born with (change-2). Home renders the
  * quote block unconditionally, so the list is never allowed to empty. */
@@ -132,6 +135,11 @@ export function emptyDocument(nowIso) {
     tags: [makeTag(SEED_TAG, nowIso)],
     tasks: [],
     quotes: [makeQuote(SEED_QUOTE)],
+
+    /* The dates the app was opened, as local civil dates, oldest first.
+     * A plain list rather than a count, because a count cannot answer "is
+     * the streak still running" and a list can answer anything later. */
+    opens: [],
   };
 }
 
@@ -187,6 +195,13 @@ export function validateDocument(doc) {
   for (const quote of doc.quotes) {
     if (typeof quote.text !== 'string' || !quote.text.trim()) {
       return fail(`Quotation ${quote.id} has no text.`);
+    }
+  }
+
+  if (doc.opens != null) {
+    if (!Array.isArray(doc.opens)) return fail('The opens list is not a list.');
+    for (const date of doc.opens) {
+      if (!isISODate(date)) return fail(`Invalid date in the opens list: ${date}.`);
     }
   }
 

@@ -63,7 +63,7 @@ Review width: **360 × 780 CSS px** (Galaxy S25 FE). Judge fit at 360.
 
 ## 3. Screens
 
-Eleven. All reachable from the bottom bar — **Home · Calendar · + ·
+Twelve. All reachable from the bottom bar — **Home · Calendar · + · Stats ·
 Settings** — except Backlog (from Home's count line) and the four under
 Settings.
 
@@ -109,6 +109,10 @@ containing it, Month the month containing it.
   Hour → advances to minutes → closes and resets to hours.
 - The streak shows beside its toggle when tracking is on, and moves when the
   tickbox is ticked.
+
+### Statistics
+One figure: the opened streak, as a flame, a display-size serif number and a
+label (change-14). Nothing else — no placeholder tiles.
 
 ### Backlog · Settings · Tags · Tag editor · Export · Import · Quotations
 - Backlog: **oldest first** (change-10) — the age is the argument. A row is a

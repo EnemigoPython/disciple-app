@@ -23,10 +23,14 @@ export function AppShell({ screen, tab = 'home', bottomBar = true }) {
 }
 
 export function BottomBar({ active }) {
+  /* Five tabs since 1.0.1. "Stats" rather than "Statistics": at a fifth of
+   * 360px the longer word has nowhere to go, and the screen it opens says
+   * Statistics at the top. */
   const items = [
     ['home', 'Home'],
     ['calendar', 'Calendar'],
     ['create', 'New'],
+    ['stats', 'Stats'],
     ['settings', 'Settings'],
   ];
   return el('nav', 'bottom-bar', items.map(([key, label]) => {

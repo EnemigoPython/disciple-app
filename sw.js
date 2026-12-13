@@ -12,7 +12,7 @@
  * possible way to find out about it.
  */
 
-const VERSION = '1.0.0';
+const VERSION = '1.0.1';
 const CACHE = `disciple-v${VERSION}`;
 
 const PRECACHE = [
@@ -27,6 +27,7 @@ const PRECACHE = [
   'css/week-month.css',
   'css/editor.css',
   'css/settings-tags.css',
+  'css/stats.css',
   'css/last-screens.css',
   'css/feel.css',
 

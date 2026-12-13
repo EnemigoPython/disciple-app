@@ -19,7 +19,7 @@
 import {
   SCHEMA_VERSION, emptyDocument, makeQuote, makeTag, validateDocument, taskStats,
 } from './model.js';
-import { streaksFor } from './streaks.js';
+import { streaksFor, openStreak } from './streaks.js';
 import { backlog as backlogOf } from './recurrence.js';
 
 export const STORAGE_KEY = 'disciple.doc';
@@ -29,11 +29,18 @@ export const BACKUP_KEY = 'disciple.unreadable';
 
 const SAVE_DELAY = 400;
 
-/* Ordered migrations, oldest first. Each takes a document at version n and
- * returns it at n+1. Empty at version 1, which is why a document below the
- * current version is refused: there is nothing to pipe it through, and
- * guessing at an older shape is how data gets quietly mangled. */
+/* Ordered migrations, indexed by the version they migrate FROM. A document
+ * below the current version is piped through each in turn; one with no
+ * migration at its version is refused rather than guessed at, because
+ * guessing at an older shape is how data gets quietly mangled.
+ *
+ * MIGRATIONS[0] is deliberately absent: there was never a version 0. */
 const MIGRATIONS = [];
+
+/* 1 -> 2 (app version 1.0.1). Adds the list of days the app was opened,
+ * which the Statistics screen reads. Nothing else moves, and a document
+ * that somehow already has the list keeps it. */
+MIGRATIONS[1] = (d) => ({ ...d, opens: Array.isArray(d.opens) ? d.opens : [] });
 
 export function createStore({
   storage,
@@ -75,6 +82,8 @@ export function createStore({
     if (!Array.isArray(d.quotes) || d.quotes.length === 0) {
       d.quotes = [makeQuote({ text: 'The obstacle is the way.', author: 'Marcus Aurelius' })];
     }
+    /* So the Statistics screen never has to ask whether the list is there. */
+    if (!Array.isArray(d.opens)) d.opens = [];
     return d;
   }
 
@@ -300,6 +309,19 @@ export function createStore({
     return true;
   }
 
+  /* ----------------------------------------------------------- app opens -- */
+
+  /** Note that the app was opened today. Called on every launch, so it must
+   *  be cheap and it must not dirty the document when nothing changed —
+   *  otherwise the file would be rewritten on every open for no reason. */
+  function recordOpen(todayIso) {
+    if (doc.opens.includes(todayIso)) return false;
+    doc.opens.push(todayIso);
+    doc.opens.sort();
+    touch();
+    return true;
+  }
+
   /* -------------------------------------------------------------- settings -- */
 
   function setSetting(key, value) {
@@ -360,6 +382,7 @@ export function createStore({
     subscribe(fn) { listeners.add(fn); return () => listeners.delete(fn); },
 
     taskById, tagById, tagUsage, backlog: () => backlogOf(doc.tasks), statsFor,
+    recordOpen, openStreak: (todayIso) => openStreak(doc.opens, todayIso),
 
     addTask, editTask, deleteTask, editOccurrence, toggleDone,
     skipOccurrence, unskipOccurrence,

@@ -18,7 +18,7 @@
  * get to say "not today" without being punished and without being rewarded.
  */
 
-import { weekStart, monthStart } from './format.js';
+import { weekStart, monthStart, addDays } from './format.js';
 import { anchorsBetween } from './recurrence.js';
 
 /* Has this occurrence's period fully passed?
@@ -109,4 +109,37 @@ export function streaksFor(task, todayIso) {
   const missedCount = list.filter((o) => o.state === MISSED).length;
 
   return { currentStreak: current, bestStreak: best, missedCount };
+}
+
+/* ------------------------------------------------------- the open streak -- */
+
+/** How many days in a row the app has been opened, counting back from today.
+ *
+ *  Same rule as a task streak, for the same reason: it BREAKS AT PERIOD END.
+ *  A run ending yesterday still stands this morning, because today is not
+ *  over. In practice opening the app records today, so today is nearly
+ *  always present — but the streak must not read zero in the gap between
+ *  midnight and the first launch of the day, and a stat that resets itself
+ *  overnight is worse than no stat.
+ *
+ *  Takes the list and today rather than reading a clock, like everything
+ *  else here. */
+export function openStreak(opens, todayIso) {
+  if (!Array.isArray(opens) || opens.length === 0) return 0;
+
+  /* A set, so a day recorded twice counts once and the walk is O(1) a day. */
+  const seen = new Set(opens);
+
+  /* Start at today if it is there, otherwise at yesterday — anything later
+   * than today came from a hand-edited file or a clock that moved, and must
+   * not add to the count. */
+  let cursor = seen.has(todayIso) ? todayIso : addDays(todayIso, -1);
+  if (!seen.has(cursor)) return 0;
+
+  let run = 0;
+  while (seen.has(cursor)) {
+    run += 1;
+    cursor = addDays(cursor, -1);
+  }
+  return run;
 }

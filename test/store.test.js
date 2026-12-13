@@ -415,3 +415,103 @@ test('the backlog is the undated, incomplete one-offs, oldest first', () => {
 
   assert.deepEqual(store.backlog().map((t) => t.title), ['Oldest', 'Newer']);
 });
+
+/* ------------------------------------------------------------- app opens -- */
+
+test('a fresh document starts recording opens', () => {
+  const { store } = harness();
+  store.load();
+  assert.deepEqual(store.doc.opens, []);
+});
+
+test('opening records today, once, however many times it is called', () => {
+  const { store } = harness();
+  store.load();
+  store.recordOpen('2026-12-16');
+  store.recordOpen('2026-12-16');
+  store.recordOpen('2026-12-16');
+  assert.deepEqual(store.doc.opens, ['2026-12-16']);
+});
+
+test('a second day is appended and the streak follows', () => {
+  const { store } = harness();
+  store.load();
+  store.recordOpen('2026-12-15');
+  store.recordOpen('2026-12-16');
+  assert.deepEqual(store.doc.opens, ['2026-12-15', '2026-12-16']);
+  assert.equal(store.openStreak('2026-12-16'), 2);
+});
+
+test('recording an open that changes nothing does not dirty the document', () => {
+  /* Every launch calls this. If it wrote every time, the file would be
+   * rewritten on every app open for no reason. */
+  const { store, map, fire } = harness();
+  store.load();
+  store.recordOpen('2026-12-16');
+  fire();
+  const first = map.get(STORAGE_KEY);
+  store.recordOpen('2026-12-16');
+  fire();
+  assert.equal(map.get(STORAGE_KEY), first);
+});
+
+test('opens survive a round trip', () => {
+  const a = harness();
+  a.store.load();
+  a.store.recordOpen('2026-12-15');
+  a.store.recordOpen('2026-12-16');
+  a.store.flush();
+
+  const b = harness(a.map.get(STORAGE_KEY));
+  b.store.load();
+  assert.deepEqual(b.store.doc.opens, ['2026-12-15', '2026-12-16']);
+  assert.equal(b.store.openStreak('2026-12-16'), 2);
+});
+
+/* ------------------------------------------------- migrating v1 to v2 ----- */
+
+test('a version 1 document is migrated rather than refused', () => {
+  /* The first real migration. v1 had no opens list; adding one is the whole
+   * of it, and the test exists as much to prove the migration machinery
+   * runs at all as to prove this particular step. */
+  const v1 = {
+    schemaVersion: 1,
+    updatedAt: NOW,
+    settings: { sound: true },
+    tags: [makeTag({ id: 'tag_keep0001', name: 'Health' }, NOW)],
+    tasks: [makeTask({ id: 't_keep00001', title: 'Gym', tagIds: ['tag_keep0001'] }, NOW)],
+    quotes: [{ id: 'q_keep00001', text: 'The obstacle is the way.', author: 'Marcus Aurelius' }],
+  };
+
+  const { store } = harness(v1);
+  const r = store.load();
+  assert.equal(r.ok, true);
+  assert.equal(store.isReadOnly, false);
+  assert.equal(store.doc.schemaVersion, SCHEMA_VERSION);
+  assert.deepEqual(store.doc.opens, []);
+  /* And nothing was lost on the way. */
+  assert.equal(store.doc.tasks[0].id, 't_keep00001');
+  assert.deepEqual(store.doc.tasks[0].tagIds, ['tag_keep0001']);
+  assert.equal(store.doc.quotes[0].id, 'q_keep00001');
+});
+
+test('importing a version 1 file migrates it too', () => {
+  const { store } = harness();
+  store.load();
+  const r = store.importJSON(JSON.stringify({
+    schemaVersion: 1, updatedAt: NOW, settings: {},
+    tags: [], tasks: [], quotes: [{ id: 'q1', text: 'Imported.' }],
+  }));
+  assert.equal(r.ok, true);
+  assert.equal(store.doc.schemaVersion, SCHEMA_VERSION);
+  assert.deepEqual(store.doc.opens, []);
+});
+
+test('a v1 document that already had an opens list keeps it', () => {
+  const { store } = harness({
+    schemaVersion: 1, updatedAt: NOW, settings: {}, tags: [], tasks: [],
+    quotes: [{ id: 'q1', text: 'x' }], opens: ['2026-12-15'],
+  });
+  store.load();
+  assert.deepEqual(store.doc.opens, ['2026-12-15']);
+});
