@@ -13,7 +13,7 @@ import { el, TagIcon, formatDuration } from './components.js';
 import { TAGS } from '../data.js';
 
 const TAG_LIST = Object.values(TAGS);
-const LENGTHS = [15, 20, 30, 45, 60, 90, 120];
+const LENGTHS = [15, 30, 45, 60, 90, 120];
 const FREQS = [
   ['none', 'Never'],
   ['daily', 'Daily'],
@@ -148,24 +148,24 @@ function LengthControl(draft) {
   });
   range.dataset.k = 'lengthMin';
 
-  const num = Object.assign(el('input', 'length__num'), {
-    type: 'number', min: '0', max: '600', step: '5',
-    value: draft.lengthMin ?? '',
-    placeholder: '—',
+  // Reads as "1.5h" at rest and as plain minutes once you tap into it, so
+  // one control both states the value and takes it.
+  const value = Object.assign(el('input', 'length__value'), {
+    type: 'text',
+    inputMode: 'numeric',
+    value: draft.lengthMin ? formatDuration(draft.lengthMin) : 'No length',
   });
-  num.dataset.k = 'lengthMin';
+  value.dataset.k = 'lengthMin';
 
   return el('div', 'length',
-    el('div', 'length__readout',
-      el('span', 'length__value', draft.lengthMin ? formatDuration(draft.lengthMin) : 'No length')),
+    el('div', 'length__readout', value, el('span', 'length__hint', 'min')),
     range,
     el('div', 'length__row',
       el('div', 'editor__opts',
         btn('editor__opt' + (!draft.lengthMin ? ' is-on' : ''), 'None', { k: 'lengthMin', v: '' }),
         ...LENGTHS.map((m) =>
           btn('editor__opt' + (draft.lengthMin === m ? ' is-on' : ''), formatDuration(m),
-            { k: 'lengthMin', v: String(m) }))),
-      el('label', 'length__typed', num, el('span', 'length__unit', 'min'))));
+            { k: 'lengthMin', v: String(m) })))));
 }
 
 /* Repeat. The point of this round: weekly is the easy case, and everything
@@ -320,6 +320,18 @@ export function openEditor({ task = null, prefill = null, mode = 'page', onClose
 
   host.addEventListener('click', onClick);
   host.addEventListener('input', onInput);
+
+  // The length readout shows "1.5h" at rest and "90" while being edited.
+  host.addEventListener('focusin', (e) => {
+    if (!e.target.classList.contains('length__value')) return;
+    e.target.value = current.draft.lengthMin ? String(current.draft.lengthMin) : '';
+    e.target.select();
+  });
+  host.addEventListener('focusout', (e) => {
+    if (!e.target.classList.contains('length__value')) return;
+    e.target.value = current.draft.lengthMin ? formatDuration(current.draft.lengthMin) : 'No length';
+  });
+
   return host;
 }
 
@@ -350,23 +362,33 @@ const setScope = (ed, v) => {
     o.classList.toggle('is-on', o.dataset.scope === v));
 };
 
-function syncLength(ed, value) {
-  const n = value === '' ? null : Number(value);
-  current.draft.lengthMin = n;
+function syncLength(ed, value, { fromReadout = false } = {}) {
+  const n = value === '' || value == null ? null : Number(value);
+  current.draft.lengthMin = Number.isFinite(n) ? n : null;
   current.changed.add('lengthMin');
-  ed.querySelector('.length__value').textContent = n ? formatDuration(n) : 'No length';
-  ed.querySelector('.length__range').value = String(n ?? 0);
-  const num = ed.querySelector('.length__num');
-  if (document.activeElement !== num) num.value = n ?? '';
+
+  const readout = ed.querySelector('.length__value');
+  // Leave it alone while it is being typed into, or the caret jumps.
+  if (!fromReadout) {
+    readout.value = current.draft.lengthMin
+      ? (document.activeElement === readout
+          ? String(current.draft.lengthMin)
+          : formatDuration(current.draft.lengthMin))
+      : (document.activeElement === readout ? '' : 'No length');
+  }
+
+  ed.querySelector('.length__range').value = String(current.draft.lengthMin ?? 0);
   ed.querySelectorAll('.editor__field--length .editor__opt').forEach((o) =>
-    o.classList.toggle('is-on', (o.dataset.v === '' ? null : Number(o.dataset.v)) === n));
+    o.classList.toggle('is-on', (o.dataset.v === '' ? null : Number(o.dataset.v)) === current.draft.lengthMin));
 }
 
 function onInput(e) {
   const ed = host.querySelector('.editor');
   const k = e.target.dataset.k;
-  if (e.target.classList.contains('length__range') || e.target.classList.contains('length__num')) {
-    return syncLength(ed, e.target.value);
+  if (e.target.classList.contains('length__range')) return syncLength(ed, e.target.value);
+  if (e.target.classList.contains('length__value')) {
+    const digits = e.target.value.replace(/[^0-9]/g, '');
+    return syncLength(ed, digits, { fromReadout: true });
   }
   if (k) current.changed.add(k);
   if (e.target.classList.contains('editor__notes')) current.changed.add('notes');
@@ -482,6 +504,13 @@ function onClick(e) {
     clock.style.setProperty('--hand', Number(cm.dataset.m) * 6 + 'deg');
     setTimeChip(ed.querySelector('.clock__part--h').textContent + ':' +
       ed.querySelector('.clock__part--m').textContent);
+
+    // The minute is the last thing the clock has to ask, so it closes itself
+    // rather than waiting to be dismissed. Reset to hours for the next open.
+    ed.dataset.open = '';
+    clock.dataset.mode = 'h';
+    ed.querySelectorAll('.clock__part').forEach((p) =>
+      p.classList.toggle('is-on', p.classList.contains('clock__part--h')));
     return;
   }
 

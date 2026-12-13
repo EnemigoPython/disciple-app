@@ -719,3 +719,41 @@
 }
 .keypad__key.is-quiet { font-size: 13px; color: var(--faint); }
 .keypad__key:active { background: color-mix(in srgb, var(--accent) 18%, transparent); }
+
+
+/* --- length readout doubles as the input -------------------------------- */
+/* One control states the value and takes it. The separate number box that
+ * used to sit below was a second way to set the same thing, directly under a
+ * display of it. */
+
+.length__readout { display: flex; align-items: baseline; gap: 6px; }
+
+.length__value {
+  width: auto;
+  min-width: 2.5ch;
+  field-sizing: content;          /* grows to the text where supported */
+  font-family: var(--serif);
+  font-size: 24px;
+  font-variant-numeric: tabular-nums;
+  color: var(--accent);
+  background: none;
+  border: 0;
+  border-bottom: 1px dashed transparent;
+  outline: none;
+  padding: 0 0 2px;
+}
+
+.length__value:focus { border-bottom-color: color-mix(in srgb, var(--accent) 55%, transparent); }
+
+/* The unit only matters while you are typing digits — at rest the formatted
+ * value already carries it. */
+.length__hint { font-size: 11px; color: var(--faint); opacity: 0; }
+.length__readout:focus-within .length__hint { opacity: 1; }
+
+.length__typed { display: none; }
+
+/* Seven length chips need 338px of a 325px row at 376px wide — 13px over.
+ * Slightly tighter horizontal padding buys 28px and puts them on one line,
+ * which is the point of dropping 20m. Scoped to length so the repeat row,
+ * which already fits, is left alone. */
+.editor__field--length .editor__opt { padding-left: 8px; padding-right: 8px; }
