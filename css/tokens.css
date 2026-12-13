@@ -1,0 +1,55 @@
+/* Lifted from the prototype at the end of round 9, unchanged apart from the
+ * element ids. The prototype IS the specification for how this app looks
+ * (BUILD-PREP.md), and these files were reviewed on a phone - so they move
+ * across whole, with their provenance comments, rather than being retyped.
+ *
+ * See spec/change-log/change-9-css-split-by-screen.md for why there are nine
+ * of these rather than the three SPEC 2.1 listed.
+ */
+
+/* tokens.css - every value the rest of the app refers to by name.
+ *
+ * Provenance: ground + gradient M2, serif figures M4, orbital knob D3.
+ */
+
+:root {
+  /* Ground — lifted off black, slight warm cast. */
+  --ground-top:   #1e1c24;
+  --ground-mid:   #17161b;
+  --ground-bot:   #121116;
+
+  --surface:      #282534;
+  --raised:       #322e3f;
+  --border:       #3a3645;
+
+  --text:         #f2efe9;
+  --dim:          #a9a39c;
+  --faint:        #746e68;
+
+  --accent:       #2dd4bf;   /* still open — see decision log */
+  --streak:       #f0a04b;
+  --danger:       #e5705f;
+
+  /* An untagged task still needs a spine, a dot and an edge. A neutral grey
+   * reads as "no category" rather than as a category you cannot name, which
+   * is what borrowing the accent would imply.
+   * Declared on :root so everything inherits it; anything with a tag sets
+   * --tag-color inline and overrides. */
+  --tag-default:  #8b8490;
+  --tag-color:    var(--tag-default);
+
+  --pad:          18px;
+  --radius:       14px;
+
+  /* Resolves to Palatino on Windows, Noto Serif on Android. */
+  --serif: 'Iowan Old Style', Charter, 'Bitstream Charter',
+           'Palatino Linotype', Palatino, 'Noto Serif', Georgia, serif;
+
+  /* Background — one knob for the whole effect. */
+  --cloud-strength: 0.9;
+  --cloud-warm: rgb(255 152 52  / calc(0.80 * var(--cloud-strength)));
+  --cloud-cool: rgb(45  230 205 / calc(0.66 * var(--cloud-strength)));
+  --cloud-blue: rgb(84  140 255 / calc(0.62 * var(--cloud-strength)));
+  --cloud-rose: rgb(255 92  132 / calc(0.58 * var(--cloud-strength)));
+}
+

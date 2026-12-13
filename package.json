@@ -5,6 +5,7 @@
   "type": "module",
   "description": "A todo app crossed with a planner. No runtime dependencies.",
   "scripts": {
-    "test": "node --test"
+    "test": "node --test",
+    "serve": "node tools/serve.mjs"
   }
 }

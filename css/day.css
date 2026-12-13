@@ -1,0 +1,296 @@
+/* Lifted from the prototype at the end of round 9, unchanged apart from the
+ * element ids. The prototype IS the specification for how this app looks
+ * (BUILD-PREP.md), and these files were reviewed on a phone - so they move
+ * across whole, with their provenance comments, rather than being retyped.
+ *
+ * See spec/change-log/change-9-css-split-by-screen.md for why there are nine
+ * of these rather than the three SPEC 2.1 listed.
+ */
+
+@import url('./components.css');
+
+/* PROMOTED — the settled Calendar Day screen, as of the end of round 2.
+ *
+ * Consolidated from what was day-base + day2-base + spine-base + t5-neutral.
+ * Those four existed so a round could vary one thing at a time; now that the
+ * answer is T5 they collapse into this.
+ *
+ * The idea the round produced: a SPINE carries duration, true to scale and
+ * never floored, while the content box is sized purely by its content. One
+ * element cannot both hold text legibly and be honest about time — so two
+ * elements do, and neither has to compromise. */
+
+:root {
+  --hour-h:    46px;
+  --min-h:     calc(var(--hour-h) / 60);
+  --gutter:    48px;   /* hour-label column */
+
+  /* The sticky header's real height. Everything that pins below it reads
+   * this instead of a magic number — a hardcoded 54px against a 62px header
+   * is exactly why the week dates and the all-day strip slid a few pixels
+   * before catching. */
+  --cal-head-h: 62px;
+}
+
+/* The grid manages its own horizontal space, so the outlet's padding comes
+ * off — scoped to this screen, or it would strip Home's side margins too. */
+.app-outlet:has(> .day) { padding: 0; }
+
+/* --- header + all-day strip, both pinned -------------------------------- */
+
+.cal-head {
+  position: sticky;
+  top: 0;
+  z-index: 3;
+  height: var(--cal-head-h);
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 18px var(--pad) 12px;
+  background: color-mix(in srgb, var(--ground-top) 82%, transparent);
+  backdrop-filter: blur(16px);
+}
+
+.cal-head__title {
+  font-family: var(--serif);
+  font-size: 23px;
+  font-weight: 400;
+  letter-spacing: -0.015em;
+  text-shadow: 0 1px 18px rgb(0 0 0 / 0.6);
+}
+
+.cal-head__today {
+  font-size: 10px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.14em;
+  color: var(--accent);
+}
+
+.allday {
+  position: sticky;
+  top: var(--cal-head-h);
+  z-index: 3;
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 8px var(--pad) 10px;
+  background: color-mix(in srgb, var(--ground-top) 78%, transparent);
+  backdrop-filter: blur(16px);
+  border-bottom: 1px solid var(--border);
+}
+
+.allday__label {
+  flex: none;
+  width: calc(var(--gutter) - 10px);
+  padding-top: 3px;
+  font-size: 9px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+  color: var(--faint);
+}
+
+.allday__list { display: flex; flex-wrap: wrap; gap: 5px; }
+
+.allday__item {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 3px 9px;
+  font-size: 12px;
+  border-radius: 20px;
+  background: color-mix(in srgb, var(--surface) 80%, transparent);
+  border: 1px solid color-mix(in srgb, #ffffff 9%, transparent);
+}
+
+.allday__dot {
+  width: 6px; height: 6px;
+  border-radius: 50%;
+  background: var(--tag-color);
+}
+
+.allday__item.is-done,
+.allday__item.is-skipped { opacity: 0.45; }
+.allday__item.is-skipped { border-style: dashed; }
+.allday__item.is-done .allday__title,
+.allday__item.is-skipped .allday__title { text-decoration: line-through; }
+
+/* --- the hour grid ------------------------------------------------------ */
+
+.day-grid {
+  position: relative;
+  height: calc(24 * var(--hour-h));
+  margin-top: 24px;     /* breathing room above 00:00 */
+  margin-bottom: 112px; /* room for a 23:50 task to clear the pill and bar */
+}
+
+.hours__row { position: relative; height: var(--hour-h); }
+
+.hours__label {
+  position: absolute;
+  top: -5px;
+  left: 0;
+  width: var(--gutter);
+  padding-right: 8px;
+  text-align: right;
+  font-family: var(--serif);
+  font-size: 10px;
+  font-variant-numeric: tabular-nums;
+  color: var(--faint);
+}
+
+.hours__rule {
+  position: absolute;
+  top: 0;
+  left: var(--gutter);
+  right: var(--pad);
+  height: 1px;
+  background: color-mix(in srgb, #ffffff 6%, transparent);
+}
+
+.blocks { position: absolute; inset: 0 var(--pad) 0 var(--gutter); }
+
+/* --- a block ------------------------------------------------------------
+ * Positioned by --start; sized by its content. --col/--cols come from the
+ * overlap clustering. */
+
+.time-block {
+  position: absolute;
+  top: calc(var(--start) * var(--min-h));
+  left: calc(var(--col) / var(--cols) * 100%);
+  width: calc(100% / var(--cols));
+  height: auto;
+  padding: 4px 8px 4px 13px;   /* left padding clears the spine */
+  border-radius: 6px;
+  background: color-mix(in srgb, var(--surface) 84%, transparent);
+  backdrop-filter: blur(14px) saturate(1.1);
+  border: 1px solid color-mix(in srgb, #ffffff 10%, transparent);
+  overflow: visible;           /* the spine may outrun the box */
+}
+
+/* The spine: true to scale, clamped at midnight so it never draws past the
+ * end of the day. */
+.time-block__bar {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 4px;
+  height: calc(var(--dur) * var(--min-h));
+  max-height: calc((1440 - var(--start)) * var(--min-h));
+  min-height: 4px;
+  border-radius: 2px;
+  background: var(--tag-color);
+}
+
+/* A task running past midnight fades out rather than stopping flat, so it
+ * reads as continuing. The duration label carries the true length. */
+.time-block.is-overnight .time-block__bar {
+  border-bottom-left-radius: 0;
+  border-bottom-right-radius: 0;
+  background: linear-gradient(
+    to bottom,
+    var(--tag-color) 0%,
+    var(--tag-color) 62%,
+    color-mix(in srgb, var(--tag-color) 15%, transparent) 100%
+  );
+}
+
+.time-block__body { display: block; min-width: 0; }
+
+.time-block__title {
+  display: block;
+  font-size: 12.5px;
+  font-weight: 600;
+  line-height: 1.2;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* The start time is NOT shown here — the grid position already says it. */
+.time-block__time { display: none; }
+
+.time-block__meta {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  font-family: var(--serif);
+  font-size: 10.5px;
+  color: color-mix(in srgb, var(--text) 64%, transparent);
+}
+
+.time-block__tags { display: none; }
+.time-block .streak { display: none; }  /* streaks belong on Home */
+
+.time-block.is-done { opacity: 0.42; }
+.time-block.is-done .time-block__title { text-decoration: line-through; }
+.time-block.is-done .time-block__bar { opacity: 0.5; }
+
+/* --- now-line ----------------------------------------------------------- */
+
+.now {
+  position: absolute;
+  left: 0;
+  right: var(--pad);
+  top: calc(var(--start) * var(--min-h));
+  display: flex;
+  align-items: center;
+  z-index: 2;
+  pointer-events: none;
+}
+
+.now__dot {
+  flex: none;
+  width: 7px; height: 7px;
+  margin-left: calc(var(--gutter) - 3.5px);
+  border-radius: 50%;
+  background: var(--danger);
+}
+
+.now__rule { flex: 1; height: 1px; background: var(--danger); }
+
+.now__time {
+  flex: none;
+  margin-left: 6px;
+  font-family: var(--serif);
+  font-size: 10px;
+  font-variant-numeric: tabular-nums;
+  color: var(--danger);
+}
+
+/* --- floating D|W|M pill ------------------------------------------------ */
+
+.pill {
+  position: fixed;
+  right: var(--pad);
+  bottom: calc(env(safe-area-inset-bottom) + 68px);
+  z-index: 5;
+  display: flex;
+  padding: 3px;
+  border-radius: 20px;
+  background: color-mix(in srgb, var(--ground-bot) 78%, transparent);
+  backdrop-filter: blur(16px);
+  border: 1px solid var(--border);
+}
+
+.pill__btn {
+  width: 30px;
+  height: 28px;
+  border-radius: 16px;
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--faint);
+}
+
+.pill__btn.is-on { background: var(--accent); color: #06201c; }
+
+/* --- the swipe pager ---------------------------------------------------- */
+/* Only this moves when paging; the header and the pill stay put (the pill is
+ * position:fixed, and a transformed ancestor would capture it). */
+
+.day__pager {
+  will-change: transform;
+  backface-visibility: hidden;
+}

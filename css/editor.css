@@ -1,0 +1,855 @@
+/* Lifted from the prototype at the end of round 9, unchanged apart from the
+ * element ids. The prototype IS the specification for how this app looks
+ * (BUILD-PREP.md), and these files were reviewed on a phone - so they move
+ * across whole, with their provenance comments, rather than being retyped.
+ *
+ * See spec/change-log/change-9-css-split-by-screen.md for why there are nine
+ * of these rather than the three SPEC 2.1 listed.
+ */
+
+@import url('./week-month.css');
+
+/* PROMOTED — the settled task editor, as of the end of round 6.
+ *
+ * Consolidated from editor-page.css + order-a.css + g1-clock. The editor took
+ * three rounds because it is not one screen but a cluster:
+ *
+ *   round 4  the surface      — a full PAGE, not a sheet, with the recurring
+ *                               scope decided up front as a permanent switch
+ *                               rather than a prompt at the end
+ *   round 5  the controls     — real date, length and repeat pickers, each
+ *                               frequency showing only what it needs
+ *   round 6  the time control — an analogue clock, and the field order
+ *
+ * The through-line: this editor never asks the same question twice. Scope is
+ * stated once and delete reads from it; the length readout is also its input;
+ * the clock closes itself once it has the minute.
+ *
+ * This is the file that becomes v1's editor CSS.
+ */
+
+
+/* ROUND 4 base — structure only for the editor.
+ *
+ * This round goes WIDE: the five approaches disagree about whether the editor
+ * is even a sheet, where scope is decided, and how creation starts. So this
+ * file sets out only what cannot differ — the host, the form skeleton, and
+ * the states the controller toggles — and expresses no opinion about layout.
+ *
+ * States the controller sets, for the stylesheets to interpret:
+ *   .is-open         host has been mounted and should animate in
+ *   .is-expanded     the "More" fields are showing
+ *   .is-confirming   delete was pressed
+ *   .is-recurring    this task is part of a series
+ *   .is-new          creating rather than editing
+ *   .has-title       there is something to save
+ */
+
+.editor-host {
+  position: fixed;
+  inset: 0;
+  z-index: 20;
+  display: flex;
+  pointer-events: none;
+}
+
+.editor-host__scrim {
+  position: absolute;
+  inset: 0;
+  background: rgb(6 5 9 / 0.5);
+  opacity: 0;
+  transition: opacity 200ms ease;
+  pointer-events: auto;
+}
+
+.editor-host.is-open .editor-host__scrim { opacity: 1; }
+
+.editor {
+  position: relative;
+  pointer-events: auto;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+/* Everything behind "More" is hidden until asked for. */
+.editor__fields { display: none; }
+.editor.is-expanded .editor__fields { display: block; }
+
+/* Scope shows for a recurring task and stays put. There is no save-time
+ * prompt: the switch is already on screen, so asking again would be asking
+ * the same question twice. */
+.editor__scope { display: none; }
+
+.editor__confirm { display: none; }
+.editor.is-confirming .editor__confirm { display: block; }
+
+/* Weekday picker only matters once something repeats. */
+.editor__weekdays { display: none; }
+.editor.is-repeating .editor__weekdays { display: flex; }
+
+/* The compose line is one variant's whole premise and noise everywhere else. */
+.editor__compose { display: none; }
+
+.editor__when { display: flex; }
+.editor__opts { display: flex; flex-wrap: wrap; }
+.editor__scope-opts,
+.editor__confirm-opts,
+.editor__actions { display: flex; }
+
+.editor__title,
+.editor__input,
+.editor__notes {
+  width: 100%;
+  font: inherit;
+  color: inherit;
+  background: none;
+  border: 0;
+  outline: none;
+  resize: none;
+}
+
+.editor__tag-icon { display: block; }
+
+/* Save stays inert until there is something to save — the trivial case has
+ * to be fast, so "type a word and go" must be the whole interaction. */
+.editor__action--save { opacity: .4; pointer-events: none; }
+.editor.has-title .editor__action--save { opacity: 1; pointer-events: auto; }
+
+@media (prefers-reduced-motion: reduce) {
+  .editor-host__scrim, .editor { transition: none !important; }
+}
+
+/* Shared *looks* for editor parts that several approaches render the same
+ * way. Imported after editor-base by the variants that want it; a variant is
+ * free to ignore it. Kept apart from editor-base so the base stays purely
+ * structural. */
+
+.editor__heading {
+  font-family: var(--serif);
+  font-size: 17px;
+  font-weight: 400;
+  color: var(--dim);
+  margin-bottom: 10px;
+}
+
+.editor__title {
+  font-family: var(--serif);
+  font-size: 22px;
+  line-height: 1.25;
+  padding: 2px 0 10px;
+}
+.editor__title::placeholder { color: var(--faint); }
+
+.editor__when { gap: 8px; margin-bottom: 4px; }
+
+.editor__chip {
+  padding: 6px 12px;
+  border-radius: 20px;
+  font-size: 12.5px;
+  color: var(--dim);
+  background: color-mix(in srgb, var(--raised) 70%, transparent);
+  border: 1px solid var(--border);
+}
+.editor__chip.is-set { color: var(--accent); border-color: color-mix(in srgb, var(--accent) 45%, transparent); }
+
+.editor__more {
+  align-self: flex-start;
+  margin: 14px 0 4px;
+  font-size: 10.5px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: .14em;
+  color: var(--faint);
+}
+.editor__more::after { content: ' ▾'; }
+.editor.is-expanded .editor__more::after { content: ' ▴'; }
+
+.editor__field { padding: 10px 0; border-top: 1px solid var(--border); }
+.editor__label {
+  display: block;
+  font-size: 9.5px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: .13em;
+  color: var(--faint);
+  margin-bottom: 7px;
+}
+
+.editor__input, .editor__notes { font-size: 14px; }
+.editor__notes { min-height: 44px; }
+.editor__input::placeholder, .editor__notes::placeholder { color: var(--faint); }
+
+.editor__opts { gap: 6px; }
+
+.editor__opt, .editor__wd {
+  padding: 5px 10px;
+  border-radius: 7px;
+  font-size: 12px;
+  color: var(--dim);
+  background: color-mix(in srgb, var(--raised) 60%, transparent);
+  border: 1px solid transparent;
+}
+.editor__opt.is-on, .editor__wd.is-on {
+  color: var(--accent);
+  border-color: color-mix(in srgb, var(--accent) 50%, transparent);
+  background: color-mix(in srgb, var(--accent) 12%, transparent);
+}
+
+.editor__weekdays { gap: 5px; margin-top: 8px; }
+.editor__wd { width: 30px; padding: 5px 0; text-align: center; }
+
+.editor__tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 10px 4px 8px;
+  border-radius: 20px;
+  font-size: 11.5px;
+  color: var(--faint);
+  background: color-mix(in srgb, var(--raised) 55%, transparent);
+  border: 1px solid transparent;
+}
+.editor__tag-icon { width: 11px; height: 11px; }
+.editor__tag.is-on {
+  color: color-mix(in srgb, var(--tag-color) 72%, #ffffff);
+  background: color-mix(in srgb, var(--tag-color) 16%, transparent);
+  border-color: color-mix(in srgb, var(--tag-color) 34%, transparent);
+}
+
+.editor__toggle {
+  width: 40px; height: 23px;
+  border-radius: 20px;
+  background: var(--raised);
+  border: 1px solid var(--border);
+  padding: 2px;
+  display: flex;
+}
+.editor__knob {
+  width: 17px; height: 17px;
+  border-radius: 50%;
+  background: var(--faint);
+  transition: transform 160ms ease, background 160ms ease;
+}
+.editor__toggle.is-on { background: color-mix(in srgb, var(--accent) 25%, transparent); }
+.editor__toggle.is-on .editor__knob { transform: translateX(17px); background: var(--accent); }
+
+/* --- scope + confirm ---------------------------------------------------- */
+
+.editor__scope-what {
+  font-size: 11.5px;
+  color: var(--faint);
+  margin-bottom: 9px;
+}
+
+.editor__scope-opts, .editor__confirm-opts { gap: 7px; flex-wrap: wrap; }
+
+.editor__scope-opt, .editor__confirm-opt {
+  flex: 1;
+  min-width: 120px;
+  padding: 11px 12px;
+  border-radius: 9px;
+  font-size: 12.5px;
+  color: var(--dim);
+  background: color-mix(in srgb, var(--raised) 60%, transparent);
+  border: 1px solid var(--border);
+}
+.editor__scope-opt.is-on {
+  color: var(--accent);
+  border-color: var(--accent);
+  background: color-mix(in srgb, var(--accent) 12%, transparent);
+}
+.editor__confirm-opt.is-danger { color: var(--danger); border-color: color-mix(in srgb, var(--danger) 45%, transparent); }
+.editor__confirm-opt.is-quiet { color: var(--faint); }
+
+.editor__confirm-q { font-size: 13px; margin-bottom: 9px; }
+
+/* --- actions ------------------------------------------------------------ */
+
+.editor__actions { gap: 8px; align-items: center; margin-top: 16px; }
+
+.editor__action {
+  padding: 11px 16px;
+  border-radius: 9px;
+  font-size: 13px;
+  font-weight: 600;
+}
+.editor__action--delete { color: var(--danger); margin-right: auto; padding-left: 0; }
+.editor__action--cancel { color: var(--faint); }
+.editor__action--save {
+  background: var(--accent);
+  color: #06201c;
+  padding: 11px 22px;
+}
+
+/* While confirming a delete, the normal actions step aside. */
+.editor.is-confirming .editor__actions { display: none; }
+
+
+/* E3 — PAGE, SCOPE FIRST
+ * A full screen, and the scope question is answered BEFORE you touch
+ * anything: a segmented switch pinned under the title, always visible, always
+ * stating what you are editing.
+ *
+ * The argument against asking on save: a prompt at the end asks you to
+ * reconstruct your own intent after the fact, and the stakes are lopsided —
+ * "all occurrences" can rewrite a year of a habit. Here the answer is on
+ * screen the whole time, so it can never surprise you.
+ *
+ * The cost is a decision in front of every edit, including ones where you
+ * only wanted to glance at the notes. Worth finding out whether that is
+ * friction or reassurance. */
+
+.editor-host { align-items: stretch; }
+.editor-host__scrim { display: none; }
+
+.editor {
+  width: 100%;
+  padding: calc(env(safe-area-inset-top) + 22px) var(--pad)
+           calc(env(safe-area-inset-bottom) + 18px);
+  overflow-y: auto;
+  background: var(--ground-mid);
+  transform: translateX(100%);
+  transition: transform 240ms cubic-bezier(.2,.8,.2,1);
+}
+.editor-host.is-open .editor { transform: translateX(0); }
+
+.editor__grab { display: none; }
+.editor__heading { font-size: 13px; letter-spacing: .14em; text-transform: uppercase; }
+.editor__title { font-size: 28px; }
+
+/* Scope is permanent on a recurring task, not a save-time prompt. */
+.editor.is-recurring .editor__scope {
+  display: block;
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  margin: 0 calc(var(--pad) * -1) 14px;
+  padding: 10px var(--pad) 12px;
+  background: color-mix(in srgb, var(--ground-top) 94%, transparent);
+  backdrop-filter: blur(14px);
+  border-bottom: 1px solid var(--border);
+}
+/* The scope switch is permanent here, so it is a LABEL rather than a report
+ * of what you changed — "you changed: time" belongs to approaches that ask
+ * at the end. The dynamic text is suppressed rather than removed, so the
+ * controller stays identical across all five. */
+.editor.is-recurring .editor__scope-what {
+  font-size: 0;
+  color: var(--faint);
+  margin-bottom: 7px;
+}
+.editor.is-recurring .editor__scope-what::before {
+  content: 'Editing';
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: .14em;
+  text-transform: uppercase;
+}
+
+/* There is room, so the fields are simply open. "More" has nothing to do. */
+.editor__fields { display: block; }
+.editor__more { display: none; }
+
+.editor__actions {
+  position: sticky;
+  bottom: 0;
+  margin: 20px calc(var(--pad) * -1) 0;
+  padding: 12px var(--pad) calc(env(safe-area-inset-bottom) + 12px);
+  background: color-mix(in srgb, var(--ground-bot) 94%, transparent);
+  backdrop-filter: blur(14px);
+  border-top: 1px solid var(--border);
+}
+
+.bottom-bar__tab[data-create] { color: var(--accent); }
+
+/* ===================================================== round 5 fixes ======
+ * Settled from the round 4 review, applying to every variant below. */
+
+/* The create button is a plain tab again. Accenting it stole the signal from
+ * the active-tab highlight, which is the one thing in the bar that has to
+ * read at a glance. */
+.bottom-bar__tab[data-create] { color: var(--faint); }
+
+/* The actions sit flush to the bottom. */
+.editor { padding-bottom: 0; }
+.editor__actions {
+  margin: 20px calc(var(--pad) * -1) 0;
+  padding: 12px var(--pad) calc(env(safe-area-inset-bottom) + 12px);
+}
+
+/* Repeat belongs to the series, so it has no meaning while you are editing a
+ * single occurrence — showing it there invites an edit that cannot be made. */
+.editor.is-recurring.scope-one .editor__field--repeat { display: none; }
+
+/* --- date + time panels ------------------------------------------------- */
+
+.editor__panel { display: none; }
+.editor[data-open='date'] .editor__panel--date,
+.editor[data-open='time'] .editor__panel--time { display: block; }
+
+.editor__when-row { display: flex; gap: 8px; }
+
+.picker {
+  margin-top: 10px;
+  padding: 12px;
+  border-radius: 12px;
+  background: color-mix(in srgb, var(--raised) 55%, transparent);
+  border: 1px solid var(--border);
+}
+
+.picker__head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px; }
+.picker__title { font-family: var(--serif); font-size: 14px; }
+.picker__nav { width: 28px; height: 28px; border-radius: 8px; color: var(--dim); font-size: 16px; }
+
+.picker__grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 3px; }
+.picker__wd { text-align: center; font-size: 9px; color: var(--faint); padding-bottom: 4px; }
+.picker__pad { visibility: hidden; }
+
+.picker__day {
+  aspect-ratio: 1;
+  border-radius: 8px;
+  font-size: 12.5px;
+  font-variant-numeric: tabular-nums;
+  color: var(--dim);
+}
+.picker__day.is-today { color: var(--accent); }
+.picker__day.is-on { background: var(--accent); color: #06201c; font-weight: 700; }
+
+.picker__quick, .picker__common { display: flex; flex-wrap: wrap; gap: 6px; }
+.picker__quick { margin-top: 12px; padding-top: 10px; border-top: 1px solid var(--border); }
+
+.picker__quick-opt {
+  padding: 6px 11px;
+  border-radius: 20px;
+  font-size: 11.5px;
+  color: var(--dim);
+  background: color-mix(in srgb, var(--raised) 70%, transparent);
+  border: 1px solid transparent;
+}
+.picker__quick-opt.is-on { color: var(--accent); border-color: color-mix(in srgb, var(--accent) 45%, transparent); }
+.picker__quick-opt.is-clear { color: var(--faint); }
+
+.picker__cols { display: flex; gap: 10px; margin-top: 12px; }
+.picker__col { display: flex; flex-wrap: wrap; gap: 4px; align-content: flex-start; }
+.picker__col--h { flex: 3; }
+.picker__col--m { flex: 1; }
+
+.picker__t {
+  min-width: 30px;
+  padding: 6px 0;
+  border-radius: 7px;
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+  color: var(--dim);
+  background: color-mix(in srgb, var(--raised) 60%, transparent);
+}
+.picker__t.is-on { background: var(--accent); color: #06201c; font-weight: 700; }
+
+/* --- length ------------------------------------------------------------- */
+
+.length__readout { margin-bottom: 8px; }
+.length__value { font-family: var(--serif); font-size: 19px; color: var(--accent); }
+
+.length__range {
+  width: 100%;
+  appearance: none;
+  height: 3px;
+  border-radius: 2px;
+  background: var(--border);
+  outline: none;
+}
+.length__range::-webkit-slider-thumb {
+  appearance: none;
+  width: 20px; height: 20px;
+  border-radius: 50%;
+  background: var(--accent);
+  border: 3px solid var(--ground-mid);
+}
+
+.length__row { display: flex; align-items: center; gap: 10px; margin-top: 12px; flex-wrap: wrap; }
+.length__typed {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 4px;
+  padding: 5px 9px;
+  border-radius: 7px;
+  background: color-mix(in srgb, var(--raised) 60%, transparent);
+  border: 1px solid var(--border);
+}
+.length__num {
+  width: 46px;
+  font: inherit;
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+  color: var(--text);
+  background: none;
+  border: 0;
+  outline: none;
+  text-align: right;
+}
+.length__unit { font-size: 10.5px; color: var(--faint); }
+
+/* --- repeat ------------------------------------------------------------- */
+/* Each frequency gets only the control it needs. Weekly was the only case
+ * the old version handled; monthly in particular needs a choice between
+ * "the 16th" and "the third Wednesday", which a weekday row cannot express. */
+
+.repeat__interval, .repeat__weekdays, .repeat__monthly,
+.repeat__yearly, .repeat__sentence { display: none; }
+
+.editor[data-freq='daily']   .repeat__interval,
+.editor[data-freq='weekly']  .repeat__interval,
+.editor[data-freq='monthly'] .repeat__interval,
+.editor[data-freq='yearly']  .repeat__interval { display: flex; }
+
+.editor[data-freq='weekly']  .repeat__weekdays { display: flex; }
+.editor[data-freq='monthly'] .repeat__monthly  { display: flex; }
+.editor[data-freq='yearly']  .repeat__yearly   { display: block; }
+
+.repeat__freq { margin-bottom: 10px; }
+
+.repeat__interval { align-items: center; gap: 7px; margin-bottom: 10px; }
+.repeat__every, .repeat__unit { font-size: 12px; color: var(--faint); }
+.repeat__n {
+  min-width: 22px;
+  text-align: center;
+  font-family: var(--serif);
+  font-size: 15px;
+  font-variant-numeric: tabular-nums;
+}
+.repeat__step {
+  width: 26px; height: 26px;
+  border-radius: 7px;
+  font-size: 14px;
+  color: var(--dim);
+  background: color-mix(in srgb, var(--raised) 60%, transparent);
+  border: 1px solid var(--border);
+}
+
+.repeat__weekdays { gap: 5px; flex-wrap: wrap; }
+.repeat__wd {
+  width: 32px; height: 32px;
+  border-radius: 8px;
+  font-size: 11.5px;
+  color: var(--dim);
+  background: color-mix(in srgb, var(--raised) 60%, transparent);
+  border: 1px solid transparent;
+}
+.repeat__wd.is-on {
+  color: var(--accent);
+  background: color-mix(in srgb, var(--accent) 14%, transparent);
+  border-color: color-mix(in srgb, var(--accent) 48%, transparent);
+}
+
+.repeat__monthly { flex-direction: column; gap: 6px; align-items: flex-start; }
+.repeat__mode {
+  padding: 7px 12px;
+  border-radius: 8px;
+  font-size: 12px;
+  color: var(--dim);
+  background: color-mix(in srgb, var(--raised) 60%, transparent);
+  border: 1px solid transparent;
+}
+.repeat__mode.is-on {
+  color: var(--accent);
+  border-color: color-mix(in srgb, var(--accent) 48%, transparent);
+  background: color-mix(in srgb, var(--accent) 12%, transparent);
+}
+
+.repeat__note { font-size: 12px; color: var(--dim); }
+
+/* The editor is a flex column, and flex children default to min-width:auto —
+ * so anything that wants to scroll horizontally inside it (F4's date strip)
+ * pushes the whole page wide instead. Letting them shrink is what makes
+ * overflow-x actually contain. */
+.editor > *,
+.editor__when,
+.editor__panel,
+.editor__control,
+.picker { min-width: 0; }
+
+/* .editor__when now holds the chip row AND the panels, so it must stack —
+ * as a flex row it laid the chips out as tall columns beside the calendar. */
+.editor__when { display: block; }
+
+/* ===================================================== round 6 locked =====
+ * Carried forward from round 5: F5's repeat controls, F4's length control,
+ * F1's date grid (already the base). Only the TIME control is still open. */
+
+/* --- repeat, from F5 ---------------------------------------------------- */
+/* The interval reads as a typed number rather than a pair of nudge buttons —
+ * "every 3 weeks" is one keystroke, not three taps. */
+
+.repeat__n {
+  min-width: 42px;
+  padding: 5px 8px;
+  border-radius: 7px;
+  background: color-mix(in srgb, var(--raised) 60%, transparent);
+  border: 1px solid color-mix(in srgb, var(--accent) 30%, transparent);
+  font-size: 16px;
+}
+
+/* A weekly rule always has at least one day. Trying to clear the last one
+ * nudges rather than silently refusing, so the rule is visible. */
+.repeat__wd.is-locked {
+  animation: wd-locked 320ms ease;
+  border-color: var(--danger);
+}
+
+@keyframes wd-locked {
+  0%, 100% { transform: translateX(0); }
+  25%      { transform: translateX(-3px); }
+  75%      { transform: translateX(3px); }
+}
+
+/* --- length, from F4 ---------------------------------------------------- */
+/* Big enough to drag with a thumb, and a readout you can see while dragging. */
+
+.length__value { font-size: 24px; }
+.editor__field--length .length__range { height: 6px; }
+.editor__field--length .length__range::-webkit-slider-thumb { width: 26px; height: 26px; }
+
+/* --- field order -------------------------------------------------------- */
+/* A flex column, so a variant can reorder the fields without the markup
+ * moving.
+ *
+ * ALWAYS OPEN — this is a full page and there is room, which is why the
+ * "More" expander is hidden further up. An earlier version of this rule hid
+ * the fields behind .is-expanded, carried over from when the editor was a
+ * bottom sheet. With the expander gone there was nothing left to set that
+ * class, so every field below date/time became unreachable. Do not
+ * reintroduce the collapse without bringing the expander back with it. */
+/* Both selectors, so the higher-specificity .is-expanded rule inherited from
+ * the sheet era cannot quietly swap this back to `block` and take the field
+ * ordering with it. */
+.editor__fields,
+.editor.is-expanded .editor__fields { display: flex; flex-direction: column; }
+
+/* --- time: the surfaces under test -------------------------------------- */
+/* All three render; each variant shows the one it is arguing for. */
+
+.picker__cols, .clock, .keypad { display: none; }
+
+/* --- clock -------------------------------------------------------------- */
+
+.clock { --hand: 0deg; }
+
+.clock__readout {
+  display: flex;
+  align-items: baseline;
+  justify-content: center;
+  gap: 2px;
+  margin-bottom: 14px;
+  font-family: var(--serif);
+  font-size: 30px;
+  font-variant-numeric: tabular-nums;
+}
+
+.clock__part { font: inherit; color: var(--faint); padding: 0 4px; border-radius: 6px; }
+.clock__part.is-on { color: var(--accent); background: color-mix(in srgb, var(--accent) 12%, transparent); }
+.clock__colon { color: var(--faint); }
+
+.clock__face {
+  position: relative;
+  width: 232px;
+  height: 232px;
+  margin: 0 auto;
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--ground-bot) 60%, transparent);
+  border: 1px solid var(--border);
+}
+
+.clock__center {
+  position: absolute;
+  left: 50%; top: 50%;
+  width: 7px; height: 7px;
+  margin: -3.5px 0 0 -3.5px;
+  border-radius: 50%;
+  background: var(--accent);
+}
+
+/* The hand is drawn from the centre upwards, then rotated to the value. */
+.clock__hand {
+  position: absolute;
+  left: 50%; bottom: 50%;
+  width: 2px;
+  height: 84px;
+  margin-left: -1px;
+  background: var(--accent);
+  transform-origin: 50% 100%;
+  transform: rotate(var(--hand));
+  transition: transform 220ms cubic-bezier(.2,.8,.2,1);
+}
+
+.clock__hand::after {
+  content: '';
+  position: absolute;
+  left: 50%; top: -17px;
+  width: 34px; height: 34px;
+  margin-left: -17px;
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--accent) 22%, transparent);
+}
+
+/* Rotate out to the angle, push out by the ring radius, counter-rotate so
+ * the digit stays upright. */
+.clock__num {
+  position: absolute;
+  left: 50%; top: 50%;
+  width: 34px; height: 34px;
+  margin: -17px 0 0 -17px;
+  border-radius: 50%;
+  font-size: 13.5px;
+  font-variant-numeric: tabular-nums;
+  color: var(--dim);
+  transform:
+    rotate(var(--a))
+    translateY(calc(var(--r, 84px) * -1))
+    rotate(calc(var(--a) * -1));
+}
+
+.clock__num--inner { --r: 54px; font-size: 11.5px; color: var(--faint); }
+.clock__num--min { --r: 84px; }
+
+.clock[data-mode='h'] .clock__num--min { display: none; }
+.clock[data-mode='m'] .clock__num:not(.clock__num--min) { display: none; }
+
+/* --- keypad ------------------------------------------------------------- */
+
+.keypad__display {
+  text-align: center;
+  margin-bottom: 14px;
+  font-family: var(--serif);
+  font-size: 34px;
+  font-variant-numeric: tabular-nums;
+  color: var(--accent);
+  letter-spacing: .04em;
+}
+
+.keypad__keys {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 7px;
+  max-width: 250px;
+  margin: 0 auto;
+}
+
+.keypad__key {
+  padding: 14px 0;
+  border-radius: 10px;
+  font-size: 19px;
+  font-variant-numeric: tabular-nums;
+  color: var(--text);
+  background: color-mix(in srgb, var(--raised) 60%, transparent);
+  border: 1px solid var(--border);
+}
+.keypad__key.is-quiet { font-size: 13px; color: var(--faint); }
+.keypad__key:active { background: color-mix(in srgb, var(--accent) 18%, transparent); }
+
+
+/* --- length readout doubles as the input -------------------------------- */
+/* One control states the value and takes it. The separate number box that
+ * used to sit below was a second way to set the same thing, directly under a
+ * display of it. */
+
+.length__readout { display: flex; align-items: baseline; gap: 6px; }
+
+.length__value {
+  width: auto;
+  min-width: 2.5ch;
+  field-sizing: content;          /* grows to the text where supported */
+  font-family: var(--serif);
+  font-size: 24px;
+  font-variant-numeric: tabular-nums;
+  color: var(--accent);
+  background: none;
+  border: 0;
+  border-bottom: 1px dashed transparent;
+  outline: none;
+  padding: 0 0 2px;
+}
+
+.length__value:focus { border-bottom-color: color-mix(in srgb, var(--accent) 55%, transparent); }
+
+/* The unit only matters while you are typing digits — at rest the formatted
+ * value already carries it. */
+.length__hint { font-size: 11px; color: var(--faint); opacity: 0; }
+.length__readout:focus-within .length__hint { opacity: 1; }
+
+.length__typed { display: none; }
+
+/* Seven length chips on one row at 360px — the real device width, not the
+ * 376 an earlier pass used, where they fitted with 1px to spare and wrapped
+ * the moment the frame narrowed. Tighter padding and gap leave ~19px of
+ * headroom instead. Scoped to length; the repeat row already fits. */
+.editor__field--length .editor__opt { padding-left: 7px; padding-right: 7px; }
+.editor__field--length .editor__opts { gap: 5px; }
+
+/* --- field order (A) --- */
+
+.editor__field--notes    { order: 1; }
+.editor__field--location { order: 2; }
+.editor__field--tags     { order: 3; }
+.editor__field--length   { order: 4; }
+.editor__field--repeat   { order: 5; }
+.editor__field--streak   { order: 6; }
+
+/* --- the clock --- */
+
+/* G1 — CLOCK          (field order A)
+ * The analogue dial, the way most phones do time. Hours on two rings so a
+ * 24-hour clock needs no AM/PM toggle; picking the hour hands you straight
+ * on to the minutes, so a whole time is two taps.
+ *
+ * The case for it: a clock is the one representation of time everybody
+ * already knows how to read, and 07:00 has a SHAPE — you aim at it rather
+ * than searching a list for it.
+ *
+ * The case against: it is the largest of the five, five-minute granularity
+ * is all a dial can comfortably offer, and nobody has ever set an alarm for
+ * 07:23 on one. */
+
+/* The dial is the whole control — the common-times row above it was a
+ * second way to do the same job, and two answers to one question is worse
+ * than either alone. */
+.clock { display: block; }
+.picker--time .picker__common { display: none; }
+
+
+/* --- the completion tickbox --------------------------------------------- */
+/* Inline with the title, because completion is a fact about this occurrence
+ * rather than a property of the task — which is also why it ignores the
+ * scope switch above it. */
+
+.editor__title-row { display: flex; align-items: flex-start; gap: 12px; }
+
+.editor__done {
+  flex: none;
+  margin-top: 6px;
+  width: 28px; height: 28px;
+  display: grid;
+  place-items: center;
+  border: 1.5px solid #46424f;
+  border-radius: 8px;
+  color: transparent;
+  transition: background 160ms ease, border-color 160ms ease;
+}
+
+.editor__done-mark { width: 15px; height: 15px; }
+
+.editor.is-done .editor__done {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: #06201c;
+}
+
+.editor.is-done .editor__title { color: var(--dim); text-decoration: line-through; }
+
+
+/* --- the streak, beside its toggle -------------------------------------- */
+/* Only meaningful while tracking is on, so it appears with the switch. */
+
+.editor__field--streak .editor__control { display: flex; align-items: center; gap: 12px; }
+.editor__field--streak .streak { display: none; }
+.editor.is-tracking .editor__field--streak .streak { display: inline-flex; }

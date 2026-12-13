@@ -1,0 +1,160 @@
+/* Lifted from the prototype at the end of round 9, unchanged apart from the
+ * element ids. The prototype IS the specification for how this app looks
+ * (BUILD-PREP.md), and these files were reviewed on a phone - so they move
+ * across whole, with their provenance comments, rather than being retyped.
+ *
+ * See spec/change-log/change-9-css-split-by-screen.md for why there are nine
+ * of these rather than the three SPEC 2.1 listed.
+ */
+
+/* Shared base — reset, safe-area, layout primitives ONLY.
+ *
+ * Deliberately carries NO colour, type scale, or spacing scale: those are the
+ * variables under test, and sharing them would flatten the five directions
+ * into one. See spec/PROTOTYPES.md §5, "What is not shared".
+ *
+ * Anything a decision locks gets promoted into components.css at the end of a
+ * round — not into this file. */
+
+*, *::before, *::after { box-sizing: border-box; }
+
+html, body {
+  margin: 0;
+  padding: 0;
+  height: 100%;
+}
+
+body {
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+  overscroll-behavior-y: none;
+}
+
+h1, h2, h3, p, figure, blockquote, ul, li {
+  margin: 0;
+  padding: 0;
+}
+
+ul { list-style: none; }
+
+button {
+  font: inherit;
+  color: inherit;
+  background: none;
+  border: 0;
+  padding: 0;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+/* --- shell geometry ----------------------------------------------------- */
+/* Structure only: who scrolls, who is pinned, where the safe areas are.
+ * Every visual property is left to the direction. */
+
+.app-shell {
+  display: flex;
+  flex-direction: column;
+  height: 100dvh;
+  overflow: hidden;
+}
+
+.app-outlet {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  overflow-x: hidden;
+  -webkit-overflow-scrolling: touch;
+  padding-top: env(safe-area-inset-top);
+}
+
+.bottom-bar {
+  flex: none;
+  display: flex;
+  padding-bottom: env(safe-area-inset-bottom);
+}
+
+.bottom-bar__tab {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+}
+
+/* Task rows are a grid in every direction; only the track sizes differ. */
+.task-row {
+  display: grid;
+  align-items: center;
+  position: relative;
+}
+
+.task-row__body { min-width: 0; }
+
+.task-row__title {
+  display: block;
+  min-width: 0;
+}
+
+.task-row__sub {
+  display: flex;
+  align-items: center;
+  min-width: 0;
+}
+
+.task-row__check {
+  display: grid;
+  place-items: center;
+  flex: none;
+}
+
+.tag { display: inline-flex; align-items: center; }
+
+.streak { display: inline-flex; align-items: center; }
+
+.task-row__tags { display: inline-flex; align-items: center; }
+
+.task-row__meta { display: inline-flex; align-items: center; min-width: 0; }
+
+/* Swipe-revealed actions, shown as a pinned static state (§7).
+ *
+ * The row SLIDES rather than shrinking — the content keeps its full width and
+ * translates left, which is what a real swipe looks like. Reserving space by
+ * padding instead squeezes the title into a sliver on a phone, which reads as
+ * a broken layout rather than a revealed action.
+ *
+ * Directions with wider or narrower buttons retune --actions-w. */
+.task-list { overflow-x: clip; }
+
+.task-row { --actions-w: 170px; }
+
+.task-row.is-swiped { transform: translateX(calc(-1 * var(--actions-w))); }
+
+.task-row__actions {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  right: calc(-1 * var(--actions-w));
+  width: var(--actions-w);
+  display: flex;
+  align-items: stretch;
+  justify-content: flex-end;
+}
+
+.task-row__action {
+  display: grid;
+  place-items: center;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}

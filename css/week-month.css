@@ -1,0 +1,320 @@
+/* Lifted from the prototype at the end of round 9, unchanged apart from the
+ * element ids. The prototype IS the specification for how this app looks
+ * (BUILD-PREP.md), and these files were reviewed on a phone - so they move
+ * across whole, with their provenance comments, rather than being retyped.
+ *
+ * See spec/change-log/change-9-css-split-by-screen.md for why there are nine
+ * of these rather than the three SPEC 2.1 listed.
+ */
+
+@import url('./day.css');
+
+/* PROMOTED — the settled Week and Month screens, as of the end of round 3.
+ *
+ * Consolidated from what was wm-base + wm2-base + x1-aligned. Week keeps the
+ * conventional seven hour-columns and Month the 7x6 pip grid: the four
+ * alternatives that rejected that convention (spines, agenda, horizontal
+ * rows, load heat) all lost to it.
+ *
+ * What the round actually produced, beyond picking the convention:
+ *   - Week speaks Day's language: neutral frosted blocks with a coloured
+ *     spine, serif figures, the same radius and hairlines.
+ *   - The hour axis begins BELOW the weekday row, which it used to run up
+ *     behind.
+ *   - The weekday row is ONE sticky band, pinned to the header's real height.
+ *     Seven separately-stuck heads against a hardcoded 54px was why the dates
+ *     appeared to drift.
+ *   - Month marks wrap to a full 3x3 before an overflow count appears.
+ *   - Tapping a date — a weekday header, or any month cell — opens that day.
+ *
+ * This is the file that becomes v1's week and month CSS.
+ */
+
+
+/* ROUND 3 base — structure only for Week and Month.
+ *
+ * This round deliberately diverges rather than converges: Day is settled, and
+ * the question here is what a week and a month should even BE on a phone.
+ * Seven hour-columns at 54px wide is the convention, but it is also the worst
+ * aspect ratio in the app, so the variants are free to reject it.
+ *
+ * Shared here: the scroll container, the markup contract, and nothing that
+ * expresses an opinion about layout. Every variant sets its own geometry. */
+
+:root {
+  --wm-gutter: 26px;   /* hour labels in week view */
+}
+
+.app-outlet:has(> .week-screen),
+.app-outlet:has(> .month-screen) { padding: 0; }
+
+/* --- week --------------------------------------------------------------- */
+/* The markup is axis-agnostic on purpose: a block carries --start and --dur,
+ * a day carries --day, and nothing here says which way time runs. A variant
+ * can lay the week out as columns going down or rows going across without
+ * touching components.js. */
+
+.week { position: relative; }
+.week__days { display: flex; }
+.week__day { position: relative; flex: 1; min-width: 0; }
+.week__items { position: relative; }
+.week__block { position: absolute; overflow: hidden; }
+.week__bar { position: absolute; }
+
+.week__head {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.week__axis { position: absolute; left: 0; top: 0; }
+.week__hour { position: relative; }
+.week__now { position: absolute; left: 0; right: 0; pointer-events: none; }
+
+/* --- month -------------------------------------------------------------- */
+
+.month { display: flex; flex-direction: column; }
+.month__head { display: grid; grid-template-columns: repeat(7, 1fr); }
+.month__body { display: flex; flex-direction: column; flex: 1; }
+.month__week { display: grid; grid-template-columns: repeat(7, 1fr); flex: 1; }
+.month__day { position: relative; min-width: 0; }
+.month__marks { display: flex; }
+
+/* Month fills the viewport rather than scrolling — it is the one view where
+ * the whole period must be visible at once, or it is not a month view. */
+.month-screen .month {
+  height: calc(100dvh - env(safe-area-inset-bottom) - 118px);
+}
+
+
+/* ROUND 3b base — W1's structure, with the settled fixes applied to all five.
+ *
+ * Fixed here (no longer up for debate):
+ *
+ *  1. THE HOUR AXIS STARTS BELOW THE DAY HEADERS. It was absolutely
+ *     positioned from the top of .week, so the 00:00 label ran up behind the
+ *     weekday row. Times now begin after the dates, with the same breathing
+ *     room above 00:00 that Day has.
+ *
+ *  2. DAY'S LANGUAGE. Blocks are neutral frosted surfaces with a coloured
+ *     spine, serif figures, the same radius and hairlines — a week should
+ *     look like seven days of the screen you just left, not a different app.
+ *
+ *  3. A DEFINED END. The grid used to trail off into empty scroll. It now
+ *     closes on a rule at midnight, with the tail below it as explicit
+ *     scroll space rather than an accident.
+ *
+ * What the variants still vary is how far to push 2 and 3, and how the month
+ * lays out its marks. */
+
+:root {
+  --wk-hour:     34px;
+  --wk-head-h:   44px;   /* the sticky weekday row */
+  --wk-top-pad:  16px;   /* breathing room above 00:00, as Day has */
+  --wm-gutter:   26px;
+}
+
+.week { padding: 0 var(--pad) 0 var(--wm-gutter); }
+
+/* --- weekday header row ------------------------------------------------- */
+/* ONE sticky band holding all seven dates, rather than seven column heads
+ * each sticking on its own. Seven independently stuck elements can disagree
+ * by a sub-pixel as the scroller moves, which is what made the dates look
+ * like they drifted slightly. One element cannot drift against itself.
+ *
+ * The negative margins pull the band's background out to the screen edges,
+ * so the hour gutter is covered too and nothing scrolls past beside it. */
+
+.week__headrow {
+  position: sticky;
+  top: var(--cal-head-h);
+  z-index: 4;
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  height: var(--wk-head-h);
+  margin: 0 calc(var(--pad) * -1) 0 calc(var(--wm-gutter) * -1);
+  padding: 0 var(--pad) 0 var(--wm-gutter);
+  background: color-mix(in srgb, var(--ground-top) 94%, transparent);
+  backdrop-filter: blur(14px);
+  border-bottom: 1px solid color-mix(in srgb, #ffffff 7%, transparent);
+}
+
+.week__head {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  height: 100%;
+  padding: 0;
+}
+
+/* Tapping a date opens that day. */
+.week__head:active { background: color-mix(in srgb, #ffffff 7%, transparent); }
+
+.week__body { position: relative; }
+
+.week__wd {
+  font-size: 9px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: .09em;
+  color: var(--faint);
+}
+
+.week__dom {
+  font-family: var(--serif);
+  font-size: 15px;
+  margin-top: 1px;
+}
+
+/* `is-today` now sits on the header button as well as the column, since the
+ * two live in different parents after the sticky-band restructure. */
+.week__head.is-today .week__dom { color: var(--accent); font-weight: 700; }
+.week__head.is-today .week__wd { color: var(--dim); }
+
+/* --- hour axis, starting below the headers ------------------------------ */
+
+/* The axis now lives inside .week__body, which already starts below the
+ * header band, so it only needs the top padding. It sits in the gutter, to
+ * the left of the body's content box. */
+.week__axis {
+  width: var(--wm-gutter);
+  left: calc(var(--wm-gutter) * -1);
+  top: var(--wk-top-pad);
+}
+
+.week__hour { height: var(--wk-hour); }
+
+.week__hour-label {
+  position: absolute;
+  top: -5px;
+  right: 5px;
+  font-family: var(--serif);
+  font-size: 9.5px;
+  font-variant-numeric: tabular-nums;
+  color: var(--faint);
+}
+
+.week__items {
+  margin-top: var(--wk-top-pad);
+  height: calc(24 * var(--wk-hour));
+  border-left: 1px solid color-mix(in srgb, #ffffff 6%, transparent);
+}
+
+/* --- blocks, in Day's language ------------------------------------------ */
+
+.week__block {
+  top: calc(var(--start) * var(--wk-hour) / 60);
+  height: calc(var(--dur) * var(--wk-hour) / 60);
+  min-height: 9px;
+  left: calc(var(--col) / var(--cols) * 100%);
+  width: calc(100% / var(--cols));
+  padding: 1px 2px 1px 5px;
+  border-radius: 4px;
+  background: color-mix(in srgb, var(--surface) 86%, transparent);
+  border: 1px solid color-mix(in srgb, #ffffff 9%, transparent);
+  backdrop-filter: blur(8px);
+  overflow: hidden;
+}
+
+/* The spine, true to scale and clamped at midnight — exactly as on Day. */
+.week__bar {
+  display: block;
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 3px;
+  height: calc(var(--dur) * var(--wk-hour) / 60);
+  max-height: calc((1440 - var(--start)) * var(--wk-hour) / 60);
+  min-height: 3px;
+  border-radius: 2px;
+  background: var(--tag-color);
+}
+
+.week__title {
+  display: block;
+  font-size: 8px;
+  line-height: 1.15;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.week__time { display: none; }
+.week__block.is-done { opacity: .4; }
+.week__block.is-done .week__title { text-decoration: line-through; }
+
+.week__now {
+  top: calc(var(--start) * var(--wk-hour) / 60);
+  height: 1.5px;
+  background: var(--danger);
+  z-index: 3;
+}
+
+/* --- a defined end ------------------------------------------------------ */
+
+.week__days { position: relative; }
+
+.week__items::after {
+  content: '';
+  position: absolute;
+  left: 0; right: 0; bottom: 0;
+  height: 1px;
+  background: color-mix(in srgb, #ffffff 12%, transparent);
+}
+
+.week { padding-bottom: 112px; }   /* explicit tail, clearing pill and bar */
+
+/* --- month -------------------------------------------------------------- */
+
+.month { padding: 4px var(--pad) 0; }
+.month__head { padding-bottom: 6px; }
+
+.month__wd {
+  text-align: center;
+  font-size: 9px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: .1em;
+  color: var(--faint);
+}
+
+.month__day {
+  padding: 5px 3px 4px;
+  cursor: pointer;
+  border-top: 1px solid color-mix(in srgb, #ffffff 6%, transparent);
+  text-align: center;
+}
+
+.month__num { font-family: var(--serif); font-size: 13px; }
+.month__day.is-outside { opacity: .3; }
+
+.month__day.is-today .month__num {
+  display: inline-grid;
+  place-items: center;
+  width: 21px; height: 21px;
+  border-radius: 50%;
+  background: var(--accent);
+  color: #06201c;
+  font-weight: 700;
+}
+
+/* Marks wrap into rows — one row of four was throwing away the vertical
+ * space the cell already had. */
+.month__marks {
+  flex-wrap: wrap;
+  justify-content: center;
+  align-content: flex-start;
+  gap: 3px;
+  margin-top: 4px;
+}
+
+.month__mark { width: 5px; height: 5px; border-radius: 50%; background: var(--tag-color); }
+
+/* 27px fits exactly three 5px marks with two 3px gaps, so nine marks land as
+ * a 3x3 block before the overflow count appears. */
+.month__marks { max-width: 27px; margin-inline: auto; }
+.month__mark.is-done { opacity: .4; }
+
+.month__more { display: block; font-size: 8px; color: var(--faint); margin-top: 2px; }
+.month__count { display: none; }

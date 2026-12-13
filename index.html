@@ -9,14 +9,24 @@
   <link rel="icon" href="icons/icon-192.png">
   <link rel="apple-touch-icon" href="icons/icon-192.png">
 
-  <link rel="stylesheet" href="proto/shared/base.css">
-  <link rel="stylesheet" href="proto/shared/last-screens.css">
+  <!-- Nine stylesheets, one per area (change-9). Order matters: tokens
+       first, then the shared base, then the screens, then feel. -->
+  <link rel="stylesheet" href="css/tokens.css">
+  <link rel="stylesheet" href="css/base.css">
+  <link rel="stylesheet" href="css/components.css">
+  <link rel="stylesheet" href="css/day.css">
+  <link rel="stylesheet" href="css/week-month.css">
+  <link rel="stylesheet" href="css/editor.css">
+  <link rel="stylesheet" href="css/settings-tags.css">
+  <link rel="stylesheet" href="css/last-screens.css">
+  <link rel="stylesheet" href="css/feel.css">
 </head>
 <body>
-  <!-- The orbital background layers. Ids match the promoted stylesheets;
-       renaming them is a v1 job. -->
-  <div id="proto-backdrop"><i></i><i></i><i></i><i></i><i></i><i></i></div>
-  <div id="proto-root"></div>
-  <script type="module" src="app.js"></script>
+  <!-- Six fields on circular orbits, driven by scroll position (round 1,
+       D3). Six elements because the stylesheet positions them by
+       :nth-child. -->
+  <div id="backdrop"><i></i><i></i><i></i><i></i><i></i><i></i></div>
+  <div id="app"></div>
+  <script type="module" src="js/main.js"></script>
 </body>
 </html>

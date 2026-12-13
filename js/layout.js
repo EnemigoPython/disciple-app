@@ -8,7 +8,7 @@
  * THE FIX THIS MODULE EXISTS FOR. The prototype clustered on scheduled
  * extent: start, and start plus length. On a 46px hour that is 0.77px per
  * minute, so a fifteen-minute task is worth 11px of grid — and its content
- * box is 38px tall, because a title and a meta line cannot be drawn in 11px.
+ * box is 40px tall, because a title and a meta line cannot be drawn in 11px.
  * Two fifteen-minute tasks twenty minutes apart therefore do not overlap in
  * time while overlapping completely on screen, and the prototype drew them
  * one on top of the other, both full width, the lower one unreadable.
@@ -19,15 +19,17 @@
  * overlap question uses the drawn height.
  */
 
-/* Measured from day.css. A block is 4px top padding + 4px bottom + 1px
- * border each side, a 12.5px/1.2 title line, and a 10.5px meta line at
- * roughly 13px.
+/* MEASURED IN THE BROWSER at 360px, not derived from day.css by arithmetic:
+ * a two-line block comes out at 40px and a title-only block at 25px. The
+ * derivation said 38 and 25, and being two pixels optimistic is exactly the
+ * kind of error that lets two boxes touch.
  *
  * THESE MUST TRACK day.css. They are the one place in the app where a JS
- * constant restates a CSS value, and the alternative is worse: measuring the
- * boxes after a render means laying out twice and re-flowing the grid on
- * every paint. If the block's padding or font sizes change, change these. */
-export const BOX_TWO_LINE_PX = 38;
+ * constant restates a rendered CSS value, and the alternative is worse:
+ * measuring boxes after a render means laying out twice and re-flowing the
+ * grid on every paint. If the block's padding, font sizes or line count
+ * change, measure again and change these. */
+export const BOX_TWO_LINE_PX = 40;
 export const BOX_ONE_LINE_PX = 25;
 
 /* What a block with no length is worth. The prototype's value, kept: long

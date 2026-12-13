@@ -17,7 +17,7 @@
  */
 
 import {
-  SCHEMA_VERSION, emptyDocument, makeQuote, validateDocument, taskStats,
+  SCHEMA_VERSION, emptyDocument, makeQuote, makeTag, validateDocument, taskStats,
 } from './model.js';
 import { streaksFor } from './streaks.js';
 import { backlog as backlogOf } from './recurrence.js';
@@ -233,7 +233,12 @@ export function createStore({
 
   /* ------------------------------------------------------------------ tags -- */
 
-  function addTag(tag) {
+  /* Takes FIELDS and builds the tag, the same way addQuote does. The
+   * asymmetry it replaces was a trap: a caller passing a bare object got a
+   * tag with no id, every such tag collided on `undefined` in the view's
+   * lookup, and every task showed whichever one was added last. */
+  function addTag(fields) {
+    const tag = makeTag(fields, now());
     doc.tags.push(tag);
     touch();
     return tag;

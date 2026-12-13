@@ -1,0 +1,237 @@
+/* Lifted from the prototype at the end of round 9, unchanged apart from the
+ * element ids. The prototype IS the specification for how this app looks
+ * (BUILD-PREP.md), and these files were reviewed on a phone - so they move
+ * across whole, with their provenance comments, rather than being retyped.
+ *
+ * See spec/change-log/change-9-css-split-by-screen.md for why there are nine
+ * of these rather than the three SPEC 2.1 listed.
+ */
+
+@import url('./editor.css');
+
+/* ROUND 7 base — Settings, the tag manager and the tag editor.
+ *
+ * Settings is a short list and carries no design risk; it is built once here
+ * and not varied. The ICON PICKER is the risky part — forty glyphs plus a
+ * colour on a 360px screen — so its grid is left to the variants. */
+
+.app-outlet:has(> .settings-screen),
+.app-outlet:has(> .tags-screen),
+.app-outlet:has(> .tagedit-screen) { padding: 0 var(--pad) 40px; }
+
+/* --- settings ----------------------------------------------------------- */
+
+.set__title {
+  font-family: var(--serif);
+  font-size: 30px;
+  font-weight: 400;
+  padding: 34px 0 6px;
+  letter-spacing: -0.02em;
+}
+
+.set__group { padding-top: 20px; }
+
+.set__group-label {
+  font-size: 9.5px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: .14em;
+  color: var(--faint);
+  padding-bottom: 6px;
+}
+
+.set__row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  width: 100%;
+  min-height: 48px;
+  padding: 8px 0;
+  text-align: left;
+  border-top: 1px solid var(--border);
+}
+
+.set__label { font-size: 14px; }
+.set__chev { color: var(--faint); font-size: 17px; }
+.set__row.is-nav:active { background: color-mix(in srgb, #ffffff 4%, transparent); }
+
+.set__seg {
+  display: flex;
+  gap: 2px;
+  padding: 2px;
+  border-radius: 9px;
+  background: color-mix(in srgb, var(--raised) 60%, transparent);
+  border: 1px solid var(--border);
+}
+
+.set__seg-opt {
+  padding: 5px 11px;
+  border-radius: 7px;
+  font-size: 12px;
+  color: var(--faint);
+}
+.set__seg-opt.is-on { background: var(--accent); color: #06201c; font-weight: 600; }
+
+.set__foot {
+  margin-top: 30px;
+  font-size: 11px;
+  color: var(--text);
+  text-align: center;
+}
+
+/* --- tag manager -------------------------------------------------------- */
+
+.tags__head { padding: 26px 0 4px; }
+.tags__back { font-size: 12.5px; color: var(--accent); }
+.tags__title {
+  font-family: var(--serif);
+  font-size: 30px;
+  font-weight: 400;
+  padding-top: 8px;
+  letter-spacing: -0.02em;
+}
+
+.tags__list { margin-top: 14px; }
+
+.tags__item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 0;
+  border-top: 1px solid var(--border);
+  cursor: pointer;
+}
+
+.tags__icon {
+  width: 32px; height: 32px;
+  display: grid;
+  place-items: center;
+  border-radius: 9px;
+  color: var(--tag-color);
+  background: color-mix(in srgb, var(--tag-color) 14%, transparent);
+  border: 1px solid color-mix(in srgb, var(--tag-color) 32%, transparent);
+}
+.tags__icon svg { width: 17px; height: 17px; }
+
+.tags__name { flex: 1; font-size: 14.5px; }
+.tags__count { font-size: 11px; color: var(--faint); }
+.tags__chev { color: var(--faint); font-size: 17px; }
+
+.tags__new {
+  margin-top: 18px;
+  padding: 14px 0;
+  width: 100%;
+  border-radius: 10px;
+  font-size: 12.5px;
+  font-weight: 600;
+  letter-spacing: .06em;
+  color: var(--accent);
+  background: color-mix(in srgb, var(--accent) 10%, transparent);
+  border: 1px solid color-mix(in srgb, var(--accent) 30%, transparent);
+}
+
+/* --- tag editor --------------------------------------------------------- */
+
+.tagedit__preview { padding: 26px 0 16px; text-align: center; }
+
+.tagedit__chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 9px 16px 9px 13px;
+  border-radius: 24px;
+  font-size: 15px;
+  color: color-mix(in srgb, var(--tag-color) 74%, #ffffff);
+  background: color-mix(in srgb, var(--tag-color) 16%, transparent);
+  border: 1px solid color-mix(in srgb, var(--tag-color) 36%, transparent);
+}
+.tagedit__chip-icon { width: 17px; height: 17px; display: block; }
+
+.tagedit__name {
+  width: 100%;
+  font: inherit;
+  font-family: var(--serif);
+  font-size: 20px;
+  color: var(--text);
+  background: none;
+  border: 0;
+  border-bottom: 1px solid var(--border);
+  outline: none;
+  padding: 6px 0 10px;
+}
+.tagedit__name:focus { border-bottom-color: color-mix(in srgb, var(--accent) 55%, transparent); }
+
+.tagedit__label {
+  font-size: 9.5px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: .14em;
+  color: var(--faint);
+  padding: 22px 0 9px;
+}
+
+.tagedit__colours { display: flex; flex-wrap: wrap; gap: 9px; }
+
+.tagedit__colour {
+  width: 32px; height: 32px;
+  border-radius: 50%;
+  background: var(--c);
+  border: 2px solid transparent;
+  box-shadow: 0 0 0 1px color-mix(in srgb, #000 40%, transparent) inset;
+}
+.tagedit__colour.is-on {
+  border-color: var(--text);
+  transform: scale(1.06);
+}
+
+.tagedit__group-label {
+  font-size: 10px;
+  color: var(--faint);
+  padding: 12px 0 7px;
+}
+
+.tagedit__icon {
+  display: grid;
+  place-items: center;
+  aspect-ratio: 1;
+  border-radius: 10px;
+  color: var(--dim);
+  background: color-mix(in srgb, var(--raised) 50%, transparent);
+  border: 1px solid transparent;
+}
+.tagedit__icon svg { width: 19px; height: 19px; }
+.tagedit__icon.is-on {
+  color: var(--tag-color);
+  background: color-mix(in srgb, var(--tag-color) 16%, transparent);
+  border-color: color-mix(in srgb, var(--tag-color) 44%, transparent);
+}
+
+.tagedit__actions {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  margin-top: 28px;
+  padding-top: 14px;
+  border-top: 1px solid var(--border);
+}
+
+/* --- completion: the shared parts --------------------------------------- */
+/* Each variant supplies the FEEL; this is only what they all need. */
+
+.task-row__check,
+.editor__done { transition: background 180ms ease, border-color 180ms ease, transform 180ms ease; }
+
+.task-row.is-done .task-row__check {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: #06201c;
+}
+
+.task-row.is-pending .task-row__check { background: none; border-color: #46424f; color: transparent; }
+.task-row.is-pending .task-row__title { color: var(--text); text-decoration: none; }
+.task-row.is-pending { opacity: 1; }
+
+@media (prefers-reduced-motion: reduce) {
+  .task-row, .task-row__check, .streak, .editor__done { animation: none !important; transition: none !important; }
+}

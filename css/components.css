@@ -1,0 +1,398 @@
+/* Lifted from the prototype at the end of round 9, unchanged apart from the
+ * element ids. The prototype IS the specification for how this app looks
+ * (BUILD-PREP.md), and these files were reviewed on a phone - so they move
+ * across whole, with their provenance comments, rather than being retyped.
+ *
+ * See spec/change-log/change-9-css-split-by-screen.md for why there are nine
+ * of these rather than the three SPEC 2.1 listed.
+ */
+
+/* PROMOTED — the settled design, as of the end of round 1.
+ *
+ * Everything in the round 1 decision log under "Locked" lives here, in one
+ * consolidated file expressed in tokens. Imported by every current-round
+ * variant, so a locked decision is something they already load rather than a
+ * note in a document.
+ *
+ * Earlier rounds (p*, m*, c*, d*) are frozen reference and keep their own
+ * stylesheets — they deliberately do NOT load this file, or promoting would
+ * retroactively rewrite the thing we were comparing against.
+ *
+ * This is the file that becomes v1's css/components.css.
+ *
+ * Provenance:  cards + tags        P2
+ *              masthead            P5
+ *              serif figures only  M4
+ *              gradient ground     M2
+ *              frosted cards       M5
+ *              orbital background  D3
+ */
+
+body {
+  color: var(--text);
+  font-family: system-ui, -apple-system, 'Segoe UI', sans-serif;
+  font-size: 16px;
+  line-height: 1.4;
+  background:
+    radial-gradient(120% 60% at 18% 0%,
+      rgba(240, 160, 75, 0.14) 0%,
+      rgba(240, 160, 75, 0.04) 38%,
+      transparent 70%),
+    linear-gradient(180deg,
+      var(--ground-top) 0%,
+      var(--ground-mid) 52%,
+      var(--ground-bot) 100%);
+  background-attachment: fixed;
+}
+
+.app-outlet { padding: 0 var(--pad) 36px; }
+
+/* ================================================= background (D3) ====== */
+/* Six fields on circular orbits driven by scroll position: three clockwise,
+ * three anti, so they sweep through each other. The counter-rotation inside
+ * the transform keeps each field from spinning — a soft radial blob has no
+ * visible orientation, so spinning one reads as nothing happening. */
+
+#backdrop > i {
+  width: var(--size, 50vw);
+  height: var(--size, 50vw);
+  margin-left: calc(var(--size, 50vw) / -2);
+  margin-top: calc(var(--size, 50vw) / -2);
+  border-radius: 50%;
+  filter: blur(var(--blur, 32px));
+  mix-blend-mode: screen;
+  transform:
+    rotate(var(--a, 0deg))
+    translateX(var(--r, 0px))
+    rotate(calc(var(--a, 0deg) * -1));
+}
+
+#backdrop > i { --size: 50vw; --blur: 32px; --r: 20vw; }
+
+#backdrop > i:nth-child(1) {
+  display: block; left: 30vw; top: 18vh;
+  --a: calc(var(--scroll, 0) * 720deg);
+  background: radial-gradient(circle, var(--cloud-warm) 0%, transparent 67%);
+}
+#backdrop > i:nth-child(2) {
+  display: block; left: 50vw; top: 52vh;
+  --a: calc(var(--scroll, 0) * 720deg + 150deg);
+  background: radial-gradient(circle, var(--cloud-blue) 0%, transparent 67%);
+}
+#backdrop > i:nth-child(3) {
+  display: block; left: 34vw; top: 88vh;
+  --a: calc(var(--scroll, 0) * 720deg + 290deg);
+  background: radial-gradient(circle, var(--cloud-warm) 0%, transparent 67%);
+}
+#backdrop > i:nth-child(4) {
+  display: block; left: 66vw; top: 20vh;
+  --a: calc(var(--scroll, 0) * -720deg + 40deg);
+  background: radial-gradient(circle, var(--cloud-cool) 0%, transparent 67%);
+}
+#backdrop > i:nth-child(5) {
+  display: block; left: 46vw; top: 54vh;
+  --a: calc(var(--scroll, 0) * -720deg + 190deg);
+  background: radial-gradient(circle, var(--cloud-rose) 0%, transparent 67%);
+}
+#backdrop > i:nth-child(6) {
+  display: block; left: 70vw; top: 90vh;
+  --a: calc(var(--scroll, 0) * -720deg + 330deg);
+  background: radial-gradient(circle, var(--cloud-cool) 0%, transparent 67%);
+}
+
+/* Scrim: above the clouds, below the content. The masthead is the only text
+ * with nothing behind it, and it loses without this. */
+#backdrop::after {
+  content: '';
+  position: absolute;
+  inset: 0 0 auto 0;
+  height: 44vh;
+  background: linear-gradient(180deg,
+    rgb(16 15 20 / 0.90) 0%,
+    rgb(16 15 20 / 0.74) 34%,
+    rgb(16 15 20 / 0.38) 66%,
+    transparent 100%);
+  pointer-events: none;
+}
+
+/* ================================================ masthead (from P5) ==== */
+
+.greeting { padding: 42px 0 0; }
+
+.greeting__text {
+  font-family: var(--serif);
+  font-size: 36px;
+  font-weight: 400;
+  line-height: 1.08;
+  letter-spacing: -0.02em;
+  text-shadow: 0 2px 28px rgb(0 0 0 / 0.75), 0 0 3px rgb(0 0 0 / 0.45);
+}
+
+.greeting__day {
+  margin-top: 9px;
+  font-size: 10.5px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.18em;
+  color: #b4ada5;
+  text-shadow: 0 1px 14px rgb(0 0 0 / 0.85);
+}
+
+.quote { padding: 26px 0 30px; }
+
+.quote__text {
+  font-family: var(--serif);
+  font-size: 19px;
+  font-style: italic;
+  line-height: 1.42;
+  color: #ddd7cf;
+  text-indent: -0.36em;
+  text-shadow: 0 1px 22px rgb(0 0 0 / 0.7), 0 0 3px rgb(0 0 0 / 0.4);
+}
+
+.quote__text::before { content: '\201C'; }
+.quote__text::after  { content: '\201D'; }
+
+.quote__author {
+  margin-top: 11px;
+  font-size: 10px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.16em;
+  color: #9c958d;
+  text-shadow: 0 1px 14px rgb(0 0 0 / 0.85);
+}
+
+.quote__author::before {
+  content: '';
+  display: block;
+  width: 24px;
+  height: 1px;
+  margin-bottom: 11px;
+  background: var(--accent);
+  opacity: 0.55;
+}
+
+/* ====================================================== sections ======== */
+
+.home__section { padding-top: 18px; }
+
+.section-header {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 0 2px 10px;
+  font-size: 10.5px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.16em;
+  color: var(--faint);
+  text-shadow: 0 1px 12px rgb(0 0 0 / 0.7);
+}
+
+.home__section--overdue .section-header__label { color: var(--danger); }
+
+.section-header__count {
+  padding: 1px 6px;
+  font-size: 10px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 20px;
+}
+
+.task-list { display: flex; flex-direction: column; gap: 8px; }
+.home__divider { height: 8px; }
+
+/* ================================================== cards (from P2) ===== */
+
+.task-row {
+  grid-template-columns: 26px 1fr auto;
+  grid-template-areas:
+    'check time streak'
+    'check body streak';
+  gap: 0 12px;
+  padding: 13px 14px;
+  border-radius: var(--radius);
+  overflow: hidden;
+  /* frosted, so text never sits on moving colour */
+  background: color-mix(in srgb, var(--surface) 82%, transparent);
+  backdrop-filter: blur(16px) saturate(1.1);
+  border: 1px solid color-mix(in srgb, #ffffff 11%, transparent);
+}
+
+.task-row__check { grid-area: check; align-self: center; }
+.task-row__time  { grid-area: time; }
+.task-row__body  { grid-area: body; }
+.streak          { grid-area: streak; align-self: center; }
+
+.task-row:active { background: var(--raised); }
+
+.task-row__check {
+  width: 24px;
+  height: 24px;
+  border: 1.5px solid #46424f;
+  border-radius: 7px;
+  color: transparent;
+}
+
+.task-row__check-mark { width: 13px; height: 13px; }
+
+.task-row.is-done .task-row__check {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: #06201c;
+}
+
+/* Serif figures (M4) — times, lengths, streaks. */
+.task-row__time {
+  font-family: var(--serif);
+  font-size: 14px;
+  font-variant-numeric: tabular-nums;
+  color: var(--accent);
+}
+
+.task-row__time:has(.task-row__time-dash) { display: none; }
+.task-row__time-dash { display: none; }
+
+.task-row__title {
+  font-size: 15.5px;
+  font-weight: 500;
+  line-height: 1.3;
+}
+
+.task-row__sub {
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 6px;
+  font-size: 12px;
+  color: var(--faint);
+}
+
+.task-row__sub:empty { display: none; }
+.task-row__length { font-family: var(--serif); font-size: 13px; }
+
+/* Tag chips (P2) */
+.tag {
+  gap: 5px;
+  padding: 2px 8px 2px 6px;
+  background: color-mix(in srgb, var(--tag-color) 16%, transparent);
+  border: 1px solid color-mix(in srgb, var(--tag-color) 30%, transparent);
+  border-radius: 20px;
+  color: color-mix(in srgb, var(--tag-color) 70%, #ffffff);
+}
+
+.tag__dot { display: none; }
+.tag__icon { width: 11px; height: 11px; }
+.tag__name { font-size: 11px; font-weight: 500; }
+
+.task-row__tags { gap: 5px; flex-wrap: wrap; }
+.task-row__meta { gap: 9px; }
+.task-row__overdue { color: var(--danger); font-weight: 500; }
+
+.streak {
+  gap: 3px;
+  padding: 2px 9px 2px 7px;
+  font-family: var(--serif);
+  font-size: 14px;
+  font-variant-numeric: tabular-nums;
+  background: var(--raised);
+  border-radius: 20px;
+  color: var(--streak);
+}
+
+.streak__mark { width: 12px; height: 12px; }
+
+/* States */
+.task-row.is-done {
+  background: color-mix(in srgb, var(--ground-bot) 42%, transparent);
+  border-color: #292634;
+}
+
+.task-row.is-done .task-row__title { color: var(--faint); }
+.task-row.is-done .task-row__time  { color: var(--faint); }
+.task-row.is-done .streak          { opacity: 0.5; background: transparent; }
+.task-row.is-done .tag             { opacity: 0.5; }
+
+.task-row.is-skipped {
+  background: color-mix(in srgb, var(--ground-bot) 42%, transparent);
+  border-style: dashed;
+}
+
+.task-row.is-skipped .task-row__title {
+  color: var(--faint);
+  text-decoration: line-through;
+}
+
+.home__section--overdue .task-row {
+  border-color: color-mix(in srgb, var(--danger) 38%, var(--border));
+}
+
+.task-row__action {
+  padding: 0 15px;
+  font-size: 12px;
+  font-weight: 600;
+  background: var(--raised);
+  color: var(--dim);
+}
+
+.task-row__action--delete { background: var(--danger); color: #fff; }
+
+/* ========================================== backlog + bottom bar ======== */
+
+.backlog-link {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  margin-top: 22px;
+  padding: 0 2px;
+  font-size: 10.5px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.14em;
+  color: var(--faint);
+}
+
+.backlog-link__count {
+  font-family: var(--serif);
+  font-size: 16px;
+  letter-spacing: 0;
+  color: var(--accent);
+}
+
+.bottom-bar {
+  background: color-mix(in srgb, var(--ground-bot) 86%, transparent);
+  backdrop-filter: blur(14px);
+  border-top: 1px solid var(--border);
+}
+
+.bottom-bar__tab { gap: 4px; padding: 9px 0 7px; color: var(--faint); }
+.bottom-bar__tab.is-active { color: var(--accent); }
+.bottom-bar__icon { width: 20px; height: 20px; }
+
+.bottom-bar__label {
+  font-size: 9.5px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+}
+
+/* --- background layers --------------------------------------------------
+ * Six fixed layers behind the app for the orbital background (round D).
+ * Each is positioned and coloured by week-month.css -> day.css ->
+ * components.css; this is only the scaffolding they sit in. */
+
+#backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+#backdrop > i {
+  display: none;
+  position: absolute;
+  will-change: transform, opacity;
+}
+
+#app { position: relative; z-index: 1; }
