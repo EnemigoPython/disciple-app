@@ -355,6 +355,15 @@ proto/
 A variant needing its own markup for a component adds `overrides.js` alongside
 its stylesheet and exports only the components it replaces.
 
+### The review device
+
+A **Galaxy S25 FE** — 1080×2340 at DPR 3, so **360 × 780 CSS pixels**. Every
+screenshot and every width judgement in these notes uses that frame, so what
+is described here is what is seen on the phone.
+
+Earlier rounds were shot at 376px, which is close but not the same; 360 is
+the tighter case and the one that matters.
+
 Served at `/disciple-app/proto/` once pushed — and **that is the point**. These
 are judged on a phone, held at normal distance, not in a desktop browser window
 resized to look narrow. Contrast, tap target size, and whether 13px is legible

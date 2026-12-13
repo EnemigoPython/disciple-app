@@ -752,8 +752,9 @@
 
 .length__typed { display: none; }
 
-/* Seven length chips need 338px of a 325px row at 376px wide — 13px over.
- * Slightly tighter horizontal padding buys 28px and puts them on one line,
- * which is the point of dropping 20m. Scoped to length so the repeat row,
- * which already fits, is left alone. */
-.editor__field--length .editor__opt { padding-left: 8px; padding-right: 8px; }
+/* Seven length chips on one row at 360px — the real device width, not the
+ * 376 an earlier pass used, where they fitted with 1px to spare and wrapped
+ * the moment the frame narrowed. Tighter padding and gap leave ~19px of
+ * headroom instead. Scoped to length; the repeat row already fits. */
+.editor__field--length .editor__opt { padding-left: 7px; padding-right: 7px; }
+.editor__field--length .editor__opts { gap: 5px; }

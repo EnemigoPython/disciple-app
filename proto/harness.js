@@ -379,7 +379,18 @@ readState();
 render();
 nudge();
 
+/* Typing is typing. These shortcuts listen on the document, so without this
+ * guard a digit typed into any field selects a variant by its position —
+ * typing "6" into the length box jumped to the sixth entry in the list — and
+ * the arrow keys stole the caret. Harness chrome must never outrank the
+ * prototype it is hosting. */
+const isTyping = (t) =>
+  t instanceof HTMLElement &&
+  (t.isContentEditable || ['INPUT', 'TEXTAREA', 'SELECT'].includes(t.tagName));
+
 addEventListener('keydown', (e) => {
+  if (isTyping(e.target)) return;
+
   // digits select a variant from the top of the list
   if (/^[0-9]$/.test(e.key)) {
     const i = e.key === '0' ? 9 : Number(e.key) - 1;
