@@ -54,7 +54,7 @@
 </style>
 </head>
 <body>
-<h1>Disciple — five logo directions</h1>
+<h1>Disciple — logo directions</h1>
 <p class="sub">Each shown at 512, at 192, and at 48 (the size it is on a home screen next to everything else).
 Last two columns: the Android circular mask, and the mark inverted on white.</p>
 
@@ -112,7 +112,62 @@ const CONCEPTS = [
       <circle class="mark stroked" cx="256" cy="256" r="148"
               stroke-width="46" stroke-dasharray="57.5 19.5" stroke-linecap="butt"/>`,
   },
+
+  /* 4 crossed with 5. The spine and the bowl are now the same construction -
+     a stroke of the same weight, both springing from the same centre - so
+     the fragments read as one rhythm rather than as two borrowed ideas.
+     The dash patterns fit each path exactly: 4 fragments on the spine and 6
+     on the arc, both ending flush rather than clipped mid-fragment. */
+  {
+    id: 'dashed-both',
+    name: 'Fragmented',
+    idea: 'Spine and curve both broken into days. The letter is assembled out of the count.',
+    svg: `
+      <path class="mark stroked" d="M168 124 V388" stroke-width="48"
+            stroke-dasharray="53.25 17" stroke-linecap="butt"/>
+      <path class="mark stroked" d="M212 124 A132 132 0 0 1 212 388" stroke-width="48"
+            stroke-dasharray="54.95 17" stroke-linecap="butt"/>`,
+  },
+  {
+    id: 'dashed-bowl',
+    name: 'Solid spine, fragmented curve',
+    idea: 'The spine is unbroken and the days accumulate around it. Discipline holds; the count is what varies.',
+    svg: `
+      <path class="mark stroked" d="M168 124 V388" stroke-width="48" stroke-linecap="butt"/>
+      <path class="mark stroked" d="M212 124 A132 132 0 0 1 212 388" stroke-width="48"
+            stroke-dasharray="54.95 17" stroke-linecap="butt"/>`,
+  },
+
+  /* The same two, pushed along the one axis that matters here: how many
+     fragments. Fewer and they read as segments of a line; more and they
+     read as a count. */
+  {
+    id: 'dashed-both-3',
+    name: 'Fragmented, fewer',
+    idea: 'The same idea at three fragments on the spine - long enough to read as a broken line rather than as stacked blocks.',
+    svg: `
+      <path class="mark stroked" d="M168 124 V388" stroke-width="48"
+            stroke-dasharray="76.67 17" stroke-linecap="butt"/>
+      <path class="mark stroked" d="M212 124 A132 132 0 0 1 212 388" stroke-width="48"
+            stroke-dasharray="54.95 17" stroke-linecap="butt"/>`,
+  },
+  {
+    id: 'dashed-bowl-fine',
+    name: 'Solid spine, finer curve',
+    idea: 'Eight fragments instead of six. More clearly a count, at the cost of some weight at 48.',
+    svg: `
+      <path class="mark stroked" d="M168 124 V388" stroke-width="48" stroke-linecap="butt"/>
+      <path class="mark stroked" d="M212 124 A132 132 0 0 1 212 388" stroke-width="48"
+            stroke-dasharray="36.96 17" stroke-linecap="butt"/>`,
+  },
 ];
+
+/* ?only=a,b narrows the sheet to a shortlist, for comparing a few side by
+   side without scrolling past the rest. */
+const ONLY = new URLSearchParams(location.search).get('only');
+const SHOWN = ONLY
+  ? ONLY.split(',').map((x) => CONCEPTS.find((c) => c.id === x.trim())).filter(Boolean)
+  : CONCEPTS;
 
 const markup = (c, size, cls) => `
   <div class="spec">
@@ -125,7 +180,7 @@ const markup = (c, size, cls) => `
     <div class="cap">${size}</div>
   </div>`;
 
-document.getElementById('sheet').innerHTML = CONCEPTS.map((c, i) => `
+document.getElementById('sheet').innerHTML = SHOWN.map((c, i) => `
   <div class="row">
     <div class="meta">
       <span class="tag">${i + 1}</span>
@@ -145,7 +200,7 @@ document.getElementById('sheet').innerHTML = CONCEPTS.map((c, i) => `
    as data URLs so they can be written to disk without a build step. */
 window.exportPngs = async (size) => {
   const out = {};
-  for (const c of CONCEPTS) {
+  for (const c of SHOWN) {
     const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">` +
       `<rect width="512" height="512" fill="#111111"/>` +
       c.svg
@@ -177,7 +232,7 @@ window.saveAll = async () => {
     }
   }
   /* And the source shapes, which are what we would actually ship. */
-  for (const c of CONCEPTS) {
+  for (const c of SHOWN) {
     const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
 ` +
       `  <rect width="512" height="512" fill="#111111"/>
