@@ -305,7 +305,9 @@ function buildEditor(draft, { isNew, recurring }) {
 
 const draftFrom = (task, prefill) => ({
   title: task?.title || '',
-  date: prefill?.date || (task ? 'Wed 16 Dec' : ''),
+  // A backlog task carries date: null explicitly — it is unscheduled, which
+  // is a fact about it, not an absence to be filled in with today.
+  date: prefill?.date ?? (task && 'date' in task ? task.date : task ? 'Wed 16 Dec' : ''),
   time: prefill?.time ?? task?.time ?? '',
   notes: task?.notes || '',
   location: task?.location || '',

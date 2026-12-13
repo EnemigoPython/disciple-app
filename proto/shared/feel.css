@@ -1,5 +1,16 @@
 @import url('./settings-tags.css');
 
+/* PROMOTED — how completing a task feels, as of the end of round 8.
+ *
+ * H2's checkbox married to H4's streak and sound. They were never competing:
+ * one animates the CAUSE (you ticked it) and the other the CONSEQUENCE (the
+ * run continues), so the merge was the obvious move and only the timing was
+ * ever in question.
+ *
+ * J3's answer: both small, both quick, the streak following the box by 90ms.
+ */
+
+
 /* ROUND 8 base — H2's checkbox married to H4's streak, with H4's sound.
  *
  * H2 made ticking feel like an action; H4 made it feel like it counted for
@@ -14,11 +25,15 @@
  * Icon grid: H2's 5-across, which read best at 360px. */
 
 :root {
-  --feel-pop:    420ms;   /* the checkbox overshoot */
-  --feel-streak: 560ms;   /* the badge swell */
-  --feel-delay:  0ms;     /* how long the streak waits for the box */
-  --feel-scale:  1.22;    /* overshoot amount */
-  --feel-swell:  1.30;    /* badge swell amount */
+  /* J3's values. The round narrowed to timing alone, and the restrained
+   * numbers won: this plays several hundred times a month, and the right
+   * size for that is smaller than the right size for a demo. */
+  --feel-pop:    300ms;   /* the checkbox overshoot */
+  --feel-streak: 380ms;   /* the badge swell */
+  --feel-delay:  90ms;    /* the streak follows the box, so it reads as a
+                             consequence rather than a simultaneous event */
+  --feel-scale:  1.12;    /* overshoot amount */
+  --feel-swell:  1.16;    /* badge swell amount */
 }
 
 /* --- the cause: the checkbox -------------------------------------------- */

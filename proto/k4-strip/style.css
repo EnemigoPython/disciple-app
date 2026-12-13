@@ -1,0 +1,31 @@
+@import url('../shared/last-screens.css');
+
+/* K4 — DROP STRIP          import: type-to-confirm
+ * A row of the next six days pinned under the title. Drag an item onto one
+ * and it is scheduled — the only approach here where the backlog shows you
+ * WHERE things are going rather than just sending them away.
+ *
+ * The argument against is that drag is the least forgiving gesture on a
+ * phone, needs a long-press to start, and has no obvious undo. It is in the
+ * set because the idea is good enough to deserve a look, not because I
+ * expect it to survive.
+ *
+ * Import asks you to type the word. For the one irreversible action in the
+ * app, a deliberate keystroke is cheap insurance against a mis-tap. */
+
+.backlog__strip { display: flex; }
+.backlog__item { cursor: grab; }
+.backlog__item::after {
+  content: '⠿';
+  align-self: center;
+  margin-left: 2px;
+  font-size: 13px;
+  color: var(--faint);
+}
+
+.data__block--import .data__btn.is-danger::after {
+  content: ' — type REPLACE first';
+  font-weight: 400;
+  opacity: .7;
+}
+.data__block--import .data__btn.is-danger { opacity: .5; }

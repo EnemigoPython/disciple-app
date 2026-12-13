@@ -352,3 +352,34 @@ export function addMonthsOffset(offset, n) {
   d.setMonth(d.getMonth() + n);
   return offsetOf(d);
 }
+
+/* ------------------------------------------- backlog and quotations ----- */
+/* Undated tasks. Deliberately a mix: a couple that are nearly real tasks and
+ * a couple that are really notes-to-self, because that is what a backlog
+ * silts up with and the screen has to survive it. The ages matter — an old
+ * item is the only thing on that screen arguing for action. */
+
+export const BACKLOG = [
+  { id: 'b1', title: 'Book the dentist for a check-up', state: 'pending',
+    date: null, time: null, lengthMin: null, tags: [TAGS.health], streak: null, age: '3 weeks' },
+  { id: 'b2', title: 'Research standing desks', state: 'pending',
+    date: null, time: null, lengthMin: 45, tags: [TAGS.home], streak: null, age: '2 weeks' },
+  { id: 'b3', title: 'Reply to Tom about the weekend', state: 'pending',
+    date: null, time: null, lengthMin: null, tags: [TAGS.social], streak: null, age: '6 days' },
+  { id: 'b4', title: 'Sort out the loft — boxes, old cables, the lot', state: 'pending',
+    date: null, time: null, lengthMin: 120, tags: [TAGS.home], streak: null, age: '5 days' },
+  { id: 'b5', title: 'Renew car insurance', state: 'pending',
+    date: null, time: null, lengthMin: 30, tags: [TAGS.admin], streak: null, age: '2 days' },
+  { id: 'b6', title: 'Read that article on deliberate practice', state: 'pending',
+    date: null, time: null, lengthMin: null, tags: [TAGS.study], streak: null, age: 'yesterday' },
+];
+
+/* The seeded Marcus Aurelius line (change-2) plus a few more, including one
+ * long enough to wrap and one with no author. */
+export const QUOTES = [
+  { id: 'q1', text: 'The obstacle is the way.', author: 'Marcus Aurelius' },
+  { id: 'q2', text: 'We are what we repeatedly do. Excellence, then, is not an act but a habit.', author: 'Will Durant' },
+  { id: 'q3', text: 'Discipline equals freedom.', author: 'Jocko Willink' },
+  { id: 'q4', text: 'Start where you are. Use what you have. Do what you can.', author: 'Arthur Ashe' },
+  { id: 'q5', text: 'Not today.', author: null },
+];

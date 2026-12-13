@@ -5,13 +5,14 @@
 // so far none do — see spec/PROTOTYPES.md §5, "One markup, many reveals".
 
 import {
-  NOW, HOME, TAGS, dayLabel, dayData,
+  NOW, HOME, TAGS, BACKLOG, QUOTES, dayLabel, dayData,
   weekDays, weekLabel, monthWeeks, monthLabel,
 } from '../data.js';
 import {
   el, AppShell, Greeting, QuoteBlock, SectionHeader,
   BacklogLink, TaskList, CalendarHeader, AllDayStrip, HourGrid, FloatingPill,
   WeekGrid, MonthGrid, SettingsScreen, TagsScreen, TagEditor,
+  BacklogScreen, DataScreen, QuotesScreen,
 } from './components.js';
 
 export function HomeScreen() {
@@ -201,3 +202,17 @@ export function TagEditPage() {
 SCREENS.settings = { label: 'Settings', round: 7, build: SettingsPage };
 SCREENS.tags = { label: 'Tags', round: 7, build: TagsPage };
 SCREENS.tagedit = { label: 'Tag editor', round: 7, build: TagEditPage };
+
+export function BacklogPage() {
+  return AppShell({ screen: el('div', 'backlog-screen', BacklogScreen(BACKLOG)), tab: 'home' });
+}
+export function DataPage() {
+  return AppShell({ screen: el('div', 'data-screen', DataScreen()), tab: 'settings' });
+}
+export function QuotesPage() {
+  return AppShell({ screen: el('div', 'quotes-screen', QuotesScreen(QUOTES)), tab: 'settings' });
+}
+
+SCREENS.backlog = { label: 'Backlog', round: 9, build: BacklogPage };
+SCREENS.data = { label: 'Export/import', round: 9, build: DataPage };
+SCREENS.quotes = { label: 'Quotations', round: 9, build: QuotesPage };

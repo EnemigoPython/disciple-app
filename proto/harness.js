@@ -9,19 +9,20 @@ import { cue } from './shared/audio.js';
 
 const GROUPS = [
   {
-    label: '8 · the merged feel — timing only',
-    screens: ['home', 'day', 'week', 'month', 'settings', 'tags', 'tagedit'],
+    label: '9 · backlog, export/import, quotations',
+    screens: ['home', 'day', 'week', 'month', 'backlog', 'settings', 'tags', 'tagedit', 'data', 'quotes'],
     items: [
-      { id: 'j1', dir: 'j1-together',  name: 'Together',   note: 'Both at once, full size',  cue: 'streak' },
-      { id: 'j2', dir: 'j2-sequence',  name: 'Sequence',   note: 'Streak follows by 150ms',  cue: 'streak' },
-      { id: 'j3', dir: 'j3-restrained', name: 'Restrained', note: 'Smaller, quicker, staggered', cue: 'streak' },
+      { id: 'k1', dir: 'k1-tap',   name: 'Tap',    note: 'Row opens the editor', cue: 'streak' },
+      { id: 'k2', dir: 'k2-chips', name: 'Chips',  note: 'Today / Tomorrow on each row', cue: 'streak' },
+      { id: 'k3', dir: 'k3-swipe', name: 'Swipe',  note: 'Actions behind a swipe', cue: 'streak' },
+      { id: 'k4', dir: 'k4-strip', name: 'Strip',  note: 'Drag onto a day', cue: 'streak' },
     ],
   },
   {
-    label: 'settled · rounds 1-6',
-    screens: ['home', 'day', 'week', 'month'],
+    label: 'settled · rounds 1-8',
+    screens: ['home', 'day', 'week', 'month', 'settings', 'tags', 'tagedit'],
     items: [
-      { id: 'settled', dir: 'settled', name: 'Current', note: 'No completion feel' },
+      { id: 'settled', dir: 'settled', name: 'Current', note: 'Everything locked' },
     ],
   },
 ];
@@ -144,12 +145,22 @@ function setUpPaging() {
 
 const NAV_TO_SCREEN = { home: 'home', calendar: 'day', settings: 'settings' };
 
+/* Home's quiet count line leads to the backlog, and the backlog's rows lead
+ * back into the editor like any other task. */
+root.addEventListener('click', (e) => {
+  if (!e.target.closest('.backlog-link')) return;
+  if (!screensFor(PROTOTYPES[state.p]).includes('backlog')) return;
+  state.s = 'backlog'; render(); nudge();
+});
+
 /* Settings rows that lead somewhere, and the way back. */
 root.addEventListener('click', (e) => {
   const go = e.target.closest('[data-goto]');
-  if (go && ['tags', 'quotes'].includes(go.dataset.goto)) {
-    if (!screensFor(PROTOTYPES[state.p]).includes('tags')) return;
-    state.s = 'tags'; render(); nudge(); return;
+  if (go) {
+    const dest = { tags: 'tags', quotes: 'quotes', export: 'data', import: 'data', update: 'data' }[go.dataset.goto];
+    if (dest && screensFor(PROTOTYPES[state.p]).includes(dest)) {
+      state.s = dest; render(); nudge(); return;
+    }
   }
   if (e.target.closest('.tags__back')) { state.s = 'settings'; render(); nudge(); return; }
   if (e.target.closest('.tags__item, [data-tag-new]')) { state.s = 'tagedit'; render(); nudge(); return; }
@@ -293,7 +304,7 @@ root.addEventListener('click', (e) => {
   const create = e.target.closest('[data-create]');
   if (create) return openEditor({ mode: editorMode(), anchor: create });
 
-  const node = e.target.closest('.task-row, .time-block, .week__block');
+  const node = e.target.closest('.task-row, .time-block, .week__block, .backlog__item');
   if (node && node.__task) return openEditor({ task: node.__task, mode: editorMode(), anchor: node });
 
   // Empty space in the hour grid: the slot already knows when, which is most

@@ -661,7 +661,7 @@ export function SettingsScreen() {
       row('Import', chev.cloneNode(true), 'import'),
       row('Check for updates', chev.cloneNode(true), 'update')),
 
-    el('p', 'set__foot', 'Disciple · everything stays on this device'));
+    el('p', 'set__foot', 'Disciple · 0.1.0'));
 }
 
 /* ----------------------------------------------------------- tag manager - */
@@ -736,4 +736,141 @@ export function TagEditor(tag) {
 
   ed.style.setProperty('--tag-color', colour);
   return ed;
+}
+
+/* ------------------------------------------------------------ backlog --- */
+/* A backlog row carries everything a variant might use to schedule it:
+ * quick chips, swipe-revealed actions, and the row itself as a tap target.
+ * Each stylesheet shows only the affordance it is arguing for. */
+
+export function BacklogScreen(items) {
+  return el('div', 'backlog',
+    el('header', 'backlog__head',
+      el('h1', 'backlog__title', 'Backlog'),
+      el('p', 'backlog__sub', items.length + ' unscheduled')),
+
+    el('div', 'backlog__strip',
+      ...['Today', 'Tomorrow', 'Sat', 'Sun', 'Mon', 'Tue'].map((d, i) => {
+        const b = el('button', 'backlog__strip-day', d);
+        b.type = 'button';
+        b.dataset.drop = String(i);
+        return b;
+      })),
+
+    el('ul', 'backlog__list',
+      ...items.map((t) => {
+        const li = el('li', 'backlog__item');
+        li.dataset.taskId = t.id;
+        li.__task = t;
+        if (t.tags.length) li.style.setProperty('--tag-color', t.tags[0].color);
+
+        li.append(
+          el('span', 'backlog__bar'),
+          el('span', 'backlog__body',
+            el('span', 'backlog__name', t.title),
+            el('span', 'backlog__meta',
+              el('span', 'backlog__tags', t.tags.map((tag) => TagToken(tag))),
+              t.lengthMin ? el('span', 'backlog__len', formatDuration(t.lengthMin)) : '',
+              el('span', 'backlog__age', t.age))),
+          el('span', 'backlog__quick',
+            ...['Today', 'Tomorrow', 'Pick'].map((l) => {
+              const b = el('button', 'backlog__chip', l);
+              b.type = 'button';
+              b.dataset.sched = l;
+              return b;
+            })),
+          el('span', 'backlog__actions',
+            mkBtn('backlog__action', 'Schedule'),
+            mkBtn('backlog__action is-danger', 'Delete'))
+        );
+        return li;
+      })));
+}
+
+function mkBtn(cls, text, data) {
+  const b = el('button', cls, text);
+  b.type = 'button';
+  if (data) Object.assign(b.dataset, data);
+  return b;
+}
+
+/* ------------------------------------------------------ import/export --- */
+
+export function DataScreen() {
+  return el('div', 'data',
+    el('header', 'data__head',
+      el('button', 'tags__back', '< Settings'),
+      el('h1', 'tags__title', 'Export & import')),
+
+    el('section', 'data__block',
+      el('h2', 'data__label', 'Export'),
+      el('p', 'data__note',
+        'A single JSON file. Keep it anywhere — it is the only copy that ever leaves this phone.'),
+      el('div', 'data__opt',
+        el('span', 'data__opt-label', 'Include history'),
+        (() => {
+          const b = el('button', 'editor__toggle is-on', el('span', 'editor__knob'));
+          b.type = 'button';
+          b.dataset.k = 'history';
+          return b;
+        })()),
+      el('p', 'data__hint',
+        'Off: rules, tags and quotes only — no record of what was done.'),
+      mkBtn('data__btn', 'Export disciple-2026-12-16.json', { act: 'export' })),
+
+    el('section', 'data__block data__block--import',
+      el('h2', 'data__label', 'Import'),
+      el('p', 'data__note',
+        'Importing REPLACES everything on this device. There is no merge.'),
+
+      /* The point of contention: how much is shown before the destructive
+       * button is reachable. Variants show, hide or stage this block. */
+      el('div', 'data__summary',
+        el('h3', 'data__summary-label', 'This file contains'),
+        el('ul', 'data__summary-list',
+          el('li', '', '41 tasks, 12 of them recurring'),
+          el('li', '', '6 tags'),
+          el('li', '', '5 quotations'),
+          el('li', '', '1,284 completions since March')),
+        el('h3', 'data__summary-label is-warn', 'Replacing'),
+        el('ul', 'data__summary-list is-warn',
+          el('li', '', '38 tasks on this device'),
+          el('li', '', '1,106 completions'))),
+
+      mkBtn('data__btn', 'Choose a file', { act: 'choose' }),
+      mkBtn('data__btn is-danger', 'Replace everything', { act: 'import' }),
+      el('p', 'data__hint',
+        'A file that fails its checks is refused before anything is written.')),
+
+    el('section', 'data__block',
+      el('h2', 'data__label', 'Updates'),
+      el('p', 'data__note', 'Version 0.1.0, last checked today'),
+      mkBtn('data__btn', 'Check for updates', { act: 'update' })));
+}
+
+/* --------------------------------------------------------- quotations --- */
+
+export function QuotesScreen(quotes) {
+  return el('div', 'quotes',
+    el('header', 'quotes__head',
+      el('button', 'tags__back', '< Settings'),
+      el('h1', 'tags__title', 'Quotations'),
+      el('p', 'quotes__sub', 'One shows on Home each day, picked from the date.')),
+
+    el('ul', 'quotes__list',
+      ...quotes.map((q) => {
+        const li = el('li', 'quotes__item');
+        li.dataset.quote = q.id;
+        li.append(
+          el('blockquote', 'quotes__text', q.text),
+          el('span', 'quotes__by', q.author || 'Unattributed'),
+          el('span', 'quotes__actions',
+            mkBtn('quotes__action', 'Edit'),
+            /* The last quotation cannot be deleted: the store keeps at least
+             * one so Home always has something to show (change-2). */
+            mkBtn('quotes__action is-danger' + (quotes.length === 1 ? ' is-locked' : ''), 'Delete')));
+        return li;
+      })),
+
+    mkBtn('quotes__new', '+  Add a quotation'));
 }

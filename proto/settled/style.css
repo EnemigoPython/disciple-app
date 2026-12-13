@@ -1,8 +1,7 @@
-@import url('../shared/editor.css');
+@import url('../shared/feel.css');
 
-/* THE SETTLED DESIGN — everything locked through round 6.
+/* THE SETTLED DESIGN — everything locked through round 8.
  *
- * Not a variant: this is what the app looks like right now, with no open
- * questions in it. editor.css pulls in week-month.css, which pulls in
- * day.css, which pulls in components.css — so this one import carries Home,
- * Day, Week, Month and the task editor. */
+ * feel.css pulls in settings-tags.css -> editor.css -> week-month.css ->
+ * day.css -> components.css, so this one import carries Home, the calendar,
+ * the editor, Settings, the tag manager, and how completion feels. */

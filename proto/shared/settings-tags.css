@@ -67,7 +67,7 @@
 .set__foot {
   margin-top: 30px;
   font-size: 11px;
-  color: var(--faint);
+  color: var(--text);
   text-align: center;
 }
 
