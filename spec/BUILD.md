@@ -93,7 +93,7 @@ Each phase ends green and leaves the app runnable.
 | **5** | **Editor** — the biggest view | Create, edit, scope, delete, every control real |
 | **6** | **Day**, then **Week**, **Month** | The anchor and paging behave per §3 of the reference |
 | **7** | Backlog, Settings, Tags, Tag editor, Quotations | Tag delete confirms with a real count |
-| **8** | Export / Import, service worker, `sw.js` file list | A file round-trips; the update check works |
+| **8** | Export / Import, service worker, `sw.js` file list | A file round-trips; a bumped `CACHE` lands on the next launch |
 | **9** | Full browser pass (§4), then delete `proto/` | Every flow matches the prototype |
 
 Editor before calendar because every other screen opens it; getting it wrong
@@ -153,3 +153,44 @@ survives a reload; it looks like the prototype side by side.
   would mean rebuilding from screenshots. The review build currently served
   at `/` gets replaced by v1 in phase 3, so the prototype moves to
   `/proto/` only.
+
+---
+
+## 6. Questions asked before the build
+
+`BUILD-PREP.md` required these to be asked and documented before autonomous
+work began. Asked 2026-12-13; answers below are the brief.
+
+### 1. Backlog order — the prototype and SPEC disagreed
+
+**Oldest first.** The prototype was right and `SPEC.md` §6.2 is amended by
+**change-10**. The age column is the only thing on that screen arguing for
+action, so the item that has been avoided longest sits at the top.
+
+### 2. What a fresh install starts with
+
+**One tag — `General`, grey** — plus the seeded quotation that change-2
+already requires. Not the prototype's six placeholder tags. Logged as
+**change-12**. `General` is an ordinary tag: deletable, renameable.
+
+### 3. Best streak
+
+**Derive it, show it nowhere.** `bestStreak` is computed and exported per
+`SPEC.md` §3.6, but no screen surfaces it in v1 — where it goes is a later
+build's decision. It must be derived now because a streak that has already
+passed cannot be recovered later.
+
+### 4. Updates
+
+**Dropped as a feature.** `Check for updates` is removed from Settings; the
+service worker activates a new version immediately, so bumping `CACHE` *is*
+the update. The footer version number stays and is the only version UI. Logged
+as **change-11**, which closes the question `SPEC.md` §11 left open.
+
+### Nothing else is blocking
+
+Everything else the build needs is settled in `SPEC.md`, the twelve change-log
+entries, `PROTOTYPES.md` and the promoted stylesheets. Where those are silent
+on something small — how a tag's task count treats completed occurrences, how
+far back an overdue one-off keeps showing — I will decide it, implement it, and
+note it here rather than stop.

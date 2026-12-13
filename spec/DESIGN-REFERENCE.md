@@ -111,8 +111,10 @@ containing it, Month the month containing it.
   tickbox is ticked.
 
 ### Backlog · Settings · Tags · Tag editor · Export · Import · Quotations
-- Backlog: a row is a row; tapping opens the editor. No chips, swipe or drag.
-- Settings: 7 rows, 3 groups (Feedback / Manage / Data). Week start, time
+- Backlog: **oldest first** (change-10) — the age is the argument. A row is a
+  row; tapping opens the editor. No chips, swipe or drag.
+- Settings: 6 rows, 3 groups (Feedback / Manage / Data). No update row; the
+  footer version is the only version UI (change-11). Week start, time
   format and default view are **fixed**, not settings.
 - Tag editor: name, 10 colours, 40 glyphs in 4 groups, 5-across grid.
 - Export / Import: two screens, **no explanatory copy at all**.
@@ -172,14 +174,14 @@ These are **not** design decisions. v1 must do them properly.
 | Frozen clock (Wed 16 Dec 2026, 18:42) | Use the real date and time |
 | Two alternating days of data | Real store, real occurrences |
 | Date picker is December-only, `‹ ›` inert | Navigate months |
-| Streak values are literals | Derive from completion history |
+| Streak values are literals | Derive from history. `bestStreak` is derived but shown nowhere yet |
 | Tag "3 tasks" counts are `name.length % 5` | Count real usage |
 | Import file summary | Read a real file (or stay bare — change-8) |
 | `47 occurrences` in the delete copy | Count real occurrences |
 | Overlap clustering uses **scheduled** extent | Cluster on **displayed** extent |
 | Tag editor Delete has no confirm | Confirm, naming affected task count (§6.6) |
 | Quotation Edit/Add open nothing | A real form |
-| `Check for updates` reports "Up to date" | Actually check |
+| Six placeholder tags | Seed exactly one, `General`, grey (change-12) |
 
 ---
 
