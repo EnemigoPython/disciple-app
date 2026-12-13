@@ -160,6 +160,21 @@ const CONCEPTS = [
       <path class="mark stroked" d="M212 124 A132 132 0 0 1 212 388" stroke-width="48"
             stroke-dasharray="36.96 17" stroke-linecap="butt"/>`,
   },
+
+  /* The spine runs the full vertical extent of the arc rather than stopping
+     at the arc's centreline. The arc's endpoint is the CENTRE of its butt
+     cap, so its outer edge sits half a stroke - 24px - beyond; the spine now
+     starts and ends on that same line. Top edges flush at y=100, bottom at
+     y=412, and the bounding box is unchanged. */
+  {
+    id: 'aligned',
+    name: 'Solid spine, finer curve, aligned',
+    idea: 'The spine now runs the full height of the curve, so the flat top of the stem and the apex of the first fragment sit on one line.',
+    svg: `
+      <path class="mark stroked" d="M168 100 V412" stroke-width="48" stroke-linecap="butt"/>
+      <path class="mark stroked" d="M212 124 A132 132 0 0 1 212 388" stroke-width="48"
+            stroke-dasharray="36.96 17" stroke-linecap="butt"/>`,
+  },
 ];
 
 /* ?only=a,b narrows the sheet to a shortlist, for comparing a few side by
