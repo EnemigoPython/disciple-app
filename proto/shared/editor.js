@@ -9,7 +9,7 @@
 // Everything is a superset: the sentence form, the panels and the typed
 // inputs all render, and a stylesheet shows the ones its approach uses.
 
-import { el, TagIcon, CheckIcon, formatDuration } from './components.js';
+import { el, TagIcon, CheckIcon, StreakBadge, formatDuration } from './components.js';
 import { TAGS } from '../data.js';
 import { cue } from './audio.js';
 
@@ -257,11 +257,16 @@ function buildEditor(draft, { isNew, recurring }) {
         real.style.setProperty('--tag-color', t.color);
         return real;
       }))),
-    field('streak', 'Track streak', (() => {
-      const b = el('button', `editor__toggle${draft.streakOn ? ' is-on' : ''}`, el('span', 'editor__knob'));
-      b.type = 'button'; b.dataset.k = 'streakOn';
-      return b;
-    })()),
+    /* The streak is the reason the toggle exists, so it is shown beside
+      * it rather than left to be discovered on Home. It also gives the
+      * editor's tickbox something to visibly move. */
+    field('streak', 'Track streak',
+      (() => {
+        const b = el('button', `editor__toggle${draft.streakOn ? ' is-on' : ''}`, el('span', 'editor__knob'));
+        b.type = 'button'; b.dataset.k = 'streakOn';
+        return b;
+      })(),
+      StreakBadge({ count: draft.streakCount })),
     field('location', 'Location', Object.assign(el('input', 'editor__input'), {
       type: 'text', placeholder: 'Where', value: draft.location || '',
     })),
@@ -290,6 +295,7 @@ function buildEditor(draft, { isNew, recurring }) {
   );
   if (draft.title) ed.classList.add('has-title');
   if (draft.done) ed.classList.add('is-done');
+  if (draft.streakOn) ed.classList.add('is-tracking');
   if (draft.repeat && draft.repeat !== 'none') ed.classList.add('is-repeating');
   ed.dataset.freq = draft.repeat || 'none';
   return ed;
@@ -309,6 +315,7 @@ const draftFrom = (task, prefill) => ({
   interval: 1,
   byWeekday: [],
   streakOn: task?.streak != null,
+  streakCount: task?.streak ?? 0,
   done: task?.state === 'done',
 });
 
@@ -607,7 +614,12 @@ function onClick(e) {
   if (tag) { tag.classList.toggle('is-on'); current.changed.add('tagIds'); return; }
 
   const toggle = t.closest('.editor__toggle');
-  if (toggle) { toggle.classList.toggle('is-on'); current.changed.add('streakOn'); return; }
+  if (toggle) {
+    toggle.classList.toggle('is-on');
+    ed.classList.toggle('is-tracking', toggle.classList.contains('is-on'));
+    current.changed.add('streakOn');
+    return;
+  }
 
   const scopeOpt = t.closest('.editor__scope-opt');
   if (scopeOpt) return setScope(ed, scopeOpt.dataset.scope);
@@ -619,12 +631,22 @@ function onClick(e) {
     current.draft.done = !current.draft.done;
     current.changed.add('done');
     ed.classList.toggle('is-done', current.draft.done);
+    const badge = ed.querySelector('.editor__field--streak .streak');
+    const count = ed.querySelector('.editor__field--streak .streak__count');
+
     if (current.draft.done) {
       ed.classList.remove('just-done');
       void ed.offsetWidth;
       ed.classList.add('just-done');
-      setTimeout(() => ed.classList.remove('just-done'), 900);
+      if (count) count.textContent = String(current.draft.streakCount + 1);
+      badge?.classList.add('just-up');
+      setTimeout(() => {
+        ed.classList.remove('just-done');
+        badge?.classList.remove('just-up');
+      }, 900);
       cue(document.documentElement.dataset.cue || 'quiet');
+    } else if (count) {
+      count.textContent = String(current.draft.streakCount);
     }
     return;
   }

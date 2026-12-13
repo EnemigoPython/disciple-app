@@ -1,0 +1,19 @@
+@import url('../shared/merge-feel.css');
+
+/* J3 — RESTRAINED
+ * The same choreography, dialled down: a smaller overshoot, a gentler
+ * swell, and everything roughly a third quicker.
+ *
+ * The argument from H1 that survived: this plays several hundred times a
+ * month, and the right size for something you see that often is smaller
+ * than the right size for something you are shown once in a demo.
+ *
+ * Keeps a slight stagger, because the ordering costs nothing. */
+
+:root {
+  --feel-pop:    300ms;
+  --feel-streak: 380ms;
+  --feel-delay:  90ms;
+  --feel-scale:  1.12;
+  --feel-swell:  1.16;
+}

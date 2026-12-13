@@ -1,0 +1,88 @@
+@import url('./settings-tags.css');
+
+/* ROUND 8 base — H2's checkbox married to H4's streak, with H4's sound.
+ *
+ * H2 made ticking feel like an action; H4 made it feel like it counted for
+ * something. They were never in competition — one animates the cause and
+ * the other the consequence — so the merge is the obvious thing and the
+ * only question left is TIMING: do the two land together, or does one
+ * follow the other, and how big should either be when you are going to see
+ * it several hundred times a month.
+ *
+ * The three variants vary only those numbers. Everything structural is here.
+ *
+ * Icon grid: H2's 5-across, which read best at 360px. */
+
+:root {
+  --feel-pop:    420ms;   /* the checkbox overshoot */
+  --feel-streak: 560ms;   /* the badge swell */
+  --feel-delay:  0ms;     /* how long the streak waits for the box */
+  --feel-scale:  1.22;    /* overshoot amount */
+  --feel-swell:  1.30;    /* badge swell amount */
+}
+
+/* --- the cause: the checkbox -------------------------------------------- */
+
+.task-row.just-done .task-row__check,
+.editor.just-done .editor__done {
+  animation: feel-pop var(--feel-pop) cubic-bezier(.22,1.4,.36,1);
+}
+
+.task-row.just-done .task-row__check-mark,
+.editor.just-done .editor__done-mark {
+  animation: feel-draw 300ms 90ms ease-out backwards;
+}
+
+.task-row.just-done { animation: feel-settle var(--feel-pop) ease-out; }
+
+@keyframes feel-pop {
+  0%   { transform: scale(1); }
+  40%  { transform: scale(var(--feel-scale)); }
+  100% { transform: scale(1); }
+}
+
+@keyframes feel-draw {
+  from { opacity: 0; transform: scale(.5); }
+  to   { opacity: 1; transform: scale(1); }
+}
+
+@keyframes feel-settle {
+  0%   { transform: translateY(-2px); }
+  100% { transform: translateY(0); }
+}
+
+/* --- the consequence: the streak ---------------------------------------- */
+
+.task-row.just-done .streak,
+.editor.just-done .editor__field--streak .streak {
+  animation: feel-swell var(--feel-streak) var(--feel-delay) cubic-bezier(.22,1.3,.36,1) backwards;
+}
+
+.streak.just-up .streak__count {
+  animation: feel-roll 420ms var(--feel-delay) cubic-bezier(.3,.9,.3,1) backwards;
+}
+
+.streak.just-up .streak__mark {
+  animation: feel-flare var(--feel-streak) var(--feel-delay) ease-out backwards;
+}
+
+@keyframes feel-swell {
+  0%   { transform: scale(1); }
+  35%  { transform: scale(var(--feel-swell)); }
+  100% { transform: scale(1); }
+}
+
+@keyframes feel-roll {
+  from { transform: translateY(8px); opacity: 0; }
+  to   { transform: translateY(0); opacity: 1; }
+}
+
+@keyframes feel-flare {
+  0%   { filter: brightness(1); }
+  30%  { filter: brightness(2.1); }
+  100% { filter: brightness(1); }
+}
+
+/* H2's grid, which read best at 360. */
+.tagedit__grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; }
+.tagedit__icon svg { width: 21px; height: 21px; }

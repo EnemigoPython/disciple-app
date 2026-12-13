@@ -642,12 +642,9 @@ export function SettingsScreen() {
   return el('div', 'set',
     el('h1', 'set__title', 'Settings'),
 
-    el('section', 'set__group',
-      el('h2', 'set__group-label', 'Calendar'),
-      row('Week starts', seg(['Mon', 'Sun'], 'Mon')),
-      row('Time format', seg(['24h', '12h'], '24h')),
-      row('Opens on', seg(['Day', 'Week', 'Month'], 'Day'))),
-
+    /* No Calendar group. Week start, time format and default view are
+     * fixed at Monday, 24h and Day — settings nobody will ever move are
+     * just a longer screen. See change-7. */
     el('section', 'set__group',
       el('h2', 'set__group-label', 'Feedback'),
       row('Sound', toggle(true)),

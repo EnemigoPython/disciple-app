@@ -836,3 +836,11 @@
 }
 
 .editor.is-done .editor__title { color: var(--dim); text-decoration: line-through; }
+
+
+/* --- the streak, beside its toggle -------------------------------------- */
+/* Only meaningful while tracking is on, so it appears with the switch. */
+
+.editor__field--streak .editor__control { display: flex; align-items: center; gap: 12px; }
+.editor__field--streak .streak { display: none; }
+.editor.is-tracking .editor__field--streak .streak { display: inline-flex; }

@@ -9,14 +9,12 @@ import { cue } from './shared/audio.js';
 
 const GROUPS = [
   {
-    label: '7 · completion feel + the icon picker',
+    label: '8 · the merged feel — timing only',
     screens: ['home', 'day', 'week', 'month', 'settings', 'tags', 'tagedit'],
     items: [
-      { id: 'h1', dir: 'h1-quiet',  name: 'Quiet',  note: 'No animation · soft tick',   cue: 'quiet' },
-      { id: 'h2', dir: 'h2-spring', name: 'Spring', note: 'Pop and settle · two notes', cue: 'spring' },
-      { id: 'h3', dir: 'h3-sweep',  name: 'Sweep',  note: 'Colour crosses the row',     cue: 'sweep' },
-      { id: 'h4', dir: 'h4-streak', name: 'Streak', note: 'The number is the event',    cue: 'streak' },
-      { id: 'h5', dir: 'h5-deep',   name: 'Deep',   note: 'Slow and weighty · low tone', cue: 'deep' },
+      { id: 'j1', dir: 'j1-together',  name: 'Together',   note: 'Both at once, full size',  cue: 'streak' },
+      { id: 'j2', dir: 'j2-sequence',  name: 'Sequence',   note: 'Streak follows by 150ms',  cue: 'streak' },
+      { id: 'j3', dir: 'j3-restrained', name: 'Restrained', note: 'Smaller, quicker, staggered', cue: 'streak' },
     ],
   },
   {
