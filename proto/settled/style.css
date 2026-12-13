@@ -1,7 +1,14 @@
-@import url('../shared/feel.css');
+@import url('../shared/last-screens.css');
 
-/* THE SETTLED DESIGN — everything locked through round 8.
+/* THE SETTLED DESIGN — every screen, every decision, rounds 1 to 9.
  *
- * feel.css pulls in settings-tags.css -> editor.css -> week-month.css ->
- * day.css -> components.css, so this one import carries Home, the calendar,
- * the editor, Settings, the tag manager, and how completion feels. */
+ * One import pulls the whole chain:
+ *   last-screens.css  backlog, export, import, quotations
+ *   feel.css          how completing a task looks and sounds
+ *   settings-tags.css settings, the tag manager, the tag editor
+ *   editor.css        the task editor
+ *   week-month.css    the week and month views
+ *   day.css           the day view
+ *   components.css    Home, and the tokens everything else reads
+ *
+ * There is nothing left in proto/ that is still a question. */

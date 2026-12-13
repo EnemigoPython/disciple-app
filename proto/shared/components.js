@@ -659,7 +659,7 @@ export function SettingsScreen() {
       el('h2', 'set__group-label', 'Data'),
       row('Export', chev.cloneNode(true), 'export'),
       row('Import', chev.cloneNode(true), 'import'),
-      row('Check for updates', chev.cloneNode(true), 'update')),
+      row('Check for updates', el('span', 'set__act', 'Up to date'))),
 
     el('p', 'set__foot', 'Disciple · 0.1.0'));
 }
@@ -739,23 +739,15 @@ export function TagEditor(tag) {
 }
 
 /* ------------------------------------------------------------ backlog --- */
-/* A backlog row carries everything a variant might use to schedule it:
- * quick chips, swipe-revealed actions, and the row itself as a tap target.
- * Each stylesheet shows only the affordance it is arguing for. */
+/* A backlog row is just a row. Tapping it opens the editor, which already
+ * knows how to set a date — the chips, swipe actions and drop strip that
+ * round 9 tried were each a second way to do that, and each lost. */
 
 export function BacklogScreen(items) {
   return el('div', 'backlog',
     el('header', 'backlog__head',
       el('h1', 'backlog__title', 'Backlog'),
       el('p', 'backlog__sub', items.length + ' unscheduled')),
-
-    el('div', 'backlog__strip',
-      ...['Today', 'Tomorrow', 'Sat', 'Sun', 'Mon', 'Tue'].map((d, i) => {
-        const b = el('button', 'backlog__strip-day', d);
-        b.type = 'button';
-        b.dataset.drop = String(i);
-        return b;
-      })),
 
     el('ul', 'backlog__list',
       ...items.map((t) => {
@@ -771,17 +763,7 @@ export function BacklogScreen(items) {
             el('span', 'backlog__meta',
               el('span', 'backlog__tags', t.tags.map((tag) => TagToken(tag))),
               t.lengthMin ? el('span', 'backlog__len', formatDuration(t.lengthMin)) : '',
-              el('span', 'backlog__age', t.age))),
-          el('span', 'backlog__quick',
-            ...['Today', 'Tomorrow', 'Pick'].map((l) => {
-              const b = el('button', 'backlog__chip', l);
-              b.type = 'button';
-              b.dataset.sched = l;
-              return b;
-            })),
-          el('span', 'backlog__actions',
-            mkBtn('backlog__action', 'Schedule'),
-            mkBtn('backlog__action is-danger', 'Delete'))
+              el('span', 'backlog__age', t.age)))
         );
         return li;
       })));
@@ -794,58 +776,47 @@ function mkBtn(cls, text, data) {
   return b;
 }
 
-/* ------------------------------------------------------ import/export --- */
+/* ------------------------------------------------------ export, import --- */
+/* Two screens, because they are two buttons doing two unrelated things —
+ * one writes a file, the other destroys what is here.
+ *
+ * Stripped to the controls themselves. No explanatory copy and no warnings:
+ * the labels say what the buttons do, and anything beyond that is text to
+ * read every time to learn something you knew the first time. */
 
-export function DataScreen() {
-  return el('div', 'data',
-    el('header', 'data__head',
+export function ExportScreen() {
+  return el('div', 'io',
+    el('header', 'io__head',
       el('button', 'tags__back', '< Settings'),
-      el('h1', 'tags__title', 'Export & import')),
+      el('h1', 'tags__title', 'Export')),
 
-    el('section', 'data__block',
-      el('h2', 'data__label', 'Export'),
-      el('p', 'data__note',
-        'A single JSON file. Keep it anywhere — it is the only copy that ever leaves this phone.'),
-      el('div', 'data__opt',
-        el('span', 'data__opt-label', 'Include history'),
-        (() => {
-          const b = el('button', 'editor__toggle is-on', el('span', 'editor__knob'));
-          b.type = 'button';
-          b.dataset.k = 'history';
-          return b;
-        })()),
-      el('p', 'data__hint',
-        'Off: rules, tags and quotes only — no record of what was done.'),
-      mkBtn('data__btn', 'Export disciple-2026-12-16.json', { act: 'export' })),
+    el('div', 'io__row',
+      el('span', 'io__label', 'Include history'),
+      (() => {
+        const b = el('button', 'editor__toggle is-on', el('span', 'editor__knob'));
+        b.type = 'button';
+        b.dataset.k = 'history';
+        return b;
+      })()),
 
-    el('section', 'data__block data__block--import',
-      el('h2', 'data__label', 'Import'),
-      el('p', 'data__note',
-        'Importing REPLACES everything on this device. There is no merge.'),
+    mkBtn('io__btn', 'disciple-2026-12-16.json', { act: 'export' }));
+}
 
-      /* The point of contention: how much is shown before the destructive
-       * button is reachable. Variants show, hide or stage this block. */
-      el('div', 'data__summary',
-        el('h3', 'data__summary-label', 'This file contains'),
-        el('ul', 'data__summary-list',
-          el('li', '', '41 tasks, 12 of them recurring'),
-          el('li', '', '6 tags'),
-          el('li', '', '5 quotations'),
-          el('li', '', '1,284 completions since March')),
-        el('h3', 'data__summary-label is-warn', 'Replacing'),
-        el('ul', 'data__summary-list is-warn',
-          el('li', '', '38 tasks on this device'),
-          el('li', '', '1,106 completions'))),
+export function ImportScreen() {
+  /* Two steps, not as a safety gate but because that is the shape of the
+   * task: you cannot import until you have picked something. The file's
+   * name is the only confirmation that you picked the right one. */
+  const scr = el('div', 'io io--import',
+    el('header', 'io__head',
+      el('button', 'tags__back', '< Settings'),
+      el('h1', 'tags__title', 'Import')),
 
-      mkBtn('data__btn', 'Choose a file', { act: 'choose' }),
-      mkBtn('data__btn is-danger', 'Replace everything', { act: 'import' }),
-      el('p', 'data__hint',
-        'A file that fails its checks is refused before anything is written.')),
+    mkBtn('io__btn', 'Choose a file', { act: 'choose' }),
+    el('div', 'io__chosen',
+      el('span', 'io__file', 'disciple-2026-11-02.json'),
+      mkBtn('io__btn is-danger', 'Replace everything', { act: 'import' })));
 
-    el('section', 'data__block',
-      el('h2', 'data__label', 'Updates'),
-      el('p', 'data__note', 'Version 0.1.0, last checked today'),
-      mkBtn('data__btn', 'Check for updates', { act: 'update' })));
+  return scr;
 }
 
 /* --------------------------------------------------------- quotations --- */

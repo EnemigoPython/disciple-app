@@ -9,20 +9,10 @@ import { cue } from './shared/audio.js';
 
 const GROUPS = [
   {
-    label: '9 · backlog, export/import, quotations',
-    screens: ['home', 'day', 'week', 'month', 'backlog', 'settings', 'tags', 'tagedit', 'data', 'quotes'],
+    label: 'settled · the whole app',
+    screens: ['home', 'day', 'week', 'month', 'backlog', 'settings', 'tags', 'tagedit', 'export', 'import', 'quotes'],
     items: [
-      { id: 'k1', dir: 'k1-tap',   name: 'Tap',    note: 'Row opens the editor', cue: 'streak' },
-      { id: 'k2', dir: 'k2-chips', name: 'Chips',  note: 'Today / Tomorrow on each row', cue: 'streak' },
-      { id: 'k3', dir: 'k3-swipe', name: 'Swipe',  note: 'Actions behind a swipe', cue: 'streak' },
-      { id: 'k4', dir: 'k4-strip', name: 'Strip',  note: 'Drag onto a day', cue: 'streak' },
-    ],
-  },
-  {
-    label: 'settled · rounds 1-8',
-    screens: ['home', 'day', 'week', 'month', 'settings', 'tags', 'tagedit'],
-    items: [
-      { id: 'settled', dir: 'settled', name: 'Current', note: 'Everything locked' },
+      { id: 'settled', dir: 'settled', name: 'Disciple', note: 'Rounds 1-9, nothing open', cue: 'streak' },
     ],
   },
 ];
@@ -157,7 +147,7 @@ root.addEventListener('click', (e) => {
 root.addEventListener('click', (e) => {
   const go = e.target.closest('[data-goto]');
   if (go) {
-    const dest = { tags: 'tags', quotes: 'quotes', export: 'data', import: 'data', update: 'data' }[go.dataset.goto];
+    const dest = { tags: 'tags', quotes: 'quotes', export: 'export', import: 'import' }[go.dataset.goto];
     if (dest && screensFor(PROTOTYPES[state.p]).includes(dest)) {
       state.s = dest; render(); nudge(); return;
     }
@@ -165,6 +155,12 @@ root.addEventListener('click', (e) => {
   if (e.target.closest('.tags__back')) { state.s = 'settings'; render(); nudge(); return; }
   if (e.target.closest('.tags__item, [data-tag-new]')) { state.s = 'tagedit'; render(); nudge(); return; }
   if (e.target.closest('[data-action^="tag-"]')) { state.s = 'tags'; render(); nudge(); return; }
+
+  // Picking a file reveals the import button; it is a step, not a gate.
+  if (e.target.closest('[data-act="choose"]')) {
+    root.querySelector('.io--import')?.classList.add('has-file');
+    return;
+  }
 });
 
 // The floating D | W | M pill switches between the three calendar views.

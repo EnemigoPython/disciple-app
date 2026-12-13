@@ -724,3 +724,49 @@ something was actually driven:
 
 **Promoted** to `shared/editor.css`. `proto/settled/` now carries Home, Day,
 Week, Month and the editor.
+
+### Rounds 7–9 — completion, tags, and the last screens            2026-12-13
+
+**Locked**
+
+- `completion` — H2's checkbox married to H4's streak, at J3's restrained
+  sizes: a small overshoot on the box, the streak following **90ms** later
+  so it reads as a consequence rather than a coincidence. The sound is a
+  warm two-note chime, synthesised at runtime per §9.
+- `no undo toast` — change-5.
+- `tags live in Settings only` — no inline creation from the editor. Inline
+  creation can only ever make half-configured tags (a name, a guessed colour,
+  a default icon) that you then have to go and finish, which is worse than
+  going to the manager in the first place.
+- `icon set` — forty monochrome glyphs in four groups, tinted by the tag's
+  colour; a 5-across grid, which read best at 360px.
+- `settings` — seven rows, three groups. Week start, time format and default
+  view are fixed, not settings (change-7). The footer carries a version.
+- `backlog` — a row is just a row; tapping it opens the editor. Quick chips,
+  swipe actions and a drag-to-day strip were each a second way to do what the
+  editor already does, justified only by saving taps on a rarely-visited
+  screen.
+- `export and import are separate screens` — two buttons doing two unrelated
+  things, one of which writes a file and the other destroys what is here.
+- `no explanatory copy on either` — the labels state what the buttons do.
+  Warnings, the file summary and "there is no merge" are all gone. On a
+  single-user app, text explaining a button you pressed on purpose is read
+  once and skipped forever after.
+- `quotations` — list, edit, delete, add; the last one cannot be deleted
+  (change-2), and its control reads as unavailable rather than failing.
+- `bottom bar` — Home · Calendar · + · Settings, unchanged. The backlog is
+  reached from Home's count line, not a tab.
+
+**Still open**
+
+- Import has **no confirmation of any kind**. It is the only irreversible
+  action in the app and a mis-tap on "Replace everything" destroys
+  everything, with the export file as the only recovery. This is a
+  deliberate choice, recorded here so it is a choice rather than an
+  oversight.
+- Haptics and the day's-last-task moment (`SPEC.md` §6.1, §9) were put out of
+  scope and have never been built.
+
+**Promoted** to `shared/feel.css`, `shared/settings-tags.css` and
+`shared/last-screens.css`. **`proto/settled/` is now the whole app and
+nothing in `proto/` is still a question** — step three is complete.
