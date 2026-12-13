@@ -1,0 +1,10 @@
+{
+  "name": "disciple",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "A todo app crossed with a planner. No runtime dependencies.",
+  "scripts": {
+    "test": "node --test"
+  }
+}

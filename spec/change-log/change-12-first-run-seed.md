@@ -18,8 +18,8 @@ A fresh store is seeded with **exactly one** tag:
 | | |
 |---|---|
 | `name` | `General` |
-| `color` | `#8b8490` — the same grey as `--tag-default` |
-| `icon` | the default glyph |
+| `color` | `#8a8a8a` — the grey swatch from the ten-colour palette |
+| `icon` | `star` — the prototype's own default for a new tag |
 
 Unlike the quotation, it is **not protected**: it can be renamed, recoloured
 or deleted like any other tag.
@@ -36,5 +36,6 @@ the first real category gets made by renaming it rather than by filling in
 an empty screen.
 
 Grey rather than a colour because `General` is the absence of a category, and
-colouring it would imply it was a choice. It is the same value an untagged
-task already uses.
+colouring it would imply it was a choice. It is the palette's own grey rather
+than `--tag-default`, so opening the tag editor shows a swatch selected
+instead of none.
