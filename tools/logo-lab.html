@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Disciple — logo directions</title>
+<style>
+  :root {
+    --ground: #111111;
+    --mark: #f2efe9;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    padding: 28px 32px 48px;
+    background: #1b1b1f;
+    color: #f2efe9;
+    font: 14px/1.5 system-ui, sans-serif;
+  }
+  h1 { font-size: 19px; font-weight: 600; margin: 0 0 4px; letter-spacing: .01em; }
+  .sub { color: #9a948e; margin: 0 0 26px; font-size: 12.5px; }
+
+  .row {
+    display: grid;
+    grid-template-columns: 150px 1fr;
+    gap: 22px;
+    align-items: center;
+    padding: 20px 0;
+    border-top: 1px solid #2e2e34;
+  }
+  .meta h2 { font-size: 15px; margin: 0 0 3px; font-weight: 600; }
+  .meta p { margin: 0; font-size: 11.5px; color: #9a948e; line-height: 1.45; }
+  .tag {
+    display: inline-block; margin-bottom: 7px;
+    font-size: 10px; font-weight: 700; letter-spacing: .12em;
+    text-transform: uppercase; color: #6f6a65;
+  }
+
+  .shelf { display: flex; align-items: flex-end; gap: 20px; flex-wrap: wrap; }
+  .spec { text-align: center; }
+  .cap { margin-top: 6px; font-size: 10px; color: #6f6a65; letter-spacing: .06em; }
+
+  /* How it is actually seen: a rounded home-screen tile, and the circular
+     mask Android applies to a maskable icon. */
+  .tile   { border-radius: 22.3%; overflow: hidden; display: block; }
+  .circle { border-radius: 50%;   overflow: hidden; display: block; }
+  /* The mark takes its colour here rather than from a fill attribute, so
+     one rule inverts the whole sheet. A stroked mark keeps fill: none. */
+  svg .mark { fill: var(--mark); }
+  svg .mark.stroked { fill: none; stroke: var(--mark); }
+
+  .inverted svg rect.ground { fill: #ffffff; }
+  .inverted svg .mark { fill: #111111; }
+  .inverted svg .mark.stroked { fill: none; stroke: #111111; }
+</style>
+</head>
+<body>
+<h1>Disciple — five logo directions</h1>
+<p class="sub">Each shown at 512, at 192, and at 48 (the size it is on a home screen next to everything else).
+Last two columns: the Android circular mask, and the mark inverted on white.</p>
+
+<div id="sheet"></div>
+
+<script>
+/* Every mark lives in a 512 box on the app's own near-black, drawn in its
+   off-white. The manifest declares the 512 as "any maskable", so nothing
+   important goes outside the central 80% circle — that is what Android
+   crops to. */
+const CONCEPTS = [
+  {
+    id: 'column',
+    name: 'Column',
+    idea: 'Uprightness. The Stoic column the app already quotes from — structure holding something up.',
+    svg: `
+      <rect class="mark" x="128" y="116" width="256" height="44" rx="6"/>
+      <rect class="mark" x="204" y="160" width="104" height="192"/>
+      <rect class="mark" x="128" y="352" width="256" height="44" rx="6"/>`,
+  },
+  {
+    id: 'tally',
+    name: 'Tally',
+    idea: 'The count itself. Four strokes and the fifth across them — days kept, made literal.',
+    svg: `
+      <rect class="mark" x="152" y="168" width="30" height="176" rx="4"/>
+      <rect class="mark" x="210" y="168" width="30" height="176" rx="4"/>
+      <rect class="mark" x="268" y="168" width="30" height="176" rx="4"/>
+      <rect class="mark" x="326" y="168" width="30" height="176" rx="4"/>
+      <rect class="mark" x="128" y="241" width="256" height="30" rx="4"
+            transform="rotate(-21 256 256)"/>`,
+  },
+  {
+    id: 'plumb',
+    name: 'Plumb line',
+    idea: 'True, or not true. A plumb bob is the oldest test of whether a thing is straight.',
+    svg: `
+      <rect class="mark" x="178" y="112" width="156" height="30" rx="6"/>
+      <rect class="mark" x="243" y="142" width="26" height="140"/>
+      <path class="mark" d="M256 282 L318 350 L256 418 L194 350 Z"/>`,
+  },
+  {
+    id: 'spine',
+    name: 'D, on a spine',
+    idea: 'The letter you have now, but the stem is the spine from the Day screen — the part that carries the weight.',
+    svg: `
+      <rect class="mark" x="132" y="104" width="62" height="304" rx="8"/>
+      <path class="mark" d="M214 104 H262 a152 152 0 0 1 0 304 H214 v-56 h48 a96 96 0 0 0 0-192 h-48 Z"/>`,
+  },
+  {
+    id: 'ring',
+    name: 'Ring of days',
+    idea: 'A closed loop of equal days. No start, no finish, nothing missing.',
+    svg: `
+      <circle class="mark stroked" cx="256" cy="256" r="148"
+              stroke-width="46" stroke-dasharray="57.5 19.5" stroke-linecap="butt"/>`,
+  },
+];
+
+const markup = (c, size, cls) => `
+  <div class="spec">
+    <div class="${cls}" style="width:${size}px;height:${size}px">
+      <svg viewBox="0 0 512 512" width="${size}" height="${size}" xmlns="http://www.w3.org/2000/svg">
+        <rect class="ground" width="512" height="512" fill="#111111"/>
+        ${c.svg}
+      </svg>
+    </div>
+    <div class="cap">${size}</div>
+  </div>`;
+
+document.getElementById('sheet').innerHTML = CONCEPTS.map((c, i) => `
+  <div class="row">
+    <div class="meta">
+      <span class="tag">${i + 1}</span>
+      <h2>${c.name}</h2>
+      <p>${c.idea}</p>
+    </div>
+    <div class="shelf">
+      ${markup(c, 160, 'tile')}
+      ${markup(c, 92, 'tile')}
+      ${markup(c, 48, 'tile')}
+      ${markup(c, 92, 'circle')}
+      <div class="inverted">${markup(c, 92, 'tile')}</div>
+    </div>
+  </div>`).join('');
+
+/* Rasterise every concept at the two sizes the manifest asks for. Returned
+   as data URLs so they can be written to disk without a build step. */
+window.exportPngs = async (size) => {
+  const out = {};
+  for (const c of CONCEPTS) {
+    const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">` +
+      `<rect width="512" height="512" fill="#111111"/>` +
+      c.svg
+        .replace(/class="mark stroked"/g, 'fill="none" stroke="#f2efe9"')
+        .replace(/class="mark"/g, 'fill="#f2efe9"') +
+      `</svg>`;
+    const img = new Image();
+    img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
+    await img.decode();
+    const canvas = document.createElement('canvas');
+    canvas.width = canvas.height = size;
+    canvas.getContext('2d').drawImage(img, 0, 0, size, size);
+    out[c.id] = canvas.toDataURL('image/png');
+  }
+  return out;
+};
+
+/* Write every concept to design/logo/ at both manifest sizes, through the
+   dev server's save endpoint. */
+window.saveAll = async () => {
+  const written = [];
+  for (const size of [512, 192]) {
+    const pngs = await window.exportPngs(size);
+    for (const [id, dataUrl] of Object.entries(pngs)) {
+      const blob = await (await fetch(dataUrl)).blob();
+      const name = `design/logo/${id}-${size}.png`;
+      await fetch('/__save?path=' + encodeURIComponent(name), { method: 'POST', body: blob });
+      written.push(name);
+    }
+  }
+  /* And the source shapes, which are what we would actually ship. */
+  for (const c of CONCEPTS) {
+    const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+` +
+      `  <rect width="512" height="512" fill="#111111"/>
+ ` +
+      c.svg.replace(/class="mark stroked"/g, 'fill="none" stroke="#f2efe9"')
+           .replace(/class="mark"/g, 'fill="#f2efe9"') +
+      `
+</svg>
+`;
+    const name = `design/logo/${c.id}.svg`;
+    await fetch('/__save?path=' + encodeURIComponent(name), { method: 'POST', body: new Blob([svg], { type: 'image/svg+xml' }) });
+    written.push(name);
+  }
+  return written;
+};
+</script>
+</body>
+</html>

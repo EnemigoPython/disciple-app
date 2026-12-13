@@ -21,8 +21,28 @@ const TYPES = {
   '.svg': 'image/svg+xml',
 };
 
+/* Dev-only: let a page write a generated file straight to disk, so things
+ * like rasterised icons do not have to be carried back as data URLs.
+ * Confined to design/ under the repo, and this server never runs anywhere
+ * but a local machine. */
+function save(req, res, target) {
+  const dest = path.resolve(ROOT, target);
+  if (!dest.startsWith(path.join(ROOT, 'design'))) { res.writeHead(403).end('design/ only'); return; }
+  const chunks = [];
+  req.on('data', (c) => chunks.push(c));
+  req.on('end', () => {
+    fs.mkdirSync(path.dirname(dest), { recursive: true });
+    fs.writeFileSync(dest, Buffer.concat(chunks));
+    res.writeHead(200, { 'Content-Type': 'text/plain' }).end('saved ' + target);
+  });
+}
+
 http.createServer((req, res) => {
   const url = decodeURIComponent(req.url.split('?')[0]);
+  if (req.method === 'POST' && url === '/__save') {
+    const target = new URL(req.url, 'http://x').searchParams.get('path');
+    return save(req, res, target ?? '');
+  }
   let file = path.join(ROOT, url === '/' ? 'index.html' : url);
   if (!file.startsWith(ROOT)) { res.writeHead(403).end(); return; }
   if (fs.existsSync(file) && fs.statSync(file).isDirectory()) {
