@@ -14,5 +14,8 @@
  * is all a dial can comfortably offer, and nobody has ever set an alarm for
  * 07:23 on one. */
 
+/* The dial is the whole control — the common-times row above it was a
+ * second way to do the same job, and two answers to one question is worse
+ * than either alone. */
 .clock { display: block; }
-.picker--time .picker__common { margin-bottom: 14px; }
+.picker--time .picker__common { display: none; }

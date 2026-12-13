@@ -584,9 +584,19 @@
 .editor__field--length .length__range::-webkit-slider-thumb { width: 26px; height: 26px; }
 
 /* --- field order -------------------------------------------------------- */
-/* The fields are a flex column so a variant can reorder them without the
- * markup moving. */
-.editor__fields { display: none; }
+/* A flex column, so a variant can reorder the fields without the markup
+ * moving.
+ *
+ * ALWAYS OPEN — this is a full page and there is room, which is why the
+ * "More" expander is hidden further up. An earlier version of this rule hid
+ * the fields behind .is-expanded, carried over from when the editor was a
+ * bottom sheet. With the expander gone there was nothing left to set that
+ * class, so every field below date/time became unreachable. Do not
+ * reintroduce the collapse without bringing the expander back with it. */
+/* Both selectors, so the higher-specificity .is-expanded rule inherited from
+ * the sheet era cannot quietly swap this back to `block` and take the field
+ * ordering with it. */
+.editor__fields,
 .editor.is-expanded .editor__fields { display: flex; flex-direction: column; }
 
 /* --- time: the surfaces under test -------------------------------------- */
