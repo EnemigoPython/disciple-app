@@ -1,0 +1,13 @@
+/* ORDER B — scheduling first.
+ *   date/time · length · repeat · notes · location · tags · streak
+ *
+ * The argument: length and repeat belong with date and time, because they
+ * are all the same question — when does this happen and for how long. Notes
+ * and location are reference material you add once and rarely reopen. */
+
+.editor__field--length   { order: 1; }
+.editor__field--repeat   { order: 2; }
+.editor__field--notes    { order: 3; }
+.editor__field--location { order: 4; }
+.editor__field--tags     { order: 5; }
+.editor__field--streak   { order: 6; }

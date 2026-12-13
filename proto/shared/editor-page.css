@@ -545,3 +545,167 @@
 /* .editor__when now holds the chip row AND the panels, so it must stack —
  * as a flex row it laid the chips out as tall columns beside the calendar. */
 .editor__when { display: block; }
+
+/* ===================================================== round 6 locked =====
+ * Carried forward from round 5: F5's repeat controls, F4's length control,
+ * F1's date grid (already the base). Only the TIME control is still open. */
+
+/* --- repeat, from F5 ---------------------------------------------------- */
+/* The interval reads as a typed number rather than a pair of nudge buttons —
+ * "every 3 weeks" is one keystroke, not three taps. */
+
+.repeat__n {
+  min-width: 42px;
+  padding: 5px 8px;
+  border-radius: 7px;
+  background: color-mix(in srgb, var(--raised) 60%, transparent);
+  border: 1px solid color-mix(in srgb, var(--accent) 30%, transparent);
+  font-size: 16px;
+}
+
+/* A weekly rule always has at least one day. Trying to clear the last one
+ * nudges rather than silently refusing, so the rule is visible. */
+.repeat__wd.is-locked {
+  animation: wd-locked 320ms ease;
+  border-color: var(--danger);
+}
+
+@keyframes wd-locked {
+  0%, 100% { transform: translateX(0); }
+  25%      { transform: translateX(-3px); }
+  75%      { transform: translateX(3px); }
+}
+
+/* --- length, from F4 ---------------------------------------------------- */
+/* Big enough to drag with a thumb, and a readout you can see while dragging. */
+
+.length__value { font-size: 24px; }
+.editor__field--length .length__range { height: 6px; }
+.editor__field--length .length__range::-webkit-slider-thumb { width: 26px; height: 26px; }
+
+/* --- field order -------------------------------------------------------- */
+/* The fields are a flex column so a variant can reorder them without the
+ * markup moving. */
+.editor__fields { display: none; }
+.editor.is-expanded .editor__fields { display: flex; flex-direction: column; }
+
+/* --- time: the surfaces under test -------------------------------------- */
+/* All three render; each variant shows the one it is arguing for. */
+
+.picker__cols, .clock, .keypad { display: none; }
+
+/* --- clock -------------------------------------------------------------- */
+
+.clock { --hand: 0deg; }
+
+.clock__readout {
+  display: flex;
+  align-items: baseline;
+  justify-content: center;
+  gap: 2px;
+  margin-bottom: 14px;
+  font-family: var(--serif);
+  font-size: 30px;
+  font-variant-numeric: tabular-nums;
+}
+
+.clock__part { font: inherit; color: var(--faint); padding: 0 4px; border-radius: 6px; }
+.clock__part.is-on { color: var(--accent); background: color-mix(in srgb, var(--accent) 12%, transparent); }
+.clock__colon { color: var(--faint); }
+
+.clock__face {
+  position: relative;
+  width: 232px;
+  height: 232px;
+  margin: 0 auto;
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--ground-bot) 60%, transparent);
+  border: 1px solid var(--border);
+}
+
+.clock__center {
+  position: absolute;
+  left: 50%; top: 50%;
+  width: 7px; height: 7px;
+  margin: -3.5px 0 0 -3.5px;
+  border-radius: 50%;
+  background: var(--accent);
+}
+
+/* The hand is drawn from the centre upwards, then rotated to the value. */
+.clock__hand {
+  position: absolute;
+  left: 50%; bottom: 50%;
+  width: 2px;
+  height: 84px;
+  margin-left: -1px;
+  background: var(--accent);
+  transform-origin: 50% 100%;
+  transform: rotate(var(--hand));
+  transition: transform 220ms cubic-bezier(.2,.8,.2,1);
+}
+
+.clock__hand::after {
+  content: '';
+  position: absolute;
+  left: 50%; top: -17px;
+  width: 34px; height: 34px;
+  margin-left: -17px;
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--accent) 22%, transparent);
+}
+
+/* Rotate out to the angle, push out by the ring radius, counter-rotate so
+ * the digit stays upright. */
+.clock__num {
+  position: absolute;
+  left: 50%; top: 50%;
+  width: 34px; height: 34px;
+  margin: -17px 0 0 -17px;
+  border-radius: 50%;
+  font-size: 13.5px;
+  font-variant-numeric: tabular-nums;
+  color: var(--dim);
+  transform:
+    rotate(var(--a))
+    translateY(calc(var(--r, 84px) * -1))
+    rotate(calc(var(--a) * -1));
+}
+
+.clock__num--inner { --r: 54px; font-size: 11.5px; color: var(--faint); }
+.clock__num--min { --r: 84px; }
+
+.clock[data-mode='h'] .clock__num--min { display: none; }
+.clock[data-mode='m'] .clock__num:not(.clock__num--min) { display: none; }
+
+/* --- keypad ------------------------------------------------------------- */
+
+.keypad__display {
+  text-align: center;
+  margin-bottom: 14px;
+  font-family: var(--serif);
+  font-size: 34px;
+  font-variant-numeric: tabular-nums;
+  color: var(--accent);
+  letter-spacing: .04em;
+}
+
+.keypad__keys {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 7px;
+  max-width: 250px;
+  margin: 0 auto;
+}
+
+.keypad__key {
+  padding: 14px 0;
+  border-radius: 10px;
+  font-size: 19px;
+  font-variant-numeric: tabular-nums;
+  color: var(--text);
+  background: color-mix(in srgb, var(--raised) 60%, transparent);
+  border: 1px solid var(--border);
+}
+.keypad__key.is-quiet { font-size: 13px; color: var(--faint); }
+.keypad__key:active { background: color-mix(in srgb, var(--accent) 18%, transparent); }

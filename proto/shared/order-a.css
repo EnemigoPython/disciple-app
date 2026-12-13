@@ -1,0 +1,13 @@
+/* ORDER A — the soft fields first.
+ *   date/time · notes · location · tags · length · repeat · streak
+ *
+ * The argument: what a task IS comes before how it is scheduled. Notes and
+ * tags describe the thing; length and repeat are machinery, and machinery
+ * belongs further down. */
+
+.editor__field--notes    { order: 1; }
+.editor__field--location { order: 2; }
+.editor__field--tags     { order: 3; }
+.editor__field--length   { order: 4; }
+.editor__field--repeat   { order: 5; }
+.editor__field--streak   { order: 6; }

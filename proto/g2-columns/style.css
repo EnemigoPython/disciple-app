@@ -1,0 +1,12 @@
+@import url('../shared/editor-page.css');
+@import url('../shared/order-a.css');
+
+/* G2 — COLUMNS        (field order A)
+ * The control from round 5, kept honest as the baseline: common times first,
+ * then an hour grid and a minute grid. Every value is one tap and nothing
+ * needs explaining.
+ *
+ * It is the least interesting of the five and may well still be the best —
+ * which is the point of keeping it in. */
+
+.picker__cols { display: flex; }

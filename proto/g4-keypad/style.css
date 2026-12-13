@@ -1,0 +1,16 @@
+@import url('../shared/editor-page.css');
+@import url('../shared/order-b.css');
+
+/* G4 — KEYPAD         (field order B)
+ * Type the time as four digits — 0 7 3 0 — on a pad sized for thumbs.
+ *
+ * The case for it: it is the only control here that reaches any minute at
+ * all. Every other approach quietly rounds to five, which is fine until the
+ * train leaves at 07:23. It is also the fastest once learned, because four
+ * taps is four taps regardless of what the time is.
+ *
+ * The case against: it asks you to know the time in 24-hour digits before
+ * you start, and gives no sense of where in the day you have landed. */
+
+.keypad { display: block; }
+.picker--time .picker__common { margin-bottom: 16px; }

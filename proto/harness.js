@@ -8,14 +8,14 @@ import { openEditor } from './shared/editor.js';
 
 const GROUPS = [
   {
-    label: '5 · date, length and repeat',
+    label: '6 · the time control (+ field order)',
     screens: ['home', 'day', 'week', 'month'],
     items: [
-      { id: 'f1', dir: 'f1-panels',   name: 'Panels',   note: 'Control — everything visible' },
-      { id: 'f2', dir: 'f2-sentence', name: 'Sentence', note: 'The rule reads as a sentence' },
-      { id: 'f3', dir: 'f3-presets',  name: 'Presets',  note: 'Six answers first, builder after' },
-      { id: 'f4', dir: 'f4-direct',   name: 'Direct',   note: 'No panels; drag and tap' },
-      { id: 'f5', dir: 'f5-typed',    name: 'Typed',    note: 'Keyboard as the point' },
+      { id: 'g1', dir: 'g1-clock',      name: 'Clock',      note: 'Analogue dial · order A' },
+      { id: 'g2', dir: 'g2-columns',    name: 'Columns',    note: 'Baseline grid · order A' },
+      { id: 'g3', dir: 'g3-wheel',      name: 'Wheel',      note: 'Scrolling wheels · order B' },
+      { id: 'g4', dir: 'g4-keypad',     name: 'Keypad',     note: 'Type four digits · order B' },
+      { id: 'g5', dir: 'g5-clockquick', name: 'Clock+quick', note: 'Small dial, presets · order B' },
     ],
   },
   {

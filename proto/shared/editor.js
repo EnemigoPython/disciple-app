@@ -83,11 +83,64 @@ function TimePanel(draft) {
       ...COMMON_TIMES.map((t) =>
         btn('picker__quick-opt' + (draft.time === t ? ' is-on' : ''), t, { settime: t })),
       btn('picker__quick-opt is-clear', 'Any time', { settime: '' })),
-    el('div', 'picker__cols', hours, mins));
+    el('div', 'picker__cols', hours, mins),
+    ClockPanel(draft),
+    KeypadPanel(draft));
 }
 
 /* Length: a slider, a preset row and a typed box, all driving one value.
  * Which of the three a variant shows is its decision. */
+/* An analogue clock. Hours live on two rings — 1-12 outside, 13-00 inside —
+ * which is how a 24-hour dial avoids an AM/PM toggle. Picking an hour moves
+ * it on to minutes, so the whole time is two taps.
+ *
+ * Positioning is one transform per number: rotate out to the angle, push out
+ * by the ring radius, then counter-rotate so the digit itself stays upright. */
+function ClockPanel(draft) {
+  const [dh, dm] = (draft.time || '07:00').split(':');
+  const face = el('div', 'clock__face', el('div', 'clock__hand'), el('div', 'clock__center'));
+
+  const num = (cls, label, data, angle) => {
+    const b = btn(cls, label, data);
+    b.style.setProperty('--a', angle + 'deg');
+    return b;
+  };
+
+  for (let h = 1; h <= 12; h++) face.append(num('clock__num', String(h), { h: String(h) }, h * 30));
+  for (let i = 13; i <= 24; i++) {
+    const v = i === 24 ? 0 : i;
+    face.append(num('clock__num clock__num--inner', String(v).padStart(2, '0'),
+      { h: String(v) }, (i - 12) * 30));
+  }
+  for (let m = 0; m < 60; m += 5) {
+    face.append(num('clock__num clock__num--min', String(m).padStart(2, '0'),
+      { m: String(m) }, m * 6));
+  }
+
+  const clock = el('div', 'clock',
+    el('div', 'clock__readout',
+      btn('clock__part clock__part--h is-on', dh, { part: 'h' }),
+      el('span', 'clock__colon', ':'),
+      btn('clock__part clock__part--m', dm, { part: 'm' })),
+    face);
+  clock.dataset.mode = 'h';
+  clock.style.setProperty('--hand', (Number(dh) % 12) * 30 + 'deg');
+  return clock;
+}
+
+/* Typing the time as four digits, the way you would read it aloud. */
+function KeypadPanel(draft) {
+  const keys = el('div', 'keypad__keys');
+  for (let n = 1; n <= 9; n++) keys.append(btn('keypad__key', String(n), { digit: String(n) }));
+  keys.append(btn('keypad__key is-quiet', 'Clear', { digit: 'clear' }));
+  keys.append(btn('keypad__key', '0', { digit: '0' }));
+  keys.append(btn('keypad__key is-quiet', '⌫', { digit: 'back' }));
+
+  return el('div', 'keypad',
+    el('div', 'keypad__display', el('span', 'keypad__value', draft.time || '--:--')),
+    keys);
+}
+
 function LengthControl(draft) {
   const range = Object.assign(el('input', 'length__range'), {
     type: 'range', min: '0', max: '240', step: '5',
@@ -387,6 +440,75 @@ function onClick(e) {
     return;
   }
 
+  // Clock
+  const clock = ed.querySelector('.clock');
+  const setTimeChip = (v) => {
+    const chipEl = ed.querySelector('.editor__chip--time');
+    chipEl.textContent = v || 'Any time';
+    chipEl.classList.toggle('is-set', !!v);
+    current.draft.time = v;
+    current.changed.add('time');
+  };
+
+  const part = t.closest('[data-part]');
+  if (part) {
+    clock.dataset.mode = part.dataset.part;
+    ed.querySelectorAll('.clock__part').forEach((p) =>
+      p.classList.toggle('is-on', p === part));
+    const v = part.dataset.part === 'h'
+      ? (Number(ed.querySelector('.clock__part--h').textContent) % 12) * 30
+      : Number(ed.querySelector('.clock__part--m').textContent) * 6;
+    clock.style.setProperty('--hand', v + 'deg');
+    return;
+  }
+
+  const ch = t.closest('[data-h]');
+  if (ch) {
+    ed.querySelector('.clock__part--h').textContent = String(ch.dataset.h).padStart(2, '0');
+    clock.style.setProperty('--hand', (Number(ch.dataset.h) % 12) * 30 + 'deg');
+    // Picking the hour hands you straight to the minutes — two taps, no
+    // third one to say "now the minutes".
+    clock.dataset.mode = 'm';
+    ed.querySelectorAll('.clock__part').forEach((p) =>
+      p.classList.toggle('is-on', p.classList.contains('clock__part--m')));
+    setTimeChip(ed.querySelector('.clock__part--h').textContent + ':' +
+      ed.querySelector('.clock__part--m').textContent);
+    return;
+  }
+
+  const cm = t.closest('[data-m]');
+  if (cm) {
+    ed.querySelector('.clock__part--m').textContent = String(cm.dataset.m).padStart(2, '0');
+    clock.style.setProperty('--hand', Number(cm.dataset.m) * 6 + 'deg');
+    setTimeChip(ed.querySelector('.clock__part--h').textContent + ':' +
+      ed.querySelector('.clock__part--m').textContent);
+    return;
+  }
+
+  // Keypad
+  const key = t.closest('[data-digit]');
+  if (key) {
+    const out = ed.querySelector('.keypad__value');
+    let digits = (current.draft.typed || '');
+    const d = key.dataset.digit;
+    if (d === 'clear') digits = '';
+    else if (d === 'back') digits = digits.slice(0, -1);
+    else if (digits.length < 4) digits += d;
+    current.draft.typed = digits;
+
+    const padded = digits.padEnd(4, '-');
+    const v = padded.slice(0, 2) + ':' + padded.slice(2);
+    out.textContent = v;
+    if (digits.length === 4) {
+      const hh = Math.min(23, Number(digits.slice(0, 2)));
+      const mm = Math.min(59, Number(digits.slice(2)));
+      const clean = String(hh).padStart(2, '0') + ':' + String(mm).padStart(2, '0');
+      out.textContent = clean;
+      setTimeChip(clean);
+    }
+    return;
+  }
+
   // Length presets
   const lenOpt = t.closest('.editor__field--length .editor__opt');
   if (lenOpt) return syncLength(ed, lenOpt.dataset.v);
@@ -394,6 +516,12 @@ function onClick(e) {
   // Repeat
   const freqOpt = t.closest('.repeat__freq .editor__opt');
   if (freqOpt) {
+    // Weekly with no day selected is not a rule, it is a half-finished one.
+    // Rather than validate on save, the common case is simply pre-filled.
+    if (freqOpt.dataset.v === 'weekly' && !ed.querySelector('.repeat__wd.is-on')) {
+      ed.querySelectorAll('.repeat__wd')[2].classList.add('is-on');   // today
+      current.changed.add('byWeekday');
+    }
     ed.querySelectorAll('.repeat__freq .editor__opt').forEach((o) => o.classList.remove('is-on'));
     freqOpt.classList.add('is-on');
     const v = freqOpt.dataset.v;
@@ -415,7 +543,19 @@ function onClick(e) {
   }
 
   const wd = t.closest('[data-wd]');
-  if (wd) { wd.classList.toggle('is-on'); current.changed.add('byWeekday'); return; }
+  if (wd) {
+    // The last remaining day cannot be turned off — there is no such thing as
+    // a weekly rule that happens on no days.
+    const on = ed.querySelectorAll('.repeat__wd.is-on');
+    if (wd.classList.contains('is-on') && on.length === 1) {
+      wd.classList.add('is-locked');
+      setTimeout(() => wd.classList.remove('is-locked'), 320);
+      return;
+    }
+    wd.classList.toggle('is-on');
+    current.changed.add('byWeekday');
+    return;
+  }
 
   const mmode = t.closest('[data-mmode]');
   if (mmode) {

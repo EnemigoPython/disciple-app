@@ -1,7 +1,0 @@
-@import url('../shared/editor-page.css');
-
-/* F1 — PANELS  (control)
- * Every control laid out plainly: a month grid for the date, hour and minute
- * columns for the time, a slider with presets for length, and a frequency
- * row that swaps in whichever sub-control the chosen frequency needs.
- * Nothing clever; everything visible. The baseline. */

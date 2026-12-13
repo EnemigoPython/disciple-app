@@ -1,0 +1,18 @@
+@import url('../shared/editor-page.css');
+@import url('../shared/order-a.css');
+
+/* G1 — CLOCK          (field order A)
+ * The analogue dial, the way most phones do time. Hours on two rings so a
+ * 24-hour clock needs no AM/PM toggle; picking the hour hands you straight
+ * on to the minutes, so a whole time is two taps.
+ *
+ * The case for it: a clock is the one representation of time everybody
+ * already knows how to read, and 07:00 has a SHAPE — you aim at it rather
+ * than searching a list for it.
+ *
+ * The case against: it is the largest of the five, five-minute granularity
+ * is all a dial can comfortably offer, and nobody has ever set an alarm for
+ * 07:23 on one. */
+
+.clock { display: block; }
+.picker--time .picker__common { margin-bottom: 14px; }
