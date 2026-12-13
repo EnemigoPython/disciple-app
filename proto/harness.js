@@ -8,21 +8,10 @@ import { openEditor } from './shared/editor.js';
 
 const GROUPS = [
   {
-    label: '6 · the time control (+ field order)',
+    label: 'settled · rounds 1-6',
     screens: ['home', 'day', 'week', 'month'],
     items: [
-      { id: 'g1', dir: 'g1-clock',      name: 'Clock',      note: 'Analogue dial · order A' },
-      { id: 'g2', dir: 'g2-columns',    name: 'Columns',    note: 'Baseline grid · order A' },
-      { id: 'g3', dir: 'g3-wheel',      name: 'Wheel',      note: 'Scrolling wheels · order B' },
-      { id: 'g4', dir: 'g4-keypad',     name: 'Keypad',     note: 'Type four digits · order B' },
-      { id: 'g5', dir: 'g5-clockquick', name: 'Clock+quick', note: 'Small dial, presets · order B' },
-    ],
-  },
-  {
-    label: 'settled · rounds 1-3',
-    screens: ['home', 'day', 'week', 'month'],
-    items: [
-      { id: 'settled', dir: 'settled', name: 'Current', note: 'No editor' },
+      { id: 'settled', dir: 'settled', name: 'Current', note: 'Home, calendar and the editor' },
     ],
   },
 ];

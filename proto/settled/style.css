@@ -1,10 +1,8 @@
-@import url('../shared/week-month.css');
+@import url('../shared/editor.css');
 
-/* THE SETTLED DESIGN — everything locked through round 3.
+/* THE SETTLED DESIGN — everything locked through round 6.
  *
  * Not a variant: this is what the app looks like right now, with no open
- * questions in it. It exists so the prototype stays viewable between rounds,
- * and so the next round has a baseline to diverge from.
- *
- * week-month.css pulls in day.css, which pulls in components.css, so this
- * one import carries Home, Day, Week and Month. */
+ * questions in it. editor.css pulls in week-month.css, which pulls in
+ * day.css, which pulls in components.css — so this one import carries Home,
+ * Day, Week, Month and the task editor. */

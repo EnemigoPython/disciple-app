@@ -640,3 +640,72 @@ five rejected the convention; the convention won.
 **Promoted** to `shared/week-month.css`. `proto/settled/` now carries the
 whole locked design — Home, Day, Week and Month — as a single baseline for
 the next round to diverge from.
+
+### Rounds 4–6 — the task editor            2026-12-13
+
+Three rounds, because the editor is a cluster rather than a screen: the
+surface, then the controls, then the time control.
+
+**Locked**
+
+- `surface` — a full **page**, not a sheet. Beaten: a bottom sheet with
+  inline expansion, the row growing in place, a tiny sheet with pushed
+  panels, and a text-compose line.
+- `scope decided first` — editing a recurring task shows a permanent
+  **This occurrence / All occurrences** switch under the title, rather than
+  prompting on save. A prompt at the end asks you to reconstruct your own
+  intent after the fact, and the stakes are lopsided: *all occurrences* can
+  rewrite a year of a habit.
+- `delete reads the scope` — one question, asked once. "Skip this
+  occurrence? The rest of the series stays." versus "Delete the whole
+  series?" A second this-or-all fork was the same question twice.
+- `repeat is hidden on a single occurrence` — it belongs to the series, so
+  offering it there invites an edit that cannot be made.
+- `fields are always open` — it is a page, there is room, and the *More*
+  expander is gone. (See the bug note below.)
+- `field order` — notes · location · tags · length · repeat · streak. What a
+  task **is** comes before how it is scheduled. Order B, with length and
+  repeat straight after date/time, was built on three of five and lost.
+- `date` — a month grid with Today / Tomorrow / Next week shortcuts.
+- `length` — one value driven interchangeably by a slider, six presets and
+  the readout itself, which **is** the input: `1.5h` at rest, plain minutes
+  while typed into. A separate number box underneath was a second way to set
+  the same thing, directly below a display of it.
+- `repeat` — each frequency shows only the control it needs; the interval is
+  typed rather than nudged. Monthly offers **by date** or **by weekday
+  position**, which the first version could not express at all.
+- `weekly keeps a day` — switching to Weekly pre-selects today, and the last
+  remaining day cannot be cleared. Pre-filling the common case beats
+  validating on save.
+- `time` — an **analogue clock**. Two rings so 24 hours need no AM/PM
+  toggle; picking the hour advances to minutes; picking the minute closes
+  the panel and resets to hours. Beaten: the column grid, scrolling wheels,
+  a four-digit keypad, and a clock paired with preset times.
+- `no quick times beside the clock` — two answers to one question is worse
+  than either.
+- `heading` — "New" / "Edit"; placeholder "Title"; the create tab is a plain
+  bar slot with no accent, so it cannot compete with the active-tab
+  highlight.
+
+**Still open**
+
+- The clock rounds to five minutes. Only the keypad reached 07:23, and it
+  lost. If exact minutes turn out to matter, that is unfinished business.
+- Sound, haptics and the completion moment are specified in `SPEC.md` §9 and
+  have never been prototyped.
+
+**Bugs worth remembering**, both self-inflicted and both invisible until
+something was actually driven:
+
+- `data-panel` was used as *state on the form* and as a *trigger on buttons*,
+  so `closest('[data-panel]')` matched the form from every click inside it
+  and silently swallowed every picker interaction.
+- A collapse rule carried over from the sheet era hid the fields behind
+  `.is-expanded` while the expander that would set that class was hidden —
+  making every field unreachable.
+- The harness's digit shortcuts listened on the document with no focus
+  check, so typing "6" into a field selected the sixth variant. **Harness
+  chrome must never outrank the prototype it is hosting.**
+
+**Promoted** to `shared/editor.css`. `proto/settled/` now carries Home, Day,
+Week, Month and the editor.
