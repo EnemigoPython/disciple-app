@@ -707,5 +707,20 @@ something was actually driven:
   check, so typing "6" into a field selected the sixth variant. **Harness
   chrome must never outrank the prototype it is hosting.**
 
+**Added after the round, from review:**
+
+- `the editor has a tickbox` — inline with the title. It was missing
+  entirely: you could open a task from Home, change anything about it, and
+  not be able to tick it off.
+- `completion is always this occurrence` — the tickbox **ignores the scope
+  switch above it**. There is no such thing as completing a whole series, so
+  the question has no meaning here. It is also why the box sits with the
+  title rather than among the fields: it is a fact about today, not a
+  property of the task. Ticking alone never raises the scope prompt, and
+  "done" is filtered out of the prompt's list of what changed.
+- `no undo toast` — `SPEC.md` §7 calls for one; dropped. A completed task is
+  still on screen with a filled checkbox, so undo is already one tap away.
+  A toast would be a second affordance for something that needs none.
+
 **Promoted** to `shared/editor.css`. `proto/settled/` now carries Home, Day,
 Week, Month and the editor.

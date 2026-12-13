@@ -808,3 +808,33 @@
  * than either alone. */
 .clock { display: block; }
 .picker--time .picker__common { display: none; }
+
+
+/* --- the completion tickbox --------------------------------------------- */
+/* Inline with the title, because completion is a fact about this occurrence
+ * rather than a property of the task — which is also why it ignores the
+ * scope switch above it. */
+
+.editor__title-row { display: flex; align-items: flex-start; gap: 12px; }
+
+.editor__done {
+  flex: none;
+  margin-top: 6px;
+  width: 28px; height: 28px;
+  display: grid;
+  place-items: center;
+  border: 1.5px solid #46424f;
+  border-radius: 8px;
+  color: transparent;
+  transition: background 160ms ease, border-color 160ms ease;
+}
+
+.editor__done-mark { width: 15px; height: 15px; }
+
+.editor.is-done .editor__done {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: #06201c;
+}
+
+.editor.is-done .editor__title { color: var(--dim); text-decoration: line-through; }

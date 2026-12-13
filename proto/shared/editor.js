@@ -9,7 +9,7 @@
 // Everything is a superset: the sentence form, the panels and the typed
 // inputs all render, and a stylesheet shows the ones its approach uses.
 
-import { el, TagIcon, formatDuration } from './components.js';
+import { el, TagIcon, CheckIcon, formatDuration } from './components.js';
 import { TAGS } from '../data.js';
 
 const TAG_LIST = Object.values(TAGS);
@@ -220,6 +220,18 @@ function buildEditor(draft, { isNew, recurring }) {
   });
   title.dataset.k = 'title';
 
+  /* Completion is per-occurrence by definition — there is no such thing as
+   * completing a whole series — so this ignores the scope switch entirely
+   * and always means "this one". That is also why it sits with the title
+   * rather than among the fields: it is a fact about today, not a property
+   * of the task. */
+  const check = el('button', 'editor__done', el('span', 'editor__done-mark', CheckIcon()));
+  check.type = 'button';
+  check.dataset.action = 'toggle-done';
+  check.setAttribute('aria-label', 'Complete');
+
+  const titleRow = el('div', 'editor__title-row', check, title);
+
   const when = el('div', 'editor__when',
     el('div', 'editor__when-row',
       btn('editor__chip editor__chip--date', draft.date || 'No date', { panel: 'date' }),
@@ -273,9 +285,10 @@ function buildEditor(draft, { isNew, recurring }) {
   ed.append(
     el('div', 'editor__grab'),
     el('h2', 'editor__heading', isNew ? 'New' : 'Edit'),
-    scope, title, when, more, fields, confirm, actions
+    scope, titleRow, when, more, fields, confirm, actions
   );
   if (draft.title) ed.classList.add('has-title');
+  if (draft.done) ed.classList.add('is-done');
   if (draft.repeat && draft.repeat !== 'none') ed.classList.add('is-repeating');
   ed.dataset.freq = draft.repeat || 'none';
   return ed;
@@ -295,6 +308,7 @@ const draftFrom = (task, prefill) => ({
   interval: 1,
   byWeekday: [],
   streakOn: task?.streak != null,
+  done: task?.state === 'done',
 });
 
 export function openEditor({ task = null, prefill = null, mode = 'page', onClose } = {}) {
@@ -346,8 +360,11 @@ export function closeEditor(immediate = false) {
 
 function scopeDefault(changed) {
   if (changed.has('repeat') || changed.has('byWeekday') || changed.has('interval')) return null;
-  const timeOnly = [...changed].every((k) => k === 'date' || k === 'time');
-  return changed.size && timeOnly ? 'one' : 'all';
+  // Completion is always this occurrence; on its own it needs no prompt.
+  const rest = [...changed].filter((k) => k !== 'done');
+  if (!rest.length) return null;
+  const timeOnly = rest.every((k) => k === 'date' || k === 'time');
+  return timeOnly ? 'one' : 'all';
 }
 
 const CHANGE_LABEL = {
@@ -606,6 +623,13 @@ function onClick(e) {
   const action = t.closest('[data-action]')?.dataset.action;
   if (!action) return;
 
+  if (action === 'toggle-done') {
+    current.draft.done = !current.draft.done;
+    current.changed.add('done');
+    ed.classList.toggle('is-done', current.draft.done);
+    return;
+  }
+
   if (action === 'cancel') {
     if (ed.classList.contains('is-confirming')) { ed.classList.remove('is-confirming'); return; }
     return closeEditor();
@@ -630,7 +654,12 @@ function onClick(e) {
     if (current.recurring && !ed.classList.contains('is-asking')) {
       const def = scopeDefault(current.changed);
       if (def) {
-        const what = [...current.changed].map((k) => CHANGE_LABEL[k] || k).join(', ');
+        // 'done' is deliberately absent: completion is always this
+        // occurrence, so listing it as a reason to choose a scope is noise.
+        const what = [...current.changed]
+          .filter((k) => k !== 'done')
+          .map((k) => CHANGE_LABEL[k] || k)
+          .join(', ');
         ed.querySelector('.editor__scope-what').textContent =
           what ? `You changed: ${what}` : 'Nothing changed yet';
         setScope(ed, def);
