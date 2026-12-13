@@ -661,7 +661,7 @@ export function SettingsScreen() {
       row('Import', chev.cloneNode(true), 'import'),
       row('Check for updates', el('span', 'set__act', 'Up to date'))),
 
-    el('p', 'set__foot', 'Disciple · 0.1.0'));
+    el('p', 'set__foot', 'Disciple · 0.2.0'));
 }
 
 /* ----------------------------------------------------------- tag manager - */
@@ -825,8 +825,7 @@ export function QuotesScreen(quotes) {
   return el('div', 'quotes',
     el('header', 'quotes__head',
       el('button', 'tags__back', '< Settings'),
-      el('h1', 'tags__title', 'Quotations'),
-      el('p', 'quotes__sub', 'One shows on Home each day, picked from the date.')),
+      el('h1', 'tags__title', 'Quotations')),
 
     el('ul', 'quotes__list',
       ...quotes.map((q) => {
