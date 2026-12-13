@@ -48,15 +48,19 @@ export function homeSections(doc, todayIso, { overdueWindowDays = 365 } = {}) {
 
   const from = addDays(todayIso, -overdueWindowDays);
   const overdue = expand(doc.tasks, from, addDays(todayIso, -1), todayIso)
-    .filter((o) => o.isOverdue)
+    .filter((o) => o.isOverdue && !o.skipped)
     .map((o) => present(o, { tagsById, task: byId.get(o.taskId), todayIso }));
 
+  /* Skipped occurrences are emitted by the engine so the DAY view can show
+   * them struck through, but Home is the list of what is still to do and a
+   * skip is a decision already taken (SPEC 4.1). */
   const today = dayItems(doc, todayIso, todayIso);
+  const live = (list) => list.filter((i) => i.state !== 'skipped');
 
   return {
-    overdue,
-    timed: today.timed,
-    untimed: today.untimed,
+    overdue: overdue.filter((i) => i.state !== 'skipped'),
+    timed: live(today.timed),
+    untimed: live(today.untimed),
     backlogCount: backlog(doc.tasks).length,
   };
 }

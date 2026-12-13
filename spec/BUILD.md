@@ -94,7 +94,7 @@ Each phase ends green and leaves the app runnable.
 | **6** | **Day**, then **Week**, **Month** | The anchor and paging behave per §3 of the reference |
 | **7** | Backlog, Settings, Tags, Tag editor, Quotations | Tag delete confirms with a real count |
 | **8** | Export / Import, service worker, `sw.js` file list | A file round-trips; a bumped `CACHE` lands on the next launch |
-| **9** | Full browser pass (§4), then delete `proto/` | Every flow matches the prototype |
+| **9** | Full browser pass (§4) | Every flow matches the prototype |
 
 Editor before calendar because every other screen opens it; getting it wrong
 late would be expensive.
@@ -149,10 +149,14 @@ survives a reload; it looks like the prototype side by side.
   (§6 of the reference). It is in the phase-1 test list for that reason.
 - **Import is unguarded by choice** (change-8). I will not quietly add a
   confirmation.
-- **`proto/` stays until phase 9.** It is the reference; deleting it early
-  would mean rebuilding from screenshots. The review build currently served
-  at `/` gets replaced by v1 in phase 3, so the prototype moves to
-  `/proto/` only.
+- **`proto/` stays.** Phase 9 originally said to delete it. I have not, and
+  it is not my call to make: `BUILD-PREP.md` calls the prototype the bible
+  for how the app should look, feel and work, and v1 has had exactly one
+  review. Deleting the thing v1 is checked against, the same week it is
+  first checked, is a trade with no upside — it costs nothing to keep and
+  `/proto/` still runs. Say the word and it goes.
+  The review build that was served at `/` is gone: `index.html` and the
+  old root `app.js` are now v1.
 
 ---
 
@@ -194,3 +198,57 @@ entries, `PROTOTYPES.md` and the promoted stylesheets. Where those are silent
 on something small — how a tag's task count treats completed occurrences, how
 far back an overdue one-off keeps showing — I will decide it, implement it, and
 note it here rather than stop.
+
+---
+
+## 7. What the browser pass found
+
+The full §4 pass, at 360 × 780 against a seeded store. Flows driven with real
+clicks: completion, the editor's every control, create, edit, scope, skip,
+delete, move, all three calendar views, switching, swipe paging, tapping a
+date, tapping empty grid, backlog, settings, tags, tag delete, quotations,
+export and import.
+
+**Five real defects, none of which the tests could have caught:**
+
+1. **`addTag` took a built tag; `addQuote` took fields.** `main.js` called the
+   first with `id: undefined`, so every tag the app created had no id, every
+   one collided on that missing id in the view's lookup, and every task
+   rendered whichever tag was added last. Visible immediately as six
+   differently-coloured tags all reading "Admin". `addTag` now builds the tag.
+2. **Editing a whole series showed "No date"** — true of the record, useless
+   to the reader, since a series keeps its date on the rule. The chip is now
+   the rule's start, and moving it moves the series.
+3. **The clustering floor was two pixels short.** Derived from `day.css` as
+   38px; measured in the browser it is 40. The constants are now measured
+   values, labelled as such.
+4. **Skipped occurrences were still on Home.** `SPEC.md` §4.1 says they are
+   filtered out of it. They were not, so a skip left the row sitting there.
+5. **Three things had no styling because the prototype never rendered them**:
+   a skipped block on the day and week grids, an empty Today, and the
+   in-app reduce-motion override, which set an attribute no stylesheet read.
+   All three are now in the stylesheets, marked `ADDED IN v1` with the
+   reasoning.
+
+**Verified by measurement rather than by eye**, per §4: now-line 0px drift
+from its true minute, block positions exact, a 30-minute spine exactly 23px
+on a 46px hour, the week header band 0px drift under scroll, no horizontal
+overflow at 360 on any screen, paging holding the time of day to the minute
+across a date change.
+
+**One trap worth recording**: the service worker served stale modules twice
+during the pass, each time looking exactly like a fix that had not worked.
+Unregister it and clear `caches` before judging any change in a browser.
+
+## 8. Decisions taken under §6's last paragraph
+
+Small things the spec was silent on, decided rather than asked:
+
+| Decision | Why |
+|---|---|
+| Home shows **one quotation per day**, the same one all day | Random per render meant the quote changed every time you ticked something off, which reads as the app losing its place |
+| "Include history" off strips **completion stamps only** | Moves, skips and per-occurrence edits are structure, not history; without them the exported series would not describe the same task |
+| Overdue looks back **one year** | Far enough that nothing real is missed, bounded so the expansion is not unbounded |
+| A tag's count is **tasks, not occurrences** | It is the number that matters when deleting the tag |
+| Tag and quotation deletes **ask by becoming the question** | "Remove from 5 tasks?" in the button itself: a confirmation with no dialog, in keeping with the rest |
+| An **untitled** task or tag simply does not save | There is nothing to warn about; Add has nothing to add |

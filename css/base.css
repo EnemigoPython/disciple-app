@@ -158,3 +158,17 @@ svg {
     transition-duration: 0.01ms !important;
   }
 }
+
+/* ADDED IN v1 — the in-app override (SPEC 3.1).
+ *
+ * The media query above honours the OS preference, which is the right
+ * default and the only thing the prototype needed. The Settings toggle has
+ * to work on a device whose OS preference is off, so it sets
+ * data-reduce-motion on the root and lands on the same declarations.
+ * Either one being on has the same effect; neither can undo the other. */
+:root[data-reduce-motion='on'] *,
+:root[data-reduce-motion='on'] *::before,
+:root[data-reduce-motion='on'] *::after {
+  animation-duration: 0.01ms !important;
+  transition-duration: 0.01ms !important;
+}

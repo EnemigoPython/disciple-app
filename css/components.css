@@ -203,6 +203,19 @@ body {
 .task-list { display: flex; flex-direction: column; gap: 8px; }
 .home__divider { height: 8px; }
 
+/* ADDED IN v1. The prototype's fixtures always had a day with something in
+ * it, so there was never an empty Today to design. Two words in the serif
+ * the rest of the screen uses for figures: a day with nothing in it is a
+ * statement, not an error, and it needs no illustration and no advice
+ * about getting started. */
+.home__empty {
+  padding: 10px 2px 2px;
+  font-family: var(--serif);
+  font-size: 15px;
+  font-style: italic;
+  color: var(--faint);
+}
+
 /* ================================================== cards (from P2) ===== */
 
 .task-row {

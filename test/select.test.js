@@ -193,3 +193,23 @@ test('a month cell with nothing in it has no load and no marks', () => {
   assert.equal(cell.load, 0);
   assert.deepEqual(cell.items, []);
 });
+
+test('a skipped occurrence is off Home but still on the day', () => {
+  /* SPEC 4.1: the day view shows it struck through, because you decided to
+   * skip it and that is worth seeing. Home is what is still to do. */
+  const task = makeTask({
+    title: 'Gym', time: '18:30', rule: { freq: 'daily', start: '2026-12-01' },
+  }, NOW);
+  task.overrides[TODAY] = { skipped: true };
+  const d = doc(task);
+
+  assert.deepEqual(homeSections(d, TODAY).timed, []);
+  assert.equal(dayItems(d, TODAY, TODAY).timed.length, 1);
+  assert.equal(dayItems(d, TODAY, TODAY).timed[0].state, 'skipped');
+});
+
+test('a skipped one-off does not sit in overdue forever', () => {
+  const task = makeTask({ title: 'Call the bank', date: '2026-12-10' }, NOW);
+  task.overrides['2026-12-10'] = { skipped: true };
+  assert.deepEqual(homeSections(doc(task), TODAY).overdue, []);
+});

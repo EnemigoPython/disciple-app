@@ -185,6 +185,19 @@ These are **not** design decisions. v1 must do them properly.
 
 ---
 
+## 6a. What the prototype never showed
+
+Three states its fixtures could not produce, so there is no reviewed design
+for them. All three are now in the stylesheets, marked `ADDED IN v1`:
+
+| State | v1 |
+|---|---|
+| A **skipped** occurrence on the day or week grid | Faded, struck through, dashed spine — the treatment the all-day strip already used |
+| An **empty Today** | "Nothing today", italic serif, no illustration and no advice |
+| **Reduce motion** turned on in Settings | `:root[data-reduce-motion]`, landing on the same declarations as the OS media query |
+
+---
+
 ## 7. Accepted risks
 
 - **Import has no confirmation.** The only irreversible action in the app.

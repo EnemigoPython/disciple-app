@@ -244,6 +244,13 @@
 .week__block.is-done { opacity: .4; }
 .week__block.is-done .week__title { text-decoration: line-through; }
 
+/* ADDED IN v1, for the same reason as .time-block.is-skipped in day.css. */
+.week__block.is-skipped { opacity: .45; }
+.week__block.is-skipped .week__title { text-decoration: line-through; }
+.week__block.is-skipped .week__bar { opacity: .5; }
+
+.month__mark.is-skipped { opacity: .35; }
+
 .week__now {
   top: calc(var(--start) * var(--wk-hour) / 60);
   height: 1.5px;

@@ -228,6 +228,24 @@
 .time-block.is-done .time-block__title { text-decoration: line-through; }
 .time-block.is-done .time-block__bar { opacity: 0.5; }
 
+/* ADDED IN v1. The prototype's fixtures contained no skipped occurrence, so
+ * there is no reviewed design for one — this follows the treatment the
+ * all-day strip above already settled on: faded, struck through, and a
+ * dashed spine, so it reads as deliberately set aside rather than as
+ * something still waiting to be done.
+ *
+ * It stays on the day grid on purpose. Home drops it (SPEC 4.1) because
+ * Home is what is left to do; the day is the record of the day. */
+.time-block.is-skipped { opacity: 0.45; }
+.time-block.is-skipped .time-block__title { text-decoration: line-through; }
+.time-block.is-skipped .time-block__bar {
+  background: repeating-linear-gradient(
+    to bottom,
+    var(--tag-color) 0 3px,
+    transparent 3px 6px
+  );
+}
+
 /* --- now-line ----------------------------------------------------------- */
 
 .now {
