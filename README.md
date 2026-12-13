@@ -116,7 +116,8 @@ css/     one stylesheet per area, lifted from the settled prototypes
 js/      format · model · recurrence · streaks · layout · store · select
          components · views/
 test/    *.test.js, run by node --test
-spec/    the specification, the prototype decisions, the change log
+spec/    the specification, the prototype decisions, the change log,
+         and EDITING-DATA.md: how to edit an export and import it back
 design/  logo exploration
 proto/   the visual prototypes, kept as the reference for how it should look
 ```

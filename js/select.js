@@ -11,7 +11,7 @@
 
 import {
   addDays, weekStart, monthStart, daysInMonth, dayName, dayLabel, monthShort,
-  relativeAge, isoWeekday,
+  relativeAge, isoWeekday, isISODate,
 } from './format.js';
 import { expand, occurrences, backlog } from './recurrence.js';
 import { present, presentBacklog, tagIndex } from './present.js';
@@ -71,8 +71,19 @@ export function backlogItems(doc, todayIso) {
   return backlog(doc.tasks).map((task) => presentBacklog(task, {
     tagsById,
     todayIso,
-    age: relativeAge(task.createdAt.slice(0, 10), todayIso),
+    age: ageOf(task, todayIso),
   }));
+}
+
+/** How long this has been sitting there, or null if the document cannot say.
+ *
+ *  createdAt is not something validateDocument insists on — its absence is
+ *  not a correctness problem for the document — but a file written by hand
+ *  for import is exactly where it goes missing. Showing no age is honest;
+ *  inventing one, or throwing, is not. */
+function ageOf(task, todayIso) {
+  const created = typeof task.createdAt === 'string' ? task.createdAt.slice(0, 10) : null;
+  return created && isISODate(created) ? relativeAge(created, todayIso) : null;
 }
 
 /** Seven days, Monday first (change-7), for the week grid. */

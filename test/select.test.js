@@ -213,3 +213,24 @@ test('a skipped one-off does not sit in overdue forever', () => {
   task.overrides['2026-12-10'] = { skipped: true };
   assert.deepEqual(homeSections(doc(task), TODAY).overdue, []);
 });
+
+test('a hand-written task with no createdAt does not take the backlog down', () => {
+  /* The validator does not require createdAt - it is not a correctness
+   * problem for the document - but the backlog reads an age off it. A file
+   * written by hand for import is exactly where it goes missing, so the
+   * screen shows no age rather than throwing. */
+  const bare = {
+    id: 't_hand01', title: 'Book the dentist', date: null, time: null,
+    lengthMin: null, tagIds: [], rule: null, streakEnabled: false,
+    done: null, overrides: {},
+  };
+  const items = backlogItems(doc(bare), TODAY);
+  assert.equal(items.length, 1);
+  assert.equal(items[0].title, 'Book the dentist');
+  assert.equal(items[0].age, null);
+});
+
+test('a malformed createdAt is treated the same way', () => {
+  const odd = { ...makeTask({ title: 'Someday' }, NOW), createdAt: 'last Tuesday' };
+  assert.equal(backlogItems(doc(odd), TODAY)[0].age, null);
+});
