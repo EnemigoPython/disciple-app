@@ -1,0 +1,51 @@
+@import url('../shared/settings-tags.css');
+
+/* H3 — SWEEP          icon grid: horizontal rows per group
+ * A band of colour crosses the row left to right as it completes, and the
+ * strikethrough draws in behind it. One note that swells and slides up.
+ *
+ * The idea: completion is a thing that happens TO the row, and a sweep says
+ * that in a way a bouncing checkbox does not. It also reads at the edge of
+ * vision, which a 24px box does not.
+ *
+ * The icon grid follows the same instinct — groups as horizontal strips you
+ * flick through rather than a wall of forty. */
+
+.task-row { position: relative; overflow: hidden; }
+.task-row.just-done::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(90deg,
+    transparent 0%,
+    color-mix(in srgb, var(--accent) 26%, transparent) 45%,
+    transparent 100%);
+  animation: h3-sweep 520ms cubic-bezier(.3,.7,.3,1);
+}
+@keyframes h3-sweep {
+  from { transform: translateX(-100%); }
+  to   { transform: translateX(100%); }
+}
+
+.task-row.just-done .task-row__title { animation: h3-strike 420ms ease-out; }
+@keyframes h3-strike {
+  from { text-decoration-color: transparent; }
+  to   { text-decoration-color: currentColor; }
+}
+
+.editor.just-done .editor__title-row { animation: h3-flash 420ms ease-out; }
+@keyframes h3-flash {
+  0%   { background: color-mix(in srgb, var(--accent) 18%, transparent); }
+  100% { background: transparent; }
+}
+
+.tagedit__grid {
+  display: flex;
+  gap: 8px;
+  overflow-x: auto;
+  padding-bottom: 6px;
+  scrollbar-width: none;
+}
+.tagedit__grid::-webkit-scrollbar { display: none; }
+.tagedit__icon { flex: 0 0 auto; width: 46px; }

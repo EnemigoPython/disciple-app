@@ -11,6 +11,7 @@
 
 import { el, TagIcon, CheckIcon, formatDuration } from './components.js';
 import { TAGS } from '../data.js';
+import { cue } from './audio.js';
 
 const TAG_LIST = Object.values(TAGS);
 const LENGTHS = [15, 30, 45, 60, 90, 120];
@@ -210,7 +211,7 @@ function buildEditor(draft, { isNew, recurring }) {
   ed.addEventListener('submit', (e) => e.preventDefault());
 
   const scope = el('div', 'editor__scope',
-    el('p', 'editor__scope-what', ''),
+    el('p', 'editor__scope-what', ''),   // styled as the "Editing" label
     el('div', 'editor__scope-opts',
       btn('editor__scope-opt is-on', 'This occurrence', { scope: 'one' }),
       btn('editor__scope-opt', 'All occurrences', { scope: 'all' })));
@@ -358,19 +359,10 @@ export function closeEditor(immediate = false) {
   immediate ? done() : setTimeout(done, 200);
 }
 
-function scopeDefault(changed) {
-  if (changed.has('repeat') || changed.has('byWeekday') || changed.has('interval')) return null;
-  // Completion is always this occurrence; on its own it needs no prompt.
-  const rest = [...changed].filter((k) => k !== 'done');
-  if (!rest.length) return null;
-  const timeOnly = rest.every((k) => k === 'date' || k === 'time');
-  return timeOnly ? 'one' : 'all';
-}
-
-const CHANGE_LABEL = {
-  title: 'title', date: 'date', time: 'time', lengthMin: 'length',
-  location: 'location', notes: 'notes', tagIds: 'tags', streakOn: 'streak',
-};
+/* No save-time scope prompt. The This occurrence / All occurrences switch is
+ * permanently on screen, so asking again on save is asking the same question
+ * twice — the same reason delete reads the switch rather than offering its
+ * own fork. */
 
 const setScope = (ed, v) => {
   ed.classList.toggle('scope-one', v === 'one');
@@ -627,6 +619,13 @@ function onClick(e) {
     current.draft.done = !current.draft.done;
     current.changed.add('done');
     ed.classList.toggle('is-done', current.draft.done);
+    if (current.draft.done) {
+      ed.classList.remove('just-done');
+      void ed.offsetWidth;
+      ed.classList.add('just-done');
+      setTimeout(() => ed.classList.remove('just-done'), 900);
+      cue(document.documentElement.dataset.cue || 'quiet');
+    }
     return;
   }
 
@@ -650,23 +649,5 @@ function onClick(e) {
 
   if (action === 'confirm-delete') return closeEditor();
 
-  if (action === 'save') {
-    if (current.recurring && !ed.classList.contains('is-asking')) {
-      const def = scopeDefault(current.changed);
-      if (def) {
-        // 'done' is deliberately absent: completion is always this
-        // occurrence, so listing it as a reason to choose a scope is noise.
-        const what = [...current.changed]
-          .filter((k) => k !== 'done')
-          .map((k) => CHANGE_LABEL[k] || k)
-          .join(', ');
-        ed.querySelector('.editor__scope-what').textContent =
-          what ? `You changed: ${what}` : 'Nothing changed yet';
-        setScope(ed, def);
-        ed.classList.add('is-asking');
-        return;
-      }
-    }
-    return closeEditor();
-  }
+  if (action === 'save') return closeEditor();
 }

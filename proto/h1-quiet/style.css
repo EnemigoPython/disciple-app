@@ -1,0 +1,11 @@
+@import url('../shared/settings-tags.css');
+
+/* H1 — QUIET          icon grid: 6 across, grouped
+ * No animation at all: the box fills, the title greys, done. The sound is a
+ * single soft tick you would only notice if it stopped.
+ *
+ * The control, and a real position: this app is used every morning, and an
+ * animation you see four hundred times a month had better be worth it. The
+ * fastest feedback is the kind that is simply already finished. */
+
+.tagedit__grid { display: grid; grid-template-columns: repeat(6, 1fr); gap: 7px; }

@@ -1,0 +1,32 @@
+@import url('../shared/settings-tags.css');
+
+/* H2 — SPRING         icon grid: 5 across, larger targets
+ * The box overshoots and settles, the tick draws itself on, the row lifts a
+ * little as it goes quiet. Two notes up, quick and bright.
+ *
+ * The conventional "satisfying" answer, done properly. The risk is that
+ * springiness is charming in a demo and wearing by the fiftieth time. */
+
+.task-row.just-done .task-row__check {
+  animation: h2-pop 420ms cubic-bezier(.22,1.4,.36,1);
+}
+.task-row.just-done .task-row__check-mark { animation: h2-draw 300ms 90ms ease-out backwards; }
+.task-row.just-done { animation: h2-settle 420ms ease-out; }
+.editor.just-done .editor__done { animation: h2-pop 420ms cubic-bezier(.22,1.4,.36,1); }
+
+@keyframes h2-pop {
+  0%   { transform: scale(1); }
+  40%  { transform: scale(1.22); }
+  100% { transform: scale(1); }
+}
+@keyframes h2-draw {
+  from { opacity: 0; transform: scale(.5); }
+  to   { opacity: 1; transform: scale(1); }
+}
+@keyframes h2-settle {
+  0%   { transform: translateY(-2px); }
+  100% { transform: translateY(0); }
+}
+
+.tagedit__grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; }
+.tagedit__icon svg { width: 21px; height: 21px; }

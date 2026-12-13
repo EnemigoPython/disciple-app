@@ -5,13 +5,13 @@
 // so far none do — see spec/PROTOTYPES.md §5, "One markup, many reveals".
 
 import {
-  NOW, HOME, dayLabel, dayData,
+  NOW, HOME, TAGS, dayLabel, dayData,
   weekDays, weekLabel, monthWeeks, monthLabel,
 } from '../data.js';
 import {
   el, AppShell, Greeting, QuoteBlock, SectionHeader,
   BacklogLink, TaskList, CalendarHeader, AllDayStrip, HourGrid, FloatingPill,
-  WeekGrid, MonthGrid,
+  WeekGrid, MonthGrid, SettingsScreen, TagsScreen, TagEditor,
 } from './components.js';
 
 export function HomeScreen() {
@@ -176,3 +176,28 @@ export function MonthScreen(offset = 0) {
 
 SCREENS.week = { label: 'Week', round: 3, build: WeekScreen, paged: true, rank: 1 };
 SCREENS.month = { label: 'Month', round: 3, build: MonthScreen, paged: true, rank: 2 };
+
+/* --------------------------------------------------- settings and tags --- */
+
+export function SettingsPage() {
+  return AppShell({ screen: el('div', 'settings-screen', SettingsScreen()), tab: 'settings' });
+}
+
+export function TagsPage() {
+  return AppShell({
+    screen: el('div', 'tags-screen', TagsScreen(Object.values(TAGS))),
+    tab: 'settings',
+  });
+}
+
+export function TagEditPage() {
+  // Editing an existing tag, so the grid shows a current selection.
+  return AppShell({
+    screen: el('div', 'tagedit-screen', TagEditor(TAGS.health)),
+    tab: 'settings',
+  });
+}
+
+SCREENS.settings = { label: 'Settings', round: 7, build: SettingsPage };
+SCREENS.tags = { label: 'Tags', round: 7, build: TagsPage };
+SCREENS.tagedit = { label: 'Tag editor', round: 7, build: TagEditPage };

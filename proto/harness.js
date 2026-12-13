@@ -5,13 +5,25 @@ import { SCREENS, readDayMinute, scrollDayTo } from './shared/screens.js';
 import { startOfWeekOffset, startOfMonthOffset, addMonthsOffset } from './data.js';
 import { enablePaging, animateIn } from './shared/swipe.js';
 import { openEditor } from './shared/editor.js';
+import { cue } from './shared/audio.js';
 
 const GROUPS = [
+  {
+    label: '7 · completion feel + the icon picker',
+    screens: ['home', 'day', 'week', 'month', 'settings', 'tags', 'tagedit'],
+    items: [
+      { id: 'h1', dir: 'h1-quiet',  name: 'Quiet',  note: 'No animation · soft tick',   cue: 'quiet' },
+      { id: 'h2', dir: 'h2-spring', name: 'Spring', note: 'Pop and settle · two notes', cue: 'spring' },
+      { id: 'h3', dir: 'h3-sweep',  name: 'Sweep',  note: 'Colour crosses the row',     cue: 'sweep' },
+      { id: 'h4', dir: 'h4-streak', name: 'Streak', note: 'The number is the event',    cue: 'streak' },
+      { id: 'h5', dir: 'h5-deep',   name: 'Deep',   note: 'Slow and weighty · low tone', cue: 'deep' },
+    ],
+  },
   {
     label: 'settled · rounds 1-6',
     screens: ['home', 'day', 'week', 'month'],
     items: [
-      { id: 'settled', dir: 'settled', name: 'Current', note: 'Home, calendar and the editor' },
+      { id: 'settled', dir: 'settled', name: 'Current', note: 'No completion feel' },
     ],
   },
 ];
@@ -72,6 +84,7 @@ function render({ keepTime = false } = {}) {
   const proto = PROTOTYPES[state.p];
   styleLink.href = `${proto.dir}/style.css`;
   document.documentElement.dataset.proto = proto.id;
+  document.documentElement.dataset.cue = proto.cue || 'quiet';
 
   if (!screensFor(proto).includes(state.s)) state.s = screensFor(proto)[0];
 
@@ -131,7 +144,19 @@ function setUpPaging() {
 // reviewed together. Settings has no prototype screen, so its tab does
 // nothing rather than pretending.
 
-const NAV_TO_SCREEN = { home: 'home', calendar: 'day' };
+const NAV_TO_SCREEN = { home: 'home', calendar: 'day', settings: 'settings' };
+
+/* Settings rows that lead somewhere, and the way back. */
+root.addEventListener('click', (e) => {
+  const go = e.target.closest('[data-goto]');
+  if (go && ['tags', 'quotes'].includes(go.dataset.goto)) {
+    if (!screensFor(PROTOTYPES[state.p]).includes('tags')) return;
+    state.s = 'tags'; render(); nudge(); return;
+  }
+  if (e.target.closest('.tags__back')) { state.s = 'settings'; render(); nudge(); return; }
+  if (e.target.closest('.tags__item, [data-tag-new]')) { state.s = 'tagedit'; render(); nudge(); return; }
+  if (e.target.closest('[data-action^="tag-"]')) { state.s = 'tags'; render(); nudge(); return; }
+});
 
 // The floating D | W | M pill switches between the three calendar views.
 root.addEventListener('click', (e) => {
@@ -209,6 +234,47 @@ root.addEventListener('click', (e) => {
   state.anchor = 0;   // arriving at the calendar means today...
   render();           // ...at the current hour
   nudge();
+});
+
+/* --------------------------------------------------------- completion --- */
+// Ticking a row is the most frequent thing anyone does in this app, so it is
+// wired for real: the row flips state, the cue fires, and the streak ticks
+// up. Each variant supplies its own feel through CSS plus its own sound.
+//
+// No undo toast — a completed task stays on screen with a filled box, so
+// undoing it is tapping the same place again (change-5).
+
+const cueFor = () => PROTOTYPES[state.p].cue || 'quiet';
+
+root.addEventListener('click', (e) => {
+  const check = e.target.closest('.task-row__check');
+  if (!check) return;
+  e.stopPropagation();                       // never also open the editor
+
+  const row = check.closest('.task-row');
+  const done = row.classList.contains('is-done');
+
+  row.classList.toggle('is-done', !done);
+  row.classList.toggle('is-pending', done);
+
+  if (!done) {
+    // Replay the animation even if the row was just un-ticked.
+    row.classList.remove('just-done');
+    void row.offsetWidth;
+    row.classList.add('just-done');
+    setTimeout(() => row.classList.remove('just-done'), 900);
+
+    const streak = row.querySelector('.streak__count');
+    if (streak) {
+      streak.textContent = String(Number(streak.textContent) + 1);
+      row.querySelector('.streak')?.classList.add('just-up');
+      setTimeout(() => row.querySelector('.streak')?.classList.remove('just-up'), 900);
+    }
+    cue(cueFor());
+  } else {
+    const streak = row.querySelector('.streak__count');
+    if (streak) streak.textContent = String(Math.max(0, Number(streak.textContent) - 1));
+  }
 });
 
 /* ------------------------------------------------------------- editor --- */

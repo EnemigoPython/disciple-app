@@ -548,3 +548,195 @@ export function MonthGrid({ weeks, weekdayLabels }) {
 
   return el('div', 'month', head, body);
 }
+
+/* ------------------------------------------------------ the icon set ----- */
+/* Monochrome, single-weight, 24-box, drawn to take the tag's colour as a
+ * tint (SPEC §1). Grouped because a flat grid of forty glyphs is a worse
+ * thing to search than four groups of ten — though whether the groups are
+ * shown is a stylesheet's decision. */
+
+export const ICON_GROUPS = [
+  ['Everyday', {
+    heart:     '<path d="M12 20s-7-4.6-7-9.4A3.9 3.9 0 0 1 12 8a3.9 3.9 0 0 1 7 2.6C19 15.4 12 20 12 20Z"/>',
+    house:     '<path d="M4 11 12 4l8 7"/><path d="M6 10v10h12V10"/>',
+    bed:       '<path d="M3 18v-7h18v7"/><path d="M3 14h18"/><circle cx="7.5" cy="9.5" r="2"/>',
+    cup:       '<path d="M4 8h12v6a4 4 0 0 1-4 4H8a4 4 0 0 1-4-4Z"/><path d="M16 9h2a2 2 0 0 1 0 4h-2"/>',
+    cart:      '<circle cx="9" cy="19" r="1.4"/><circle cx="17" cy="19" r="1.4"/><path d="M3 4h2l2.6 10h10l2-7H6"/>',
+    basket:    '<path d="M4 9h16l-1.6 9H5.6Z"/><path d="M9 9 12 4l3 5"/>',
+    broom:     '<path d="M14 4 8 10"/><path d="M6 12h8l2 8H8Z"/>',
+    plant:     '<path d="M12 20v-7"/><path d="M12 13c-4 0-5-3-5-6 3 0 5 2 5 6Z"/><path d="M12 13c4 0 5-3 5-6-3 0-5 2-5 6Z"/>',
+    pet:       '<circle cx="8" cy="9" r="1.6"/><circle cx="16" cy="9" r="1.6"/><circle cx="12" cy="15" r="3.4"/>',
+    bin:       '<path d="M5 7h14"/><path d="M7 7v12h10V7"/><path d="M10 4h4"/>',
+  }],
+  ['Work', {
+    briefcase: '<rect x="3" y="7" width="18" height="13" rx="2"/><path d="M9 7V5h6v2"/>',
+    laptop:    '<rect x="4" y="6" width="16" height="10" rx="1.5"/><path d="M2 19h20"/>',
+    file:      '<path d="M7 3h7l4 4v14H7Z"/><path d="M14 3v4h4"/>',
+    mail:      '<rect x="3" y="6" width="18" height="12" rx="2"/><path d="m3 8 9 6 9-6"/>',
+    phone:     '<rect x="7" y="3" width="10" height="18" rx="2"/><path d="M11 18h2"/>',
+    chart:     '<path d="M4 20V10"/><path d="M10 20V4"/><path d="M16 20v-7"/>',
+    clock:     '<circle cx="12" cy="12" r="8"/><path d="M12 8v4l3 2"/>',
+    target:    '<circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3"/>',
+    flag:      '<path d="M6 21V4"/><path d="M6 5h11l-2 4 2 4H6"/>',
+    key:       '<circle cx="8" cy="12" r="3.4"/><path d="M11.4 12H20"/><path d="M17 12v3"/>',
+  }],
+  ['Body', {
+    dumbbell:  '<path d="M3 10v4"/><path d="M6 8v8"/><path d="M18 8v8"/><path d="M21 10v4"/><path d="M6 12h12"/>',
+    run:       '<circle cx="14" cy="5" r="1.8"/><path d="m8 21 3-6 3 2 1 4"/><path d="m6 12 4-3 4 3 3 1"/>',
+    bike:      '<circle cx="6" cy="17" r="3"/><circle cx="18" cy="17" r="3"/><path d="m6 17 4-8h5l3 8"/>',
+    swim:      '<path d="M3 17c2-1.4 3-1.4 5 0s3 1.4 5 0 3-1.4 5 0"/><circle cx="8" cy="8" r="1.8"/><path d="m10 10 5 2"/>',
+    yoga:      '<circle cx="12" cy="5" r="1.8"/><path d="M12 8v6"/><path d="m8 20 4-6 4 6"/><path d="M7 11h10"/>',
+    apple:     '<path d="M12 8c-4 0-6 3-6 6s3 6 6 6 6-2.5 6-6-2-6-6-6Z"/><path d="M12 8V5"/>',
+    pill:      '<rect x="4" y="9" width="16" height="7" rx="3.5" transform="rotate(-30 12 12)"/>',
+    sleep:     '<path d="M19 14a7 7 0 1 1-8.6-9 6 6 0 0 0 8.6 9Z"/>',
+    water:     '<path d="M12 4c4 5 6 7.4 6 10a6 6 0 0 1-12 0c0-2.6 2-5 6-10Z"/>',
+    tooth:     '<path d="M8 4c2 0 2 1 4 1s2-1 4-1 2 3 1 7-1 9-3 9-1-5-2-5-0 5-2 5-2-5-3-9S6 4 8 4Z"/>',
+  }],
+  ['Mind', {
+    book:      '<path d="M5 4h10a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3Z"/><path d="M8 20a3 3 0 0 1 0-6h10"/>',
+    pen:       '<path d="m5 19 2-5L17 4l3 3L10 17Z"/><path d="m15 6 3 3"/>',
+    music:     '<circle cx="7" cy="18" r="2.4"/><circle cx="17" cy="16" r="2.4"/><path d="M9.4 18V7l10-2v11"/>',
+    camera:    '<rect x="3" y="7" width="18" height="13" rx="2"/><circle cx="12" cy="13" r="3.5"/><path d="M9 7l1.5-3h3L15 7"/>',
+    paint:     '<path d="M5 20c0-3 2-4 4-4s3 1 3 2-1 2-3 2Z"/><path d="M12 16 20 6l-2-2-10 8"/>',
+    people:    '<circle cx="9" cy="9" r="3"/><path d="M3 20a6 6 0 0 1 12 0"/><path d="M16 7a3 3 0 0 1 0 6"/>',
+    chat:      '<path d="M4 5h16v10H9l-5 4Z"/>',
+    gift:      '<rect x="3" y="9" width="18" height="11" rx="1.5"/><path d="M3 13h18"/><path d="M12 9v11"/><path d="M12 9S9 4 7 6s5 3 5 3Z"/>',
+    globe:     '<circle cx="12" cy="12" r="8"/><path d="M4 12h16"/><path d="M12 4c2.5 2.5 2.5 13 0 16"/>',
+    star:      '<path d="m12 4 2.4 5 5.6.6-4 3.8 1 5.6L12 16l-5 3 1-5.6-4-3.8L9.6 9Z"/>',
+  }],
+];
+
+export const ALL_ICONS = Object.assign({}, ...ICON_GROUPS.map(([, g]) => g));
+export const AnyIcon = (name) => svg(ALL_ICONS[name] || TAG_PATHS.file);
+
+/* The ten colours a tag can take. Tuned against the dark ground; the first
+ * six are the ones already in use by the seeded tags. */
+export const TAG_COLOURS = [
+  '#f0a04b', '#5b8def', '#46a758', '#a66ddb', '#8a8a8a',
+  '#e5484d', '#2dd4bf', '#e2788c', '#d4b106', '#7a8699',
+];
+
+/* ------------------------------------------------------------ settings --- */
+
+export function SettingsScreen() {
+  const row = (label, control, nav) => {
+    const r = el(nav ? 'button' : 'div', 'set__row',
+      el('span', 'set__label', label),
+      el('span', 'set__control', control));
+    if (nav) { r.type = 'button'; r.dataset.goto = nav; r.classList.add('is-nav'); }
+    return r;
+  };
+  const seg = (opts, on) => el('div', 'set__seg',
+    ...opts.map((o) => {
+      const b = el('button', `set__seg-opt${o === on ? ' is-on' : ''}`, o);
+      b.type = 'button';
+      return b;
+    }));
+  const toggle = (on) => {
+    const b = el('button', `editor__toggle${on ? ' is-on' : ''}`, el('span', 'editor__knob'));
+    b.type = 'button'; b.dataset.k = 'toggle';
+    return b;
+  };
+  const chev = el('span', 'set__chev', '›');
+
+  return el('div', 'set',
+    el('h1', 'set__title', 'Settings'),
+
+    el('section', 'set__group',
+      el('h2', 'set__group-label', 'Calendar'),
+      row('Week starts', seg(['Mon', 'Sun'], 'Mon')),
+      row('Time format', seg(['24h', '12h'], '24h')),
+      row('Opens on', seg(['Day', 'Week', 'Month'], 'Day'))),
+
+    el('section', 'set__group',
+      el('h2', 'set__group-label', 'Feedback'),
+      row('Sound', toggle(true)),
+      row('Reduce motion', toggle(false))),
+
+    el('section', 'set__group',
+      el('h2', 'set__group-label', 'Manage'),
+      row('Tags', chev.cloneNode(true), 'tags'),
+      row('Quotations', chev.cloneNode(true), 'quotes')),
+
+    el('section', 'set__group',
+      el('h2', 'set__group-label', 'Data'),
+      row('Export', chev.cloneNode(true), 'export'),
+      row('Import', chev.cloneNode(true), 'import'),
+      row('Check for updates', chev.cloneNode(true), 'update')),
+
+    el('p', 'set__foot', 'Disciple · everything stays on this device'));
+}
+
+/* ----------------------------------------------------------- tag manager - */
+
+export function TagsScreen(tags) {
+  return el('div', 'tags',
+    el('header', 'tags__head',
+      el('button', 'tags__back', '‹ Settings'),
+      el('h1', 'tags__title', 'Tags')),
+
+    el('ul', 'tags__list',
+      ...tags.map((t) => {
+        const li = el('li', 'tags__item');
+        li.style.setProperty('--tag-color', t.color);
+        li.dataset.tag = t.id;
+        li.append(
+          el('span', 'tags__icon', AnyIcon(t.icon)),
+          el('span', 'tags__name', t.name),
+          el('span', 'tags__count', `${2 + (t.name.length % 5)} tasks`),
+          el('span', 'tags__chev', '›'));
+        return li;
+      })),
+
+    (() => {
+      const b = el('button', 'tags__new', '+  New tag');
+      b.type = 'button';
+      b.dataset.tagNew = '';
+      return b;
+    })());
+}
+
+/* The tag editor — a name, one of forty glyphs, one of ten colours. The
+ * icon grid is the only part with real design risk, so it is emitted with
+ * its groups intact and each variant decides whether to show them. */
+export function TagEditor(tag) {
+  const colour = tag?.color || TAG_COLOURS[0];
+
+  const swatches = el('div', 'tagedit__colours',
+    ...TAG_COLOURS.map((c) => {
+      const b = el('button', `tagedit__colour${c === colour ? ' is-on' : ''}`);
+      b.type = 'button';
+      b.dataset.colour = c;
+      b.style.setProperty('--c', c);
+      return b;
+    }));
+
+  const groups = ICON_GROUPS.map(([label, set]) =>
+    el('div', 'tagedit__group',
+      el('h3', 'tagedit__group-label', label),
+      el('div', 'tagedit__grid',
+        ...Object.keys(set).map((name) => {
+          const b = el('button', `tagedit__icon${name === tag?.icon ? ' is-on' : ''}`, AnyIcon(name));
+          b.type = 'button';
+          b.dataset.icon = name;
+          return b;
+        }))));
+
+  const ed = el('div', 'tagedit',
+    el('div', 'tagedit__preview',
+      el('span', 'tagedit__chip',
+        el('span', 'tagedit__chip-icon', AnyIcon(tag?.icon || 'star')),
+        el('span', 'tagedit__chip-name', tag?.name || 'New tag'))),
+    Object.assign(el('input', 'tagedit__name'), {
+      type: 'text', placeholder: 'Tag name', value: tag?.name || '',
+    }),
+    el('h2', 'tagedit__label', 'Colour'), swatches,
+    el('h2', 'tagedit__label', 'Icon'), ...groups,
+    el('div', 'tagedit__actions',
+      (() => { const b = el('button', 'editor__action editor__action--delete', tag ? 'Delete' : ''); b.type='button'; b.dataset.action='tag-delete'; return b; })(),
+      (() => { const b = el('button', 'editor__action editor__action--cancel', 'Cancel'); b.type='button'; b.dataset.action='tag-cancel'; return b; })(),
+      (() => { const b = el('button', 'editor__action editor__action--save', 'Save'); b.type='button'; b.dataset.action='tag-save'; return b; })()));
+
+  ed.style.setProperty('--tag-color', colour);
+  return ed;
+}
