@@ -123,6 +123,26 @@ than judged.
 
 If nothing passes this round, the feature is Home-only, or it is off.
 
+### Round 2c — How much, on which screen?
+
+Only worth running once 2a and 2b have settled what full strength looks
+like. The subject is `BRIEF.md` §2a: the intensity scale, and the motif
+that holds it together.
+
+Variants are not five treatments of one screen but **five assignments across
+the app** — everything at full; full on Home and gradient everywhere else;
+a three-step ramp; horizon-line-only throughout; and a control with no
+variation at all.
+
+Then the part that actually decides it: **press the tabs.** Home to
+Calendar, Calendar to Settings, back to Home, quickly and repeatedly. The
+levels can each be lovely and the movement between them still feel like a
+fault.
+
+**Done when:** the app reads as one place at every level, and moving between
+two screens does not look like something failed to load. If a crossfade is
+needed, that is a finding, not a fix.
+
 ### Round 3 — Does the day feel right?
 
 Now the state machine. Real solar times, palettes per phase, interpolation
@@ -189,7 +209,11 @@ to answer "why isn't it X?" six weeks later without re-litigating it.
   "the view, by time and season" until that ships.
 - **It may make the app worse at its job.** The app is for looking at a list
   and ticking something off. A background you want to look at is in tension
-  with that. Round 2 is where this shows up, and the answer may be that the
-  view is beautiful on Home and nearly invisible on the calendar.
+  with that. Round 2 is where this shows up — and the answer is no longer
+  all-or-nothing: the view can be full on Home and a bare gradient on the
+  calendar, carried across by the hour's palette (`BRIEF.md` §2a). The risk
+  that remains is that differing screens read as *broken* rather than as
+  *composed*, which is why the transition between them is worth a round of
+  its own.
 - **Performance on a real phone** is unknown until measured, especially a 9×
   upscale on a high-DPI screen.

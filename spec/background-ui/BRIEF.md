@@ -132,6 +132,64 @@ That last row is the composition brief in one line.
 
 ---
 
+## 2a. Intensity, by screen
+
+**Open idea, not a decision.** The scene does not have to be the same
+everywhere. A screen could take the full view, or a simplified version of
+it, or almost none — provided something carries the theme across all of
+them, so it reads as one app rather than as a background that broke.
+
+This is a better shape than the all-or-nothing it replaces. The earlier
+draft treated "it does not work on the calendar" as a failure that would
+force the feature back to Home-only; as a **scale**, it is just a design
+decision per screen.
+
+### What the constant motif should be
+
+The honest answer is **the palette**. Every screen is lit by the same hour:
+the same dusk orange, the same flat December grey. A calendar whose only
+background is the current sky gradient is unmistakably the same world as a
+Home screen with the full park on it — simpler, not different.
+
+That has a property nothing else does: it is **free**. The palette already
+has to exist and already has to be computed for the hour; using it at every
+intensity costs nothing and cannot drift out of step.
+
+Candidates for carrying alongside it, in rough order of strength:
+
+| Motif | Carries the theme? | Cost |
+|---|---|---|
+| **The hour's palette** | Strongly. Same light everywhere | None — it already exists |
+| **The horizon line**, at one constant height | Strongly. One line says "the view" | Trivial |
+| **Pixel texture** — a dithered rather than smooth gradient | Quietly, and says "pixel art" with no scene at all | Low |
+| **A silhouette band**, small, at one edge | Clearly, but it is still a picture | Medium |
+| **Season particles** only — snow, leaves | Seasonal but not hourly | Medium, and it is motion over dense screens |
+
+### A possible scale
+
+| Level | What is drawn | Might suit |
+|---|---|---|
+| **3 — full** | Sky, city, treeline, field, foreground | Home, Statistics |
+| **2 — horizon** | Sky gradient, horizon line, silhouette | Backlog, Settings, Quotations |
+| **1 — light only** | The hour's sky gradient, dithered | Calendar, Tag editor |
+| **0 — ground** | Today's flat background | The task editor, maybe |
+
+The app already has the mechanism: `--cloud-strength` is a single knob that
+scales the whole current background, and screens already differ structurally
+(the Day grid turns off the outlet padding). This would be the same idea,
+one level further.
+
+### The question it raises
+
+**What happens between screens?** Home at level 3 to Calendar at level 1 is
+a visible change on every tab press. Does it crossfade, cut, or settle? Done
+well it reads as turning away from the view to look at your desk. Done badly
+it reads as the app losing its background.
+
+That transition is the part to prototype, more than the levels themselves.
+
+---
+
 ## 3. What drives it
 
 Everything computable on the device. The app has never made a network
@@ -287,9 +345,11 @@ is exactly what the variants are for.
 12. **More opaque cards.** 84% surface to 90% is a small change that buys a
     lot, at the cost of seeing less of the view through them.
 
-If none of this carries the greeting over a midday sky, the honest outcomes
-are: the scene stays muted at all times, or it is Home-only, or it does not
-ship.
+If none of this carries the greeting over a midday sky, the fallbacks are
+the scene staying muted at all times, or dropping screens down the intensity
+scale (§2a) until they are comfortable — which is a design decision rather
+than a defeat. Only if the full scene fails on *Home* is the feature itself
+in question.
 
 ---
 
@@ -330,7 +390,9 @@ for almost none of the cost.
 5. **Asset budget?** The whole app is ~130KB today and every file is
    precached for offline. A scene that doubles it is probably fine; one that
    is 3MB is not.
-6. **Every screen, or some?** §5. The calendar is the doubtful one.
+6. **What intensity on which screen,** and what carries the theme between
+   them? §2a. The calendar is the doubtful one, and the transition between
+   levels is the part most likely to feel wrong.
 7. **Does it need a way back?** A Settings toggle to return to the plain
    ground. Probably yes, if only to compare them.
 8. **Is 1.0.3 the right vehicle,** or does this want its own branch? It is

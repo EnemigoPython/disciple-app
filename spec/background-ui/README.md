@@ -11,7 +11,11 @@ season. **Nothing here is decided and nothing is built.**
 | [PROTOTYPE-PLAN.md](PROTOTYPE-PLAN.md) | How we would run it — six rounds, in the shape of the original nine |
 | `test-example.jpeg` | A hurried reference shot, **not the final framing**. The final photo will be from the balcony with the park filling the whole frame — see the correction note at the top of BRIEF.md |
 
-**Start with `BRIEF.md` §1, §5 and §6.** The first sets out the framing and
-what changed when the window frame went away; the second is the risk that
-decides whether the feature ships; the third is the one fork to settle
-before any of the rest matters.
+**Start with `BRIEF.md` §1, §1a, §5 and §6.** The first sets out the framing and
+what changed when the window frame went away; §1a is the licence that
+governs every decision after it; §5 is the risk that decides whether the
+feature ships; §6 is the one fork to settle before the rest matters.
+
+§2a is the newest idea and the least settled: the scene need not be the
+same on every screen, provided the hour's palette carries across all of
+them.
