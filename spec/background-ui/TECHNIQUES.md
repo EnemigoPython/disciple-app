@@ -1,4 +1,4 @@
-# The window — tools and techniques
+# The view — tools and techniques
 
 What we could build it with, and what each would cost. Researched December
 2026. Nothing here is chosen.
@@ -89,7 +89,7 @@ when the phase changes.
 - **Assets:** one scene per season, plus ~10 palettes of ~24 colours as JSON.
   Kilobytes.
 - **Wins:** unlimited states for free. Palettes can be **interpolated**, so
-  the window moves continuously through the evening rather than stepping.
+  the scene moves continuously through the evening rather than stepping.
 - **Costs:** canvas, a little JS, and the palette becomes a thing to author
   and maintain. Authoring discipline required — the scene must genuinely be
   indexed, with no stray anti-aliased pixels.
@@ -110,9 +110,15 @@ smooth palette transitions are free.
 
 ### (d) CSS gradients for the sky, silhouettes for the rest ⭐
 
-The observation that makes this strong: **at every hour, the trees, towers
-and sill are essentially dark shapes against a changing sky.** Look at the
-photo at golden hour — the treeline is nearly a silhouette already.
+The observation that makes this strong: **at every hour, the trees and
+towers are essentially dark shapes against a changing sky.** Look at the
+reference photo at golden hour — the treeline is nearly a silhouette
+already.
+
+This got *more* attractive when the window frame went away. A scene that is
+"a sky plus some dark shapes" is exactly a view with nothing in the
+foreground, and the sky — now most of the frame — is the part CSS does best
+and most cheaply.
 
 So:
 
@@ -121,11 +127,12 @@ So:
   exactly this.*
 - **Silhouettes** — one two-colour shape per season. Barely needs recolouring
   at all, because a silhouette's colour is "dark".
-- **Field and interior** — flat bands of colour.
+- **Field and foreground** — flat bands of colour, darkening towards the
+  bottom of the frame.
 
 Fewest assets, least code, plugs directly into the existing token system,
 and degrades gracefully. The risk is that it ends up *tasteful* rather than
-*cute* — closer to today's gradient than to a picture of your window.
+*cute* — closer to today's gradient than to a picture of your view.
 
 ### Recommendation for the prototype
 
@@ -143,7 +150,7 @@ indexed layer (b). That hybrid may well be the answer.
 ## 3. Layers, depth and parallax
 
 Whatever renders them, the scene wants to be **separate layers**: sky, city,
-treeline, field, sill, interior. That buys:
+treeline, field, foreground. That buys:
 
 - **Parallax on scroll** — and `--scroll` and `--scroll-px` are already
   published to the document by `main.js` for the current orbital background.
@@ -153,8 +160,10 @@ treeline, field, sill, interior. That buys:
   change in October.
 - **Blur by distance** — soften the far bands, which is both depth and a
   legibility tactic (`BRIEF.md` §5).
-- **UI between layers** — content could sit *in front of* the sill but
-  *behind* a foreground element. Probably too clever; worth one try.
+- **UI between layers** — content could sit *in front of* the field but
+  *behind* a foreground element, so a branch or a railing crosses in front
+  of a card. Probably too clever; worth one try, and it is the only idea
+  that would bring back some of the depth the window frame gave for free.
 
 ---
 
@@ -200,7 +209,7 @@ draining. Rules worth writing down now:
 | WebGL / shaders | Correct tool for palette swapping, wrong project. A dependency-shaped hole in a codebase with none |
 | A video or animated GIF loop | Enormous, and cannot respond to time or season |
 | Live weather | Needs the network. The app has never made a request |
-| Procedural generation | The charm here is that it is *your specific window*. Procedural is the opposite |
+| Procedural generation | The charm here is that it is *your specific view*. Procedural is the opposite |
 | `box-shadow` pixel art | A famous party trick. Thousands of shadows, miserable performance |
 | Generating the art at runtime | Slower, worse, and unfixable by hand |
 

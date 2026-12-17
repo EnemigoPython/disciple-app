@@ -1,4 +1,4 @@
-# The window — how we would prototype it
+# The view — how we would prototype it
 
 The same process as the original nine rounds, because it worked: build the
 look **separately from the app**, five variants at a time, review on the
@@ -19,7 +19,7 @@ picker, driving the scene. Without it we are waiting for dusk to find out
 whether dusk looks good, and a seasonal feature cannot be reviewed at all
 inside one week.
 
-It also doubles as the demo: dragging a day past the window in two seconds
+It also doubles as the demo: dragging a day past in two seconds
 is how you find out whether the whole idea is charming.
 
 Everything else depends on this existing. It is an afternoon's work and it
@@ -29,12 +29,12 @@ pays for itself immediately.
 
 ## Where it lives
 
-A new `proto-window/` alongside `proto/`, not inside the app. Same shape as
+A new `proto-view/` alongside `proto/`, not inside the app. Same shape as
 the old harness: an index page, a variant switcher, shared files that
 accumulate the settled decisions.
 
 ```
-proto-window/
+proto-view/
   index.html        the lab: variant switcher, time scrubber, date picker
   scene/            the art, by layer and season
   variants/         a.css, b.css … one per direction under test
@@ -58,9 +58,15 @@ Variants span the real question, which is **how stylised**:
 1. Faithful — the photo, pixelated. Recognisably that park
 2. Simplified — fewer, bigger shapes; the same view read quickly
 3. Storybook — warm, saturated, outlined, unmistakably *cute*
-4. Minimal — the window as three or four bands of colour, almost abstract
+4. Minimal — the view as three or four bands of colour, almost abstract
 5. Silhouette — dark shapes against a bright sky, the `TECHNIQUES.md` (d)
    approach taken to its conclusion
+
+Each variant also has to answer **where the horizon goes**. With the whole
+frame given over to the view, the band proportions are a design decision
+rather than a crop, and they decide whether there is calm ground under the
+greeting. Test at least a high horizon (lots of sky), a central one, and a
+low one.
 
 **Done when:** one is obviously nicer than the rest at 360 × 780 on the
 phone. Nothing moves, nothing changes with time, no UI over it yet.
@@ -69,7 +75,7 @@ This round is almost entirely about art direction, and it is the round most
 likely to kill or confirm the idea. Worth doing before anything technical is
 decided.
 
-### Round 2 — Does it survive the UI on top of it?
+### Round 2 — Does it survive the UI on top of it? *(the one that decides it)*
 
 The winner from round 1, with **the real Home screen over it**, and then the
 real Day grid.
@@ -78,9 +84,13 @@ Variants are the legibility tactics from `BRIEF.md` §5: no scrim, graded
 scrim, contrast-floored palette, blur-by-distance, scene-opacity turned
 down.
 
+The hardest target is the **greeting and the quotation**: unlike everything
+else they are bare text on the ground with no frosted card to sit in, and
+they are the first thing seen on opening the app.
+
 **Done when:** the quotation attribution — `--faint`, the smallest, dimmest
-text in the app — is comfortably readable over the brightest part of the
-sky. Measured, not eyeballed: compute the contrast ratio against the actual
+text in the app, and not in a card — is comfortably readable over the
+brightest part of the sky. Measured, not eyeballed: compute the contrast ratio against the actual
 rendered pixels behind it, the way the clustering fix was measured rather
 than judged.
 
@@ -142,13 +152,13 @@ to answer "why isn't it X?" six weeks later without re-litigating it.
   round that is hardest to iterate on with an agent — I can convert, compose
   and recolour, but "cute" is a judgement call that will need several passes
   and your eye.
-- **Scope creep is almost guaranteed.** Weather, a second window, the view
-  changing as the streak grows, a cat on the sill. All of them are good
+- **Scope creep is almost guaranteed.** Weather, a second scene, the view
+  changing as the streak grows, a cat wandering across the field. All good
   ideas and all of them are a different project. The brief should stay
   "the view, by time and season" until that ships.
 - **It may make the app worse at its job.** The app is for looking at a list
   and ticking something off. A background you want to look at is in tension
   with that. Round 2 is where this shows up, and the answer may be that the
-  window is beautiful on Home and nearly invisible on the calendar.
+  view is beautiful on Home and nearly invisible on the calendar.
 - **Performance on a real phone** is unknown until measured, especially a 9×
   upscale on a high-DPI screen.

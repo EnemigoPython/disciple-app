@@ -1,77 +1,103 @@
-# The window — feature brief
+# The view — feature brief
 
-A stylised, pixelated rendering of the view out of the window, behind the
+A stylised, pixelated rendering of the view from the balcony, behind the
 app, changing with the time of day and the season. Cute, pretty,
 heartwarming. No screen or feature changes; this is entirely about what the
 app sits on.
 
 **Status: brainstorming.** Nothing here is decided and nothing is built.
 
+> **Corrected.** The first draft of this document was written against
+> `test-example.jpeg` and assumed the final scene would keep that photo's
+> shape: a window seen from inside a dim room, with a sill, a monitor and a
+> desk filling the bottom 40%. It built the whole case on that dark lower
+> half. **That is wrong.** The real scene will be shot from the balcony,
+> pointing the same way, with **the park filling the entire frame** — no
+> frame, no sill, no interior. §1 and §5 are rewritten; the consequence is
+> material and is set out below.
+
 ---
 
-## 1. The framing, and why it matters
+## 1. The framing
 
-`test-example.jpeg` is not just a reference for the scene. It contains the
-design solution.
+There is no window in the picture. You are on the balcony, and the view is
+all there is. The app floats on it.
 
-It is **taken from inside a dim room, looking out at a bright day.** The top
-half is sky, trees, a park and the city; the bottom 40% is a windowsill, a
-dark monitor and a desk. Almost the whole lower half of the frame is already
-dark, quiet, and uncluttered.
+That is a better feeling — the view unobstructed, nothing between you and it
+— and a harder problem, because it takes away the thing the first draft was
+leaning on.
 
-That gives us a reading of the whole feature that costs almost nothing:
+### What it costs
 
-> **The app is the room. The window is what changes.**
+The earlier reading ("the app is the room, the window is what changes") made
+the legibility problem mostly go away: text sat over a dark interior, and the
+bright part of the picture was a band near the top that nothing competed
+with. **None of that holds now.** Every word in the app sits over the view.
 
-Under that reading:
+So, plainly: **legibility is no longer a detail to handle in passing. It is
+the central risk of the feature**, and §5 is the section that decides whether
+this ships.
 
-- Every existing design decision survives untouched — the dark ground, the
-  frosted cards, the serif figures, nine rounds of reviewed prototypes.
-- The legibility problem largely dissolves: content sits over the dark
-  interior, not over a bright sky.
-- The feature is **additive**, not an overhaul. It can be built behind a
-  setting and turned off.
-- And it is the warmer idea anyway. A lit room competing with a lit window
-  is a photograph; a dark room with a bright window in it is a *place to
-  be*.
+### What replaces it
 
-The alternative reading — the whole UI brightens at midday and darkens at
-night — is a far bigger piece of work. See §6; it is the one fork worth
-deciding before anything else.
+One thing, and it is real: **we are drawing this scene, not cropping a
+photograph.** The composition is ours.
+
+That means the view can be composed *around the UI* rather than the UI being
+fitted to whatever the camera happened to frame:
+
+- The horizon can go where it helps, not where it fell.
+- The **treeline is the high-frequency band** — the busiest, most detailed,
+  worst-to-read-over part of the picture. It can be placed deliberately in
+  the gap between the quotation and the first task row.
+- The **sky and the field are the two calm expanses.** They are where text
+  can live. Both can be made larger, flatter and quieter than life.
+- Foreground at the very bottom can be darkened and simplified to give the
+  bottom bar something to sit on.
+
+This is weaker than a guaranteed dark half. It is also only available because
+the art is stylised and hand-drawn, and it is probably enough.
+
+### What it gains
+
+- **More sky.** The band that changes most with the hour now gets far more
+  of the frame. The feature's whole effect is stronger.
+- **No fixed anchor.** Nothing has to stay pinned to a window frame, so
+  parallax and layer movement are freer.
+- **It is more personal.** A view with no window in it is just *your view*.
 
 ---
 
 ## 2. What the scene is made of
 
-The photograph is already banded, which is lucky: bands are the easiest
-thing to render, to parallax, and to lay a UI over. Approximate proportions
-of the 899 × 1599 source:
+Provisional — the real proportions come from the new photograph. Noting
+that, since the scene is drawn rather than cropped, **the proportions are a
+design decision we control**, not something the photo dictates. Round 1
+should test two or three horizon placements against the real UI.
 
-| Band | Of the frame | Changes with | Notes |
-|---|---|---|---|
-| **Sky** | 0 – 27% | Time, heavily | Clouds. Does nearly all the emotional work |
-| **City** | ~27% | Time | Distant towers on the horizon. Windows light up at dusk |
-| **Treeline** | 27 – 39% | Season, heavily | Green / turning / bare / blossom. Some evergreen stays |
-| **Field** | 39 – 56% | Season, time | Grass colour; long shadows at a low sun; snow |
-| **Sill & frame** | 56 – 60% | Nothing | The anchor. The one constant, and it reads as "indoors" |
-| **Interior** | 60 – 100% | Nothing | Dark. Where the UI lives |
+| Band | Changes with | Notes |
+|---|---|---|
+| **Sky** | Time, heavily | The largest calm expanse. Does nearly all the emotional work, and is the best ground for text |
+| **City** | Time | Distant towers on the horizon. Windows light up at dusk. A thin, detailed band |
+| **Treeline** | Season, heavily | Green / turning / bare / blossom. **The high-frequency band — the one to keep out from under text** |
+| **Field** | Season, time | The second calm expanse. Grass colour, the path, long shadows at a low sun, snow |
+| **Foreground** | Season | Nearest ground. Can be darkened and simplified to carry the bottom bar |
 
-The app is 360 × 780 — taller than the photo's 9:16 — so the scene needs
-either more sky or more interior. **More interior**, almost certainly: more
-room to be in, and more dark ground for content.
+The app is 360 × 780 — taller than a phone photo's 9:16 — so the scene needs
+stretching somewhere. **More sky at the top and more foreground at the
+bottom**: the first is the part that changes most, the second is the part
+that has to be quietest.
 
 ### Against the app's own layout
 
-| Screen element | Sits over |
-|---|---|
-| Greeting, quotation | Sky — the brightest, busiest band |
-| Task rows | Sill and interior — dark, quiet |
-| Bottom bar | Deep interior |
-| Calendar grids | Everything, edge to edge — see §5 |
+| Screen element | Wants to sit over | Why |
+|---|---|---|
+| Greeting, quotation | Sky | Large, flat, and the greeting is display-size serif that can carry it |
+| Task rows | Field | The other calm expanse, and the rows are frosted cards anyway |
+| Bottom bar | Foreground | Already a blurred band at 86% opacity; it will cope with almost anything |
+| Treeline, city | *Between* content | The detailed bands belong in the gaps |
 
-The greeting over the sky is the one genuine collision, and it is also the
-most beautiful bit of the idea. It needs real care, not a scrim slapped over
-it.
+That last row is the composition brief in one line.
 
 ---
 
@@ -85,7 +111,7 @@ request and should not start.
 Not clock buckets. **Real solar position**, from a latitude and longitude.
 The difference matters: sunset at 16:00 in December and 21:30 in June is the
 thing that makes it feel true rather than themed. A December evening *should*
-be dark at teatime — that is what the window actually shows.
+be dark at teatime — that is what the view actually looks like.
 
 Sunrise/sunset from lat/long is forty lines of arithmetic (NOAA / Meeus), no
 dependency, pure, and exactly the kind of module this codebase already tests
@@ -99,7 +125,7 @@ night · astronomical dawn · sunrise · morning · midday
 ```
 
 The sun and moon can take real positions in the sky rather than decorative
-ones.
+ones — and with the frame now mostly sky, there is room for them to matter.
 
 ### Season
 
@@ -113,8 +139,9 @@ turning-autumn, late-autumn-bare, and snow as a special case.
 ### Weather
 
 **Out of scope.** It needs the network, and the app's whole proposition is
-that nothing leaves the device. Rain on the glass as a *seasonal* flourish
-is a different thing and is in scope.
+that nothing leaves the device. Rain as a *seasonal* flourish — falling in
+the scene, not beading on a pane, since there is no longer a pane — is a
+different thing and is in scope.
 
 ---
 
@@ -123,13 +150,12 @@ is a different thing and is in scope.
 Subtle, slow, and never the point. Candidates, roughly in order of
 value-per-effort:
 
-- **Clouds drifting.** Minutes to cross. The single most alive-making thing.
+- **Clouds drifting.** Minutes to cross. The single most alive-making thing,
+  and now that the sky is most of the frame, the most valuable.
 - **Tower windows lighting up** through dusk, a few at a time.
 - **Stars**, faint, with the slowest possible twinkle.
-- **Rain on the glass** — the source photo has droplets on the pane, and it
-  is the detail that makes it *this* window rather than a window.
-- **Falling leaves** in autumn, **snow** in winter. A handful of particles,
-  not a blizzard.
+- **Falling leaves** in autumn, **snow** in winter, **rain** across the
+  scene. A handful of particles, not a blizzard.
 - **Sun and moon** crossing by real position.
 - **A bird**, rarely. Once every few minutes, crossing in eight seconds. The
   kind of thing you notice on the fourth day and smile at.
@@ -138,72 +164,90 @@ All of it on `transform` and `opacity` only, paused when the document is
 hidden, and off under `prefers-reduced-motion` **and** the existing Settings
 toggle — both already wired up.
 
+A caution that matters more now than it did: motion directly under text is
+much worse than motion beside it. If the clouds drift behind the greeting,
+that is movement under the one piece of text that cannot be missed.
+
 ---
 
-## 5. The problem to solve
+## 5. The problem that decides the feature
 
-**Text over a picture.** This is the risk that decides whether the feature
-ships.
+**Text over a picture, everywhere, with no dark half to retreat to.**
 
-What is already in our favour:
+What is in our favour:
 
 - Cards are `color-mix(--surface 84%, transparent)` over
-  `backdrop-filter: blur(14px) saturate(1.1)` — they already cope with a
-  textured ground.
-- Content mostly lands on the dark bands (§2).
+  `backdrop-filter: blur(14px) saturate(1.1)`. A dark frosted panel over a
+  bright image is a known-good pattern — it is what every music player over
+  album art does.
+- The bottom bar is already a blurred 86% band.
+- We compose the scene around the UI (§1).
 - The background already moves with `--scroll`, which is published and
   working — parallax is nearly free.
 
 What is not:
 
-- `--dim` (#a9a39c) and `--faint` (#746e68) are secondary greys. Over a
-  bright sky they will fail, and they carry the quotation attribution, the
-  dates, and the task metadata.
+- `--dim` (#a9a39c) and `--faint` (#746e68) are secondary greys carrying the
+  quotation attribution, the dates and the task metadata. Over a bright sky
+  they will fail. They are the acceptance test.
+- **The greeting and quotation are not in cards.** They are bare text on the
+  ground — the one place the frosted-panel defence does not apply, and the
+  first thing you see. This is the single hardest spot in the app.
 - The **calendar grids** are edge-to-edge rules and dense blocks. A detailed
-  scene behind a week grid may simply be noise. The honest answer may be
-  that the window appears on Home and Statistics and fades to near-nothing
-  on the calendar — which is also how a room works: you look out of the
-  window, or you look at your desk.
+  scene behind a week grid may simply be noise.
 - Pixel art is *high frequency by nature*. Hard edges everywhere is the
-  opposite of what you want behind text.
+  opposite of what belongs behind text.
 
-Mitigations to try, in prototype:
+Tactics to try, in prototype:
 
-1. A **scrim** between scene and content, strength driven by the same state
-   machine — heavier at midday than at midnight.
-2. A **contrast floor**: pick the scene palettes so no sky colour exceeds a
-   measured luminance, and verify it rather than eyeball it.
-3. **Blur by distance** — the far bands softly blurred, the near bands sharp.
-   Reads as depth and kills high-frequency noise where text sits.
-4. **Scene opacity as a setting** — one knob, like `--cloud-strength` today.
+1. **Compose around the UI** — keep the treeline out from under the text.
+   The cheapest and most likely to work.
+2. A **scrim**, strength driven by the same state machine — heavier at
+   midday than at midnight.
+3. A **contrast floor**: choose palettes so no sky colour exceeds a measured
+   luminance, and verify rather than eyeball.
+4. **Blur by distance** — far bands softly blurred, near bands sharp. Depth
+   and legibility at once, and it directly attacks the high-frequency
+   problem.
+5. **A local wash behind the bare text only** — a soft darkened area under
+   the greeting and quotation, falling off to nothing. Risks looking like a
+   smudge; worth one try.
+6. **Scene opacity as a setting** — one knob, like `--cloud-strength` today.
+
+If none of these carry the greeting over a midday sky, the honest outcomes
+are: the scene stays muted all the time, or it is Home-only, or the feature
+does not ship.
 
 ---
 
 ## 6. The fork worth deciding first
 
-**Does the UI itself change with the time of day, or only the window?**
+**Does the UI itself change with the time of day, or only the scene?**
 
-| | Window only | Whole UI |
+| | Scene only | Whole UI |
 |---|---|---|
 | Work | Additive. New layer, new state module, no screen touched | Every screen re-reviewed in a light theme; nine rounds revisited |
 | Risk | Low. Can ship behind a toggle | High. Light-mode contrast, every card, every icon |
-| Feel | A dark room with a bright window | An app that follows the day |
-| Honest view | The photo is literally this. The room stays dark | Lovely in principle; a different project |
+| Contrast | Dark frosted panels over a bright scene — the reliable pattern | Light UI over a bright midday scene is the *hard* case, not the easy one |
+| Feel | The view, with the app floating on it | An app that follows the day |
 
-**The recommendation is window-only**, with the possibility of warming the
-*accent* with the time of day as a cheap nod to the second option — a teal
-accent at midday, something warmer at golden hour. That alone might give
-most of the feeling for almost none of the cost.
+**Still scene-only**, and losing the dark interior strengthens the argument
+rather than weakening it: with the whole frame now potentially bright, a dark
+UI is the one that can be made to work. Light-on-light is where legibility
+goes to die.
+
+A cheap nod to the other option: warm the **accent** with the hour — teal at
+midday, something warmer at golden hour. That may give most of the feeling
+for almost none of the cost.
 
 ---
 
 ## 7. Open questions
 
-1. **Window-only, or the whole UI?** §6. Everything else depends on it.
-2. **Literal or archetypal?** Is this *your* view — the park, those towers,
-   that path — or a generic pretty window? Literal is far more heartwarming
-   and is the whole point of the idea. It also means the scene is a
-   one-time hand-drawn asset rather than something procedural.
+1. **Scene-only, or the whole UI?** §6. Everything else depends on it.
+2. **How much sky?** Now a real design decision rather than a crop. More sky
+   means more time-of-day effect and more calm ground for the greeting; more
+   field means more season. Round 1 should test it.
 3. **Who draws it?** The conversion from photo to pixel art gets you 70% and
    a mush; the last 30% is hand work and decides whether it is charming or
    cheap. Options: I iterate on it, you draw it in Pixelorama, or we trade
@@ -213,7 +257,7 @@ most of the feeling for almost none of the cost.
 5. **Asset budget?** The whole app is ~130KB today and every file is
    precached for offline. A scene that doubles it is probably fine; one that
    is 3MB is not.
-6. **Every screen, or some?** §5.
+6. **Every screen, or some?** §5. The calendar is the doubtful one.
 7. **Does it need a way back?** A Settings toggle to return to the plain
    ground. Probably yes, if only to compare them.
 8. **Is 1.0.3 the right vehicle,** or does this want its own branch? It is
