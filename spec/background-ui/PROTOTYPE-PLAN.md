@@ -25,6 +25,13 @@ is how you find out whether the whole idea is charming.
 Everything else depends on this existing. It is an afternoon's work and it
 pays for itself immediately.
 
+### And a worst case switch
+
+One control beside the scrubber: **jump to the hardest combination** —
+brightest sky, densest screen, smallest text. Readability is decided by the
+worst moment, not the average one, and the worst moment is easy to never
+look at. One button makes it the default thing to check.
+
 ---
 
 ## Where it lives
@@ -53,7 +60,9 @@ best property was that a prototype could be abandoned without a revert.
 Five takes on the same scene at the same hour — late afternoon, matching the
 source photo, since that is the moment we have a reference for.
 
-Variants span the real question, which is **how stylised**:
+Variants span the real question, which is **how stylised** — and the brief
+is explicit that the scene must be *recognisable, not faithful* (§1a), so
+every one of these is allowed to depart from the photograph:
 
 1. Faithful — the photo, pixelated. Recognisably that park
 2. Simplified — fewer, bigger shapes; the same view read quickly
@@ -80,9 +89,27 @@ decided.
 The winner from round 1, with **the real Home screen over it**, and then the
 real Day grid.
 
-Variants are the legibility tactics from `BRIEF.md` §5: no scrim, graded
-scrim, contrast-floored palette, blur-by-distance, scene-opacity turned
-down.
+`BRIEF.md` §5 lists twelve tactics, now split into scene-side and UI-side —
+the second group only became available once the UI's ergonomics were given
+equal weight to the view's fidelity (§1a). They do not all fit in one round
+of five, so run it as two passes:
+
+**2a, scene-side.** Compose around the UI · paint the quiet zone into the
+art · graded scrim · flattened internal contrast · blur by distance.
+
+**2b, UI-side.** A container for the greeting · a soft text shadow · lifted
+secondary greys · more opaque cards · and a control: no change at all.
+
+Run 2b even if 2a succeeds. Knowing which UI concessions are *unnecessary*
+is worth as much as knowing which are needed, and the minimalist masthead is
+not a thing to give up without finding out.
+
+Two things to hold on to while running it:
+
+- **The at-rest screen is not the only case.** The background is fixed and
+  content scrolls over it, so test scrolled as well as at rest (§5).
+- **Judge the worst moment**, not a representative one. That is what the
+  worst-case switch is for.
 
 The hardest target is the **greeting and the quotation**: unlike everything
 else they are bare text on the ground with no frosted card to sit in, and
@@ -106,6 +133,10 @@ transition is stepped or interpolated.
 
 **Done when:** scrubbing a full day looks like a day rather than a slideshow
 of themes, and 16:42 in December is dark while 16:42 in June is not.
+
+Readability does not stop being a question here. A palette that reads
+beautifully at dusk can be the one that breaks the attribution at noon, so
+every phase gets checked against the text, not just the pretty ones.
 
 ### Round 4 — Seasons
 

@@ -68,6 +68,37 @@ the art is stylised and hand-drawn, and it is probably enough.
 
 ---
 
+## 1a. The licence
+
+Two things, stated plainly because they govern everything after them.
+
+**Recognisable, not faithful.** The scene has to read as *that park, from
+that balcony* — the shape of the treeline, the path, the towers on the
+horizon. It does not have to be a frame-by-frame reconstruction of the
+photograph. Where the photo and the picture disagree, the picture wins.
+
+**The UI's ergonomics carry equal weight to the view's fidelity.** Not
+lesser weight, to be traded away when it is inconvenient. If a tree has to
+move fifteen pixels left so a date is readable, the tree moves.
+
+That second one is a bigger unlock than it looks, because it cuts both ways:
+
+- **The scene can bend for the UI.** Flatten a band, move the horizon, mute
+  a colour, paint a calmer patch exactly where text lands.
+- **The UI can bend for the scene.** This is new. The hardest spot in the
+  app — the greeting and quotation, bare text with no card under them (§5) —
+  has an obvious fix if the UI is allowed to change: give them a container.
+  The reason not to is the minimalist language the app settled into over
+  nine rounds, and that is a real reason. But it is now a *choice* rather
+  than a constraint, and it should be one of the variants rather than
+  assumed away.
+
+What this does **not** licence is redesigning screens. Layout, flow and
+behaviour are settled. This is about what sits behind them and how the two
+are made to live together.
+
+---
+
 ## 2. What the scene is made of
 
 Provisional — the real proportions come from the new photograph. Noting
@@ -198,25 +229,67 @@ What is not:
 - Pixel art is *high frequency by nature*. Hard edges everywhere is the
   opposite of what belongs behind text.
 
-Tactics to try, in prototype:
+### A limitation worth knowing before round 2
+
+The background is `position: fixed`; content scrolls over it. So "put the
+treeline in the gap between the quotation and the first task row" **holds
+only at rest.** Scroll down and the task rows pass over the treeline anyway.
+
+That does not kill the tactic — the at-rest view is what you see when you
+open the app, and it is the moment that matters most — but it bounds it:
+
+- **Composing around the UI** reliably helps the at-rest screen and the
+  permanently-fixed bottom bar.
+- **Everything else has to be tolerable under anything**, because scrolling
+  will eventually put every kind of content over every band.
+
+Home is short enough that the at-rest composition may cover most of it. The
+calendar is not.
+
+### Scene-side tactics
 
 1. **Compose around the UI** — keep the treeline out from under the text.
-   The cheapest and most likely to work.
-2. A **scrim**, strength driven by the same state machine — heavier at
+   Cheapest, most likely to work, bounded as above.
+2. **Paint the quiet zone into the art.** Not a scrim on top: a bank of
+   cloud behind the greeting, a shadowed patch of field under the task list,
+   authored as part of the picture. A scrim that is *drawn* can be beautiful;
+   a scrim that is *applied* is a grey rectangle.
+3. A **scrim**, strength driven by the same state machine — heavier at
    midday than at midnight.
-3. A **contrast floor**: choose palettes so no sky colour exceeds a measured
+4. A **contrast floor**: choose palettes so no sky colour exceeds a measured
    luminance, and verify rather than eyeball.
-4. **Blur by distance** — far bands softly blurred, near bands sharp. Depth
-   and legibility at once, and it directly attacks the high-frequency
-   problem.
-5. **A local wash behind the bare text only** — a soft darkened area under
-   the greeting and quotation, falling off to nothing. Risks looking like a
-   smudge; worth one try.
-6. **Scene opacity as a setting** — one knob, like `--cloud-strength` today.
+5. **Flatten internal contrast rather than dropping opacity.** A scene can
+   stay colourful and full-strength while its *internal* range is squeezed.
+   Keeps the mood; kills the fight with the text.
+6. **Blur by distance** — far bands softly blurred, near bands sharp. Depth
+   and legibility at once, and it attacks the high-frequency problem
+   directly.
+7. **Dim on scroll.** `--scroll` is already published. The scene is at full
+   strength when you open the app and settles back as you start reading:
+   glance and it is pretty, read and it is calm.
+8. **Scene opacity as a setting** — one knob, like `--cloud-strength` today.
 
-If none of these carry the greeting over a midday sky, the honest outcomes
-are: the scene stays muted all the time, or it is Home-only, or the feature
-does not ship.
+### UI-side tactics
+
+Now in scope under §1a. Each costs something from the design language, which
+is exactly what the variants are for.
+
+9. **A container for the greeting and quotation.** Solves the hardest spot
+   outright. Costs the most: that open, uncontained masthead is the first
+   thing the app says about itself.
+10. **A text shadow on bare text only** — a soft dark halo at low alpha, the
+    way every map labels places over imagery. Nearly invisible done well,
+    cheap-looking done badly.
+11. **Lift the secondary greys while the scene is on.** `--faint` carries the
+    attribution and the metadata and is the first thing to fail; it could
+    move towards `--dim` when a bright scene is behind it. A token swap, not
+    a redesign.
+12. **More opaque cards.** 84% surface to 90% is a small change that buys a
+    lot, at the cost of seeing less of the view through them.
+
+If none of this carries the greeting over a midday sky, the honest outcomes
+are: the scene stays muted at all times, or it is Home-only, or it does not
+ship.
 
 ---
 
