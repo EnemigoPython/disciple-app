@@ -80,21 +80,28 @@
   text-align: center;
 }
 
+/* Four cells in two rows. Baseline alignment on the first row is the whole
+   reason for the grid: a 40px number and a 22px date in separate stacks sit
+   18px apart, and the labels under them inherit the error. */
 .stats__cols {
+  position: relative;
   display: grid;
   grid-template-columns: 1fr 1fr;
+  align-items: baseline;
+  row-gap: 10px;
   margin-top: 14px;
+  text-align: center;
 }
 
-.stats__col {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  min-width: 0;
-}
-
-/* A divider between them rather than around them: one fact in two parts. */
-.stats__col + .stats__col {
+/* A divider between them rather than around them: one fact in two parts.
+   Drawn down the middle, because there is no longer a pair of boxes to put
+   a border between. */
+.stats__cols::after {
+  content: '';
+  position: absolute;
+  left: 50%;
+  top: 2px;
+  bottom: 0;
   border-left: 1px solid color-mix(in srgb, var(--border) 70%, transparent);
 }
 
@@ -104,11 +111,15 @@
 }
 
 /* The date is text rather than a figure, so it takes the body colour and a
-   size that fits a half-width column at 360. */
-.stats__value--date {
-  font-size: 19px;
+   size that fits a half-width column at 360.
+   
+   Scoped to the split card ON PURPOSE: .stats__figure--split .stats__value
+   above is (0,2,0) and would otherwise win, rendering the date at the
+   number's 40px. It did, until it was measured. */
+.stats__figure--split .stats__value--date {
+  font-size: 22px;
   color: var(--text);
   white-space: nowrap;
 }
 
-.stats__figure--split .stats__label { margin-top: 10px; }
+.stats__figure--split .stats__label { margin-top: 0; }

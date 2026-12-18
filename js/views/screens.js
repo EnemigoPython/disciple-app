@@ -206,14 +206,15 @@ export function StatsScreen({ store, todayIso }) {
     ...tracked.map(({ task, stats }) =>
       el('section', 'stats__figure stats__figure--split',
         el('h2', 'stats__task', task.title),
+        /* One grid of four, not two stacks of two: the values share a
+         * baseline and the labels share a line, which two independent
+         * columns cannot do when the figures are different sizes. */
         el('div', 'stats__cols',
-          el('div', 'stats__col',
-            el('span', 'stats__value', stats.bestStreak),
-            el('h3', 'stats__label', 'Best streak')),
-          el('div', 'stats__col',
-            el('span', 'stats__value stats__value--date',
-              shortDate(stats.bestStreakEnd, todayIso)),
-            el('h3', 'stats__label', 'Date')))))));
+          el('span', 'stats__value', stats.bestStreak),
+          el('span', 'stats__value stats__value--date',
+            shortDate(stats.bestStreakEnd, todayIso)),
+          el('h3', 'stats__label', 'Best streak'),
+          el('h3', 'stats__label', 'Date'))))));
 
   return AppShell({ screen, tab: 'stats' });
 }
