@@ -126,6 +126,18 @@ export function dayLabel(iso) {
   return `${DAY_NAMES[d.getDay()]} ${d.getDate()} ${MONTH_SHORT[d.getMonth()]}`;
 }
 
+/** "16 Dec", or "3 Nov 2025" when it is not the current year.
+ *
+ *  For a date that has to fit a column rather than head a screen: no
+ *  weekday, and the year only when its absence would mislead. A best streak
+ *  set last year is a different claim from one set in March. */
+export function shortDate(iso, todayIso) {
+  if (!iso) return null;
+  const d = parseISODate(iso);
+  const stem = `${d.getDate()} ${MONTH_SHORT[d.getMonth()]}`;
+  return iso.slice(0, 4) === todayIso.slice(0, 4) ? stem : `${stem} ${d.getFullYear()}`;
+}
+
 /** "December 2026". The year is always there: a calendar without it makes
  *  you count the swipes back. */
 export function monthLabel(iso) {

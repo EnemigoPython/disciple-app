@@ -80,7 +80,7 @@ function series(task, todayIso) {
  *  already passed cannot be recovered later. */
 export function streaksFor(task, todayIso) {
   if (!task.rule?.start) {
-    return { currentStreak: 0, bestStreak: 0, missedCount: 0 };
+    return { currentStreak: 0, bestStreak: 0, bestStreakEnd: null, missedCount: 0 };
   }
 
   const list = series(task, todayIso);
@@ -96,19 +96,28 @@ export function streaksFor(task, todayIso) {
     break;                                        // elapsed and missed
   }
 
-  /* --- best: one pass forward ------------------------------------------- */
+  /* --- best, and the day it ended on: one pass forward ------------------- */
 
   let best = 0;
+  let bestEnd = null;
   let run = 0;
-  for (const { state, elapsed } of list) {
-    if (state === DONE) { run += 1; if (run > best) best = run; continue; }
+  for (const { date, state, elapsed } of list) {
+    if (state === DONE) {
+      run += 1;
+      /* >= rather than >, so a run that MATCHES the best takes the date with
+       * it. Having just equalled your best reads as "you did that again",
+       * not as a date from a fortnight ago — and within a single run it is
+       * what advances the end date day by day. */
+      if (run >= best) { best = run; bestEnd = date; }
+      continue;
+    }
     if (state === SKIPPED || !elapsed) continue;  // neutral, as above
     run = 0;
   }
 
   const missedCount = list.filter((o) => o.state === MISSED).length;
 
-  return { currentStreak: current, bestStreak: best, missedCount };
+  return { currentStreak: current, bestStreak: best, bestStreakEnd: bestEnd, missedCount };
 }
 
 /* ------------------------------------------------------- the open streak -- */

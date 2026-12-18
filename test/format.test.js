@@ -10,7 +10,7 @@ import assert from 'node:assert/strict';
 import {
   formatDuration, toISODate, parseISODate, addDays, daysBetween,
   dayLabel, monthLabel, weekStart, monthStart, greeting, relativeAge,
-  minutesFromTime, timeFromMinutes, isoWeekday,
+  minutesFromTime, timeFromMinutes, isoWeekday, shortDate,
 } from '../js/format.js';
 
 /* ------------------------------------------------------------ durations -- */
@@ -152,4 +152,21 @@ test('times convert to minutes and back', () => {
   assert.equal(timeFromMinutes(0), '00:00');
   assert.equal(timeFromMinutes(1110), '18:30');
   assert.equal(timeFromMinutes(540), '09:00');
+});
+
+/* ------------------------------------------------------- a date in a column */
+
+test('a short date drops the weekday, and the year when it is this one', () => {
+  assert.equal(shortDate('2026-12-16', '2026-12-16'), '16 Dec');
+  assert.equal(shortDate('2026-01-01', '2026-12-16'), '1 Jan');
+});
+
+test('a short date keeps the year when it is a different one', () => {
+  /* A best streak from last year is a different claim from one from March. */
+  assert.equal(shortDate('2025-11-03', '2026-12-16'), '3 Nov 2025');
+  assert.equal(shortDate('2027-01-02', '2026-12-16'), '2 Jan 2027');
+});
+
+test('a short date of nothing is nothing', () => {
+  assert.equal(shortDate(null, '2026-12-16'), null);
 });

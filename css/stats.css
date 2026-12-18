@@ -60,3 +60,55 @@
   letter-spacing: 0.14em;
   color: var(--faint);
 }
+
+/* --- one card per tracked task ------------------------------------------ */
+/* ADDED IN 1.0.3. The same surface and the same serif figures as the opened
+   streak above, split in two: how long the best run was, and when it
+   happened. Two columns rather than two cards, because the pair is one fact
+   and reads as one. */
+
+.stats__figure--split {
+  align-items: stretch;
+  margin-top: 14px;
+  padding: 20px 18px 18px;
+}
+
+.stats__task {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--text);
+  text-align: center;
+}
+
+.stats__cols {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  margin-top: 14px;
+}
+
+.stats__col {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  min-width: 0;
+}
+
+/* A divider between them rather than around them: one fact in two parts. */
+.stats__col + .stats__col {
+  border-left: 1px solid color-mix(in srgb, var(--border) 70%, transparent);
+}
+
+.stats__figure--split .stats__value {
+  margin-top: 0;
+  font-size: 40px;
+}
+
+/* The date is text rather than a figure, so it takes the body colour and a
+   size that fits a half-width column at 360. */
+.stats__value--date {
+  font-size: 19px;
+  color: var(--text);
+  white-space: nowrap;
+}
+
+.stats__figure--split .stats__label { margin-top: 10px; }

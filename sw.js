@@ -12,7 +12,7 @@
  * possible way to find out about it.
  */
 
-const VERSION = '1.0.2';
+const VERSION = '1.0.3';
 const CACHE = `disciple-v${VERSION}`;
 
 const PRECACHE = [
@@ -41,6 +41,7 @@ const PRECACHE = [
   'js/select.js',
   'js/present.js',
   'js/components.js',
+  'js/confirm.js',
   'js/dom.js',
   'js/icons.js',
   'js/palette.js',

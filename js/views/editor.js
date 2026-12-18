@@ -33,9 +33,10 @@ import {
   isoWeekday, weekStart,
 } from '../format.js';
 import { makeTask } from '../model.js';
-import { occurrences, anchorsBetween } from '../recurrence.js';
+import { occurrences } from '../recurrence.js';
 import { streaksFor } from '../streaks.js';
 import { cue } from '../audio.js';
+import { confirmed } from '../confirm.js';
 
 const LENGTHS = [15, 30, 45, 60, 90, 120];
 const FREQS = [
@@ -291,22 +292,22 @@ function buildEditor(draft, { isNew, recurring, scope, tags, streakCount, picker
 
   /* Delete takes its cue from the scope switch rather than offering its own
    * fork — with scope visible at all times, a second this-or-all choice is
-   * the same question asked twice. */
-  const confirm = el('div', 'editor__confirm',
-    el('p', 'editor__confirm-q', ''),
-    el('div', 'editor__confirm-opts',
-      btn('editor__confirm-opt is-danger', 'Delete', { action: 'confirm-delete' }),
-      btn('editor__confirm-opt is-quiet', 'Keep it', { action: 'cancel' })));
+   * the same question asked twice. Editing ONE occurrence of a series does
+   * not delete anything, so the button says what it does: Skip.
+   *
+   * 1.0.3 replaced the confirmation panel this used to open with the app's
+   * one shared pattern — the button becomes the question (confirm.js). */
+  const destructive = recurring && scope === 'one' ? 'Skip' : 'Delete';
 
   const actions = el('div', 'editor__actions',
-    isNew ? '' : btn('editor__action editor__action--delete', 'Delete', { action: 'delete' }),
+    isNew ? '' : btn('editor__action editor__action--delete', destructive, { action: 'delete' }),
     btn('editor__action editor__action--cancel', 'Cancel', { action: 'cancel' }),
     btn('editor__action editor__action--save', isNew ? 'Add' : 'Save', { action: 'save' }));
 
   ed.append(
     el('div', 'editor__grab'),
     el('h2', 'editor__heading', isNew ? 'New' : 'Edit'),
-    scopeBlock, el('div', 'editor__title-row', check, title), when, fields, confirm, actions);
+    scopeBlock, el('div', 'editor__title-row', check, title), when, fields, actions);
 
   if (draft.title) ed.classList.add('has-title');
   if (draft.done) ed.classList.add('is-done');
@@ -783,16 +784,16 @@ function onClick(e) {
 
   if (action === 'toggle-done') return toggleDone(ed);
 
-  if (action === 'cancel') {
-    if (ed.classList.contains('is-confirming')) {
-      ed.classList.remove('is-confirming');
-      return;
-    }
-    return closeEditor();
-  }
+  if (action === 'cancel') return closeEditor();
 
-  if (action === 'delete') return askToDelete(ed);
-  if (action === 'confirm-delete') return doDelete();
+  if (action === 'delete') {
+    /* Skipping one occurrence and deleting a whole series are different
+     * acts, so the question is different; everything else about the
+     * pattern is the app's standard one. */
+    const one = state.scope === 'one' && state.recurring;
+    if (!confirmed(t.closest('[data-action="delete"]'), one ? 'Skip?' : 'Delete?')) return;
+    return doDelete();
+  }
   if (action === 'save') return save();
 }
 
@@ -826,23 +827,6 @@ function toggleDone(ed) {
     }, 900);
     if (store.doc.settings.sound) cue('streak');
   }
-}
-
-/* The wording follows the scope switch — the question is already answered. */
-function askToDelete(ed) {
-  const { task, scope, todayIso } = state;
-  const one = scope === 'one' && state.recurring;
-
-  let question;
-  if (one) question = 'Skip this occurrence? The rest of the series stays.';
-  else if (state.recurring) {
-    const n = anchorsBetween(task.rule, task.rule.start, todayIso).length;
-    question = `Delete the whole series? ${n} ${n === 1 ? 'occurrence' : 'occurrences'} so far.`;
-  } else question = 'Delete this task?';
-
-  ed.querySelector('.editor__confirm-q').textContent = question;
-  ed.querySelector('[data-action="confirm-delete"]').textContent = one ? 'Skip it' : 'Delete';
-  ed.classList.add('is-confirming');
 }
 
 function doDelete() {

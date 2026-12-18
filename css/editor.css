@@ -39,7 +39,6 @@
  * States the controller sets, for the stylesheets to interpret:
  *   .is-open         host has been mounted and should animate in
  *   .is-expanded     the "More" fields are showing
- *   .is-confirming   delete was pressed
  *   .is-recurring    this task is part of a series
  *   .is-new          creating rather than editing
  *   .has-title       there is something to save
@@ -81,8 +80,8 @@
  * the same question twice. */
 .editor__scope { display: none; }
 
-.editor__confirm { display: none; }
-.editor.is-confirming .editor__confirm { display: block; }
+/* The delete confirmation panel was removed in 1.0.3: every destructive
+   control in the app now arms in place instead (js/confirm.js). */
 
 /* Weekday picker only matters once something repeats. */
 .editor__weekdays { display: none; }
@@ -94,7 +93,6 @@
 .editor__when { display: flex; }
 .editor__opts { display: flex; flex-wrap: wrap; }
 .editor__scope-opts,
-.editor__confirm-opts,
 .editor__actions { display: flex; }
 
 .editor__title,
@@ -250,9 +248,9 @@
   margin-bottom: 9px;
 }
 
-.editor__scope-opts, .editor__confirm-opts { gap: 7px; flex-wrap: wrap; }
+.editor__scope-opts { gap: 7px; flex-wrap: wrap; }
 
-.editor__scope-opt, .editor__confirm-opt {
+.editor__scope-opt {
   flex: 1;
   min-width: 120px;
   padding: 11px 12px;
@@ -267,10 +265,8 @@
   border-color: var(--accent);
   background: color-mix(in srgb, var(--accent) 12%, transparent);
 }
-.editor__confirm-opt.is-danger { color: var(--danger); border-color: color-mix(in srgb, var(--danger) 45%, transparent); }
-.editor__confirm-opt.is-quiet { color: var(--faint); }
 
-.editor__confirm-q { font-size: 13px; margin-bottom: 9px; }
+
 
 /* --- actions ------------------------------------------------------------ */
 
@@ -291,7 +287,7 @@
 }
 
 /* While confirming a delete, the normal actions step aside. */
-.editor.is-confirming .editor__actions { display: none; }
+
 
 
 /* E3 — PAGE, SCOPE FIRST

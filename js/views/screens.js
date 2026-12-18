@@ -15,7 +15,9 @@ import {
   AppShell, Greeting, QuoteBlock, SectionHeader, BacklogLink, TaskList,
   CalendarHeader, AllDayStrip, HourGrid, FloatingPill, WeekGrid, MonthGrid,
 } from '../components.js';
-import { greeting, dayLabel, monthLabel, formatDuration, minutesFromTime } from '../format.js';
+import {
+  greeting, dayLabel, monthLabel, formatDuration, minutesFromTime, shortDate,
+} from '../format.js';
 import {
   homeSections, dayItems, backlogItems, weekDays, monthWeeks, weekTitle,
 } from '../select.js';
@@ -182,13 +184,36 @@ function TagChip(tag) {
 export function StatsScreen({ store, todayIso }) {
   const days = store.openStreak(todayIso);
 
+  /* Every tracked series that has actually managed a run. A task with a
+   * best of nothing has nothing to report, and a column of zeroes is the
+   * placeholder content this screen was built to avoid. */
+  const tracked = store.doc.tasks
+    .filter((t) => t.rule && t.streakEnabled)
+    .map((t) => ({ task: t, stats: store.statsFor(t.id, todayIso) }))
+    .filter((x) => x.stats.bestStreak > 0)
+    .sort((a, b) => b.stats.bestStreak - a.stats.bestStreak);
+
   const screen = el('div', 'stats-screen', el('div', 'stats',
     el('h1', 'stats__title', 'Statistics'),
 
     el('section', 'stats__figure',
       el('span', 'stats__mark', FlameIcon()),
       el('span', 'stats__value', days),
-      el('h2', 'stats__label', 'Opened streak'))));
+      el('h2', 'stats__label', 'Opened streak')),
+
+    /* One card per task, in the same frosted surface and the same serif
+     * figures, but split in two: the number, and when it happened. */
+    ...tracked.map(({ task, stats }) =>
+      el('section', 'stats__figure stats__figure--split',
+        el('h2', 'stats__task', task.title),
+        el('div', 'stats__cols',
+          el('div', 'stats__col',
+            el('span', 'stats__value', stats.bestStreak),
+            el('h3', 'stats__label', 'Best streak')),
+          el('div', 'stats__col',
+            el('span', 'stats__value stats__value--date',
+              shortDate(stats.bestStreakEnd, todayIso)),
+            el('h3', 'stats__label', 'Date')))))));
 
   return AppShell({ screen, tab: 'stats' });
 }
@@ -294,8 +319,6 @@ export function TagEditScreen({ store, route }) {
     type: 'text', placeholder: 'Tag name', value: tag?.name || '',
   });
 
-  const used = tag ? store.tagUsage(tag.id) : 0;
-
   const ed = el('div', 'tagedit',
     el('div', 'tagedit__preview',
       el('span', 'tagedit__chip',
@@ -305,12 +328,7 @@ export function TagEditScreen({ store, route }) {
     el('h2', 'tagedit__label', 'Colour'), swatches,
     el('h2', 'tagedit__label', 'Icon'), ...groups,
     el('div', 'tagedit__actions',
-      tag
-        /* Deleting a tag takes it off every task that uses it, so the count
-         * is the thing worth stating — and it is a real count. */
-        ? btn('editor__action editor__action--delete', 'Delete',
-          { action: 'tag-delete', used: String(used) })
-        : '',
+      tag ? btn('editor__action editor__action--delete', 'Delete', { action: 'tag-delete' }) : '',
       btn('editor__action editor__action--cancel', 'Cancel', { action: 'tag-cancel' }),
       btn('editor__action editor__action--save', tag ? 'Save' : 'Add', { action: 'tag-save' })));
 

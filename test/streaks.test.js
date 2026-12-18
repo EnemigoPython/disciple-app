@@ -239,3 +239,61 @@ test('a long daily history does not take forever', () => {
   assert.equal(s.currentStreak, 15);
   assert.ok(Date.now() - started < 500, 'eight years of dailies should be fast');
 });
+
+/* ------------------------------------------------- when the best run ended */
+
+test('the best streak knows the date it ended on', () => {
+  const s = streaksFor(daily({ done: range('2026-12-01', '2026-12-08') }), TODAY);
+  assert.equal(s.bestStreak, 8);
+  assert.equal(s.bestStreakEnd, '2026-12-08');
+});
+
+test('the date is the end of the BEST run, not of the latest one', () => {
+  const s = streaksFor(daily({
+    done: [...range('2026-12-01', '2026-12-08'), '2026-12-14', '2026-12-15'],
+  }), TODAY);
+  assert.equal(s.bestStreak, 8);
+  assert.equal(s.bestStreakEnd, '2026-12-08');
+  assert.equal(s.currentStreak, 2);
+});
+
+test('a tied best reports the most recent time you did it', () => {
+  /* Two runs of three. Having just matched your best reads better as "you
+   * did that again" than as a date from a fortnight ago. */
+  const s = streaksFor(daily({
+    done: [...range('2026-12-01', '2026-12-03'), ...range('2026-12-13', '2026-12-15')],
+  }), TODAY);
+  assert.equal(s.bestStreak, 3);
+  assert.equal(s.bestStreakEnd, '2026-12-15');
+});
+
+test('a run still going reports today or the last elapsed day, not a future date', () => {
+  const s = streaksFor(daily({ done: range('2026-12-01', '2026-12-16') }), TODAY);
+  assert.equal(s.bestStreak, 16);
+  assert.equal(s.bestStreakEnd, TODAY);
+});
+
+test('a skipped day in the middle does not end the run early', () => {
+  const s = streaksFor(daily({
+    done: [...range('2026-12-01', '2026-12-13'), '2026-12-15'],
+    skipped: ['2026-12-14'],
+  }), TODAY);
+  assert.equal(s.bestStreak, 14);
+  assert.equal(s.bestStreakEnd, '2026-12-15');
+});
+
+test('no completions means no date', () => {
+  assert.equal(streaksFor(daily(), TODAY).bestStreakEnd, null);
+  assert.equal(streaksFor(daily({ skipped: range('2026-12-01', '2026-12-10') }), TODAY).bestStreakEnd, null);
+});
+
+test('a one-off has no best streak date', () => {
+  const t = makeTask({ title: 'Call the bank', date: '2026-12-15', done: NOW }, NOW);
+  assert.equal(streaksFor(t, TODAY).bestStreakEnd, null);
+});
+
+test('a weekly best reports the occurrence it ended on, not the week', () => {
+  const s = streaksFor(weekly({ done: [...WEEK1, ...WEEK2] }), TODAY);
+  assert.equal(s.bestStreak, 6);
+  assert.equal(s.bestStreakEnd, '2026-12-11');
+});

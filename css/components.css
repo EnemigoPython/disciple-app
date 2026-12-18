@@ -389,6 +389,21 @@ body {
   letter-spacing: 0.1em;
 }
 
+/* --- the confirmation pattern ------------------------------------------- */
+/* ADDED IN 1.0.3. Every destructive control in the app arms on the first
+   press and acts on the second (js/confirm.js). The button becomes the
+   question, so it has to read as a question rather than as the same button
+   it was a moment ago — otherwise the second press is a surprise. */
+
+.editor__action--delete.is-confirming,
+.quotes__action.is-confirming {
+  color: var(--danger);
+  background: color-mix(in srgb, var(--danger) 15%, transparent);
+  border-radius: 8px;
+  padding-left: 10px;
+  padding-right: 10px;
+}
+
 /* --- background layers --------------------------------------------------
  * Six fixed layers behind the app for the orbital background (round D).
  * Each is positioned and coloured by week-month.css -> day.css ->

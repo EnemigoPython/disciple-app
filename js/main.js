@@ -20,6 +20,7 @@ import { SCREENS } from './views/screens.js';
 import { openEditor, closeEditor, isEditorOpen } from './views/editor.js';
 import { enablePaging, animateIn } from './gestures.js';
 import { cue } from './audio.js';
+import { confirmed } from './confirm.js';
 import {
   toISODate, addDays, weekStart, monthStart, dayLabel, minutesFromTime,
 } from './format.js';
@@ -67,9 +68,6 @@ function render({ keepTime = false } = {}) {
   requestAnimationFrame(place);
 
   if (screen.paged) setUpPaging();
-
-  const hash = `#${route.screen}`;
-  if (location.hash !== hash) history.replaceState(null, '', hash);
 }
 
 const nowMinutes = () => (now.getHours() * 60) + now.getMinutes();
@@ -150,8 +148,28 @@ function applyMotionPreference() {
 
 /* ------------------------------------------------------------- navigation -- */
 
+/* THE BACK GESTURE. On a phone, back should go back a screen or close the
+ * editor — not leave the app. So every navigation pushes a history entry and
+ * popstate puts the route back.
+ *
+ * What deliberately does NOT push: paging the calendar, and the Today
+ * button. Both change the anchor date rather than the screen, and a month of
+ * swipes would otherwise take thirty presses to escape.
+ *
+ * The editor pushes an entry of its own, so back closes it and leaves the
+ * screen behind it where it was. */
+
+const snapshot = () => ({ ...route });
+const sameRoute = (a, b) => a && b
+  && a.screen === b.screen && a.anchor === b.anchor
+  && a.tagId === b.tagId && a.quoteId === b.quoteId;
+
+const pushRoute = () => history.pushState({ route: snapshot() }, '', `#${route.screen}`);
+const replaceRoute = () => history.replaceState({ route: snapshot() }, '', `#${route.screen}`);
+
 const go = (screen, extra = {}) => {
   Object.assign(route, { screen }, extra);
+  pushRoute();
   render();
 };
 
@@ -218,22 +236,16 @@ root.addEventListener('click', (e) => {
 
   /* Creating, and editing. */
   if (t.closest('[data-create]')) {
-    return openEditor({
-      store,
+    return openTaskEditor({
       prefill: { date: route.screen === 'day' ? route.anchor : today },
-      todayIso: today,
-      onClose: render,
     });
   }
 
   const node = t.closest('[data-task-id]');
   if (node) {
-    return openEditor({
-      store,
+    return openTaskEditor({
       taskId: node.dataset.taskId,
       anchorDate: node.dataset.anchor ?? null,
-      todayIso: today,
-      onClose: render,
     });
   }
 
@@ -244,14 +256,11 @@ root.addEventListener('click', (e) => {
     const mins = Math.max(0, Math.min(1439, ((e.clientY - r.top) / r.height) * 1440));
     const snapped = Math.round(mins / 15) * 15;
     const date = grid.closest('[data-date]')?.dataset.date ?? route.anchor;
-    return openEditor({
-      store,
+    return openTaskEditor({
       prefill: {
         date,
         time: `${String(Math.floor(snapped / 60)).padStart(2, '0')}:${String(snapped % 60).padStart(2, '0')}`,
       },
-      todayIso: today,
-      onClose: render,
     });
   }
 
@@ -265,6 +274,31 @@ root.addEventListener('click', (e) => {
     go(screen);
   }
 });
+
+/* The editor gets its own history entry so the back gesture closes it. When
+ * it is closed by its own buttons instead, that entry is popped, or the next
+ * back press would appear to do nothing. */
+let editorEntry = false;
+
+function openTaskEditor(opts) {
+  /* openEditor closes any editor already open, which would fire ITS onClose
+   * after the push below and pop the entry we are about to make. The editor
+   * is modal so this should not arise, but the failure would be a back
+   * gesture that quietly does the wrong thing. */
+  if (isEditorOpen()) { editorEntry = false; closeEditor(true); }
+
+  history.pushState({ route: snapshot(), editor: true }, '', `#${route.screen}`);
+  editorEntry = true;
+  openEditor({
+    store,
+    todayIso: today,
+    ...opts,
+    onClose: () => {
+      if (editorEntry) { editorEntry = false; history.back(); }
+      render();
+    },
+  });
+}
 
 /* --- completion --------------------------------------------------------- */
 
@@ -355,16 +389,9 @@ function tagClick(t) {
   }
 
   if (action === 'tag-delete') {
-    const b = t.closest('[data-action="tag-delete"]');
-    /* Press once to ask, press again to do it. The count is what is at stake
-     * — deleting a tag takes it off every task that uses it (SPEC 3.2) — and
-     * naming it is the whole confirmation. */
-    if (!b.classList.contains('is-confirming')) {
-      const n = Number(b.dataset.used);
-      b.classList.add('is-confirming');
-      b.textContent = n ? `Remove from ${n} ${n === 1 ? 'task' : 'tasks'}?` : 'Delete?';
-      return true;
-    }
+    /* Deleting a tag takes it off every task that uses it (SPEC 3.2). The
+     * count used to be in the question; 1.0.3 standardised on "Delete?". */
+    if (!confirmed(t.closest('[data-action="tag-delete"]'))) return true;
     store.deleteTag(route.tagId);
     go('tags');
     return true;
@@ -387,11 +414,7 @@ function quoteClick(t) {
     /* The last one cannot go. The control already reads as unavailable, so
      * pressing it does nothing rather than failing at you (change-2). */
     if (el_.classList.contains('is-locked')) return true;
-    if (!el_.classList.contains('is-confirming')) {
-      el_.classList.add('is-confirming');
-      el_.textContent = 'Sure?';
-      return true;
-    }
+    if (!confirmed(el_)) return true;
     store.deleteQuote(el_.dataset.quote);
     go('quotes', { quoteId: null });
     return true;
@@ -520,11 +543,26 @@ store.recordOpen(today);
 
 const fromHash = location.hash.slice(1);
 if (SCREENS[fromHash]) route.screen = fromHash;
+replaceRoute();
 render();
 
-window.addEventListener('hashchange', () => {
-  const next = location.hash.slice(1);
-  if (SCREENS[next] && next !== route.screen) go(next);
+window.addEventListener('popstate', (e) => {
+  /* Back out of the editor first: it sits on top of a screen, not beside
+   * one. Clearing the flag before closing stops onClose popping a second
+   * entry for the press that just happened. */
+  if (isEditorOpen() && !e.state?.editor) {
+    editorEntry = false;
+    closeEditor();
+    return;
+  }
+
+  const next = e.state?.route;
+  if (!next) return;
+  /* Popping the editor's own entry lands back on the same screen; there is
+   * nothing to redraw, and redrawing would re-scroll the day grid. */
+  if (sameRoute(next, route) && !isEditorOpen()) return;
+  Object.assign(route, next);
+  render();
 });
 
 if ('serviceWorker' in navigator) {
